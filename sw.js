@@ -8,10 +8,11 @@
    The build (build_pwa.py) fills in BUILD, FILES and TYPES. */
 'use strict';
 
-const BUILD = '4a197a64bea6';
+const BUILD = 'f822d01318dc';
 /* path -> [sha256, bytes]: every file the app can ask for */
 const FILES = {
- "audio/manifest.json": ["a996a81263a80396f70710f5f7695a8628bf5388a56d11741d575e0fa5b602ea", 214636],
+ "audio/k000.mp3": ["365506ff7c3d732833a9954d2094a81710f1d4dc71affccccf6773c38c719b32", 79200],
+ "audio/manifest.json": ["f9904186ed86b1dd4fe6fe1799472215d2ee148141f1a622f3464c66897785c5", 215150],
  "audio/s000.mp3": ["4bf021ce8195386815821412e58af3f6e50f696c09000a6dbb416e2196f869b4", 216120],
  "audio/s001.mp3": ["8d61ebcee15e11bb3612b9976da7ebf4cca9d92b4f10c7d0490557a9bd6159bf", 218640],
  "audio/s002.mp3": ["c07befae5c35beea26a207a553b6726a97b89f2f56a0d36fce80f6d2a6cf3eab", 217200],
@@ -220,6 +221,10 @@ const FILES = {
  "fonts/frank-ruhl-libre-hebrew.woff2": ["882f7b8caedc3a52b54d8d848851c199e9f9e5dabda79928d1290082aa5e02bd", 18760],
  "fonts/frank-ruhl-libre-latin-ext.woff2": ["2bee6eb093cac799c4d4fafeae8a054b2c6acdd000dff16facbead136b9c9f75", 20896],
  "fonts/frank-ruhl-libre-latin.woff2": ["45643b397ce1fff9d37096392e3662d3cc6a4e1dd98748c93e32b2c8a20336f1", 44272],
+ "fonts/fredoka-hebrew.woff2": ["4eb357133c42c52eca85b20cf43c0bb0e7d4d2febb53a6ed6b28bf5d7673cce7", 8776],
+ "fonts/fredoka-latin-ext.woff2": ["337681f6b85d3ea22d9dd48c593d32a3a2588755a76ad9e3a4c64d014db51db1", 4564],
+ "fonts/fredoka-latin.woff2": ["27d49d7c8362279bf81267c615481f4be9548d7568d58889aeb1a6395dd6c070", 29704],
+ "fonts/kids.css": ["8f41ec6b8ed6495d9ddcb6fb6e4141357d0e64c6c3c019b54cb549daf72a0aa7", 3291],
  "fonts/rubik-arabic.woff2": ["fa1623ef550cb4742dc8a7449d30385f9ed0b453e85eb9c49b07c3dfcf945540", 32480],
  "fonts/rubik-cyrillic-ext.woff2": ["79891522e6f702d4f365da6048b12acb0b453dd7b0705a431f2b10f4400896a4", 12288],
  "fonts/rubik-cyrillic.woff2": ["963fc62d2cf3e59e6f338db71b85b5ea86dd009fff859116d51a31a9b98d1d30", 15108],
@@ -231,7 +236,8 @@ const FILES = {
  "icons/icon-192.png": ["cab12ca6fdcd91c90e1cd4936325776967ac393ecd3e6835f84efc105a5efda1", 14144],
  "icons/icon-512.png": ["7795e38db8839d19a4a64d55f0247dc8883f0f69073f21b4653494175115ed61", 41836],
  "icons/icon-maskable-512.png": ["747cdbcd857034ad23e749a4e42ad385808e8db0291a1d6835c4c2d732755f4f", 23903],
- "index.html": ["74ac4c7c5fb8880f8795f3acfdee63c91907cd33a8dfcbe455f260f2a94d6e70", 404496],
+ "index.html": ["7aec77d91835d22f9d5770bf6a16b715bc38d762275cdb3b8d65b6406d426491", 447067],
+ "kids/kids.js": ["a0740c57c0d6ebf61757945d91c52393e942b311a336afbf908e89e11b13cbc5", 318578],
  "manifest.webmanifest": ["fc99357739cf6fc097039dcd449836558e578cae36481f68eeb213a4ba36b8c5", 592],
  "stories.json": ["9d1d2f5cea89352f784a539964ca46ab8c2a40b8809bdfe263e6af14fdef5bdf", 147513],
  "words.json": ["a17dc23dcdba9f783ba9176fedc27ec2cee6d85b39e930bf11632c700bb0298c", 835433]

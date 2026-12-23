@@ -555,6 +555,45 @@ body[data-view="bricksdone"] .receipt .rc:nth-child(3),body[data-view="rushdone"
 /* the Games card on a narrow phone: the best score sits under the text, so the title keeps its line */
 @media (max-width:380px){#g-bricks{flex-wrap:wrap}#g-bricks .gbest{flex-basis:100%;text-align:right;margin-top:-8px}}
 body[data-view="bricks"] .top{margin-bottom:0}
+/* === 30-kids.css === */
+#kids-host{position:fixed;inset:0;z-index:80;background:#14123a}
+#kids-host[hidden],#kids-shell[hidden],#kids-gate[hidden]{display:none}
+#kids-root{position:absolute;inset:0}
+#kids-shell{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;background:#14123a;color:#fff;text-align:center;font-family:var(--display)}
+#kids-shell .kdsh-em{font-size:72px;line-height:1}
+#kids-shell .kdsh-t{font-size:24px;font-weight:700;margin:0}
+#kids-shell .kdsh-n{font-size:20px;margin:0;color:#cfd3ff;overflow-wrap:anywhere}
+#kids-shell .kdsh-b{min-width:200px;min-height:64px;font-size:22px}
+#kids-shell .kdsh-g{min-height:44px;color:#cfd3ff}
+#kids-gate{--kdg-m:16px;position:absolute;inset:0;z-index:2;display:flex;padding:var(--kdg-m);overflow:auto;background:rgba(10,8,40,.92)}
+#kdg{--kdg-fixed:290px;width:min(100%,360px);margin:auto;background:var(--surface);color:var(--ink);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:8px;text-align:center}
+#kdg.kdg-code{--kdg-fixed:294px}
+@media (max-height:559px){#kids-gate{--kdg-m:0px}#kdg{border-radius:0;min-height:100%;margin:0 auto}}
+#kdg>.row{min-height:44px;align-items:center}
+#kdg h2{font-size:21px;line-height:24px}
+#kdg p{margin:0}
+#kdg-line,#kdg .kdg-i{font-size:17px;line-height:24px}
+#kdg .kdg-i{text-align:left}
+#kdg-typed{display:flex;gap:10px;justify-content:center}
+#kdg-typed span{width:48px;height:48px;border:2px solid var(--line);border-radius:12px;display:grid;place-items:center;font-size:26px;font-weight:700}
+#kdg-msg{font-size:15px;line-height:20px;min-height:32px}
+#kdg .kdg-bar{display:block;height:6px;margin-top:6px;border-radius:3px;background:var(--line);overflow:hidden}
+#kdg .kdg-bar i{display:block;height:100%;background:var(--accent)}
+#kdg .kdg-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#kdg .kdg-pad button{height:clamp(44px,calc((100dvh - 2*var(--kdg-m) - var(--kdg-fixed))/4),56px);min-height:0;padding:0;line-height:1;font-size:24px;font-weight:700;border-radius:14px}
+#kdg-back,#kdg-forgot{min-height:44px}
+/* a phone lying on its side: two rows of keys, all of them in sight */
+@media (max-height:430px) and (min-width:480px){#kdg{width:min(100%,460px);gap:4px}#kdg .kdg-pad{grid-template-columns:repeat(6,1fr)}}
+#kdg-back{align-self:flex-start;min-width:44px}
+#kdg-test{min-height:56px}
+#kdg-next{min-height:64px;font-size:20px}
+#set-kids .row{flex-wrap:wrap}
+#set-kids-show,#set-kids-change{min-height:44px;min-width:88px}
+#set-kids-code{font-size:22px;letter-spacing:2px}
+body[data-view=kids]{overflow:hidden}
+body[data-view=kids] #app{display:none}
+.kidsb{min-height:44px;padding:10px 12px;text-decoration:none;font-weight:600;white-space:nowrap}
+.foot{flex-wrap:wrap;row-gap:4px}
 /* === 31-arcade.css === */
 /* Fast Lane and Bubble Catch (notes/games/SPEC-GAMES.md 5 to 7). They use Word Bricks' field classes (30-games.css). */
 body[data-view="lane"] .top,body[data-view="catch"] .top{margin-bottom:0}
@@ -601,6 +640,10 @@ body[data-view="catch"] .bktip{bottom:auto;top:70%}
 .whobar .small{flex:none;color:var(--accent);font-weight:500;text-decoration:underline}
 .plb{min-height:68px}
 .plb .bigem{font-size:36px;line-height:1}
+/* the way straight into Kids beside a name; with large text on a small phone it goes under the name */
+.plk{display:flex;flex-wrap:wrap;gap:8px}
+.plk .plb{flex:1 1 10.5em}
+.plk .btn{flex:none;width:auto;min-height:46px;margin-left:auto;padding:10px 14px;white-space:nowrap}
 .pltx{flex:1;min-width:0;display:flex;flex-direction:column}
 .pltx b{font-size:20px;text-align:left;overflow-wrap:anywhere}
 .plrow .pltx b{font-size:inherit}
@@ -757,7 +800,10 @@ function plClean(r){const out=[],ids=new Set(),ms=v=>typeof v==='number'&&v>0&&v
 function plJoin(a,b){const m={};for(const p of[...a,...b]){const q=m[p.id];if(!q||p.t>q.t||(p.t===q.t&&JSON.stringify(p)>JSON.stringify(q)))m[p.id]=p;}
   return Object.values(m).sort((x,y)=>x.c-y.c||(x.id<y.id?-1:1));}
 const plStored=()=>{try{return JSON.parse(localStorage.getItem(PKEY)||'null');}catch(e){return null;}};
-function plKeep(){try{localStorage.setItem(PKEY,JSON.stringify({v:1,cur:who,list:PL}));}catch(e){}}
+/* cur is also the child who goes on when the device starts again locked in Kids. While it is locked, a tab that is not in Kids leaves it as it is, whatever it hears or whoever
+   plays there. own: this tab opens Kids */
+function plKeep(own){let cur=who;try{if(!own&&localStorage.getItem(KD_LOCK)==='1'&&!KD.on)cur=(plStored()||{}).cur||who;}catch(e){}
+  try{localStorage.setItem(PKEY,JSON.stringify({v:1,cur,list:PL}));}catch(e){}}
 /* this tab, for a start again within a quarter of an hour (a phone does that by itself): the same player goes on, nobody is asked */
 function plHere(){if(PL.length&&plAsked)try{sessionStorage.setItem(PVISIT,JSON.stringify({id:who,at:Date.now()}));}catch(e){}}
 /* players that were added or changed here. Another tab may have written the list since this one read it */
@@ -785,9 +831,11 @@ async function plKnown(){if(!db&&hosted())cloudKnown=false;if(db&&!PL.length&&Da
 const plLook=()=>{if(Math.abs(Date.now()-plAt)>6e4)plSync();};
 /* a list from elsewhere (the cloud, or another tab, which has already written it: tab): take in what is new in it, and show it */
 function plTake(list,tab){const was=JSON.stringify(PL);PL=plJoin(PL,list);if(JSON.stringify(PL)===was)return;if(!tab)plKeep();plNews();}
-{const r=plStored();PL=plClean(r);let c=r&&r.cur;
-  try{const v=JSON.parse(sessionStorage.getItem(PVISIT)||'null');if(v&&Math.abs(Date.now()-v.at)<PL_AWAY&&plOn().some(p=>p.id===v.id)){c=v.id;plAsked=true;}}catch(e){}
-  if(plOn().some(p=>p.id===c))who=c;}
+{const r=plStored();PL=plClean(r);let c=r&&r.cur,kids=false;
+  /* a device that is locked in Kids goes on as the child who opened it (cur), whoever this tab was for, and also when somebody has removed them meanwhile. Behind the gate the app asks */
+  try{kids=localStorage.getItem(KEY+'-kids-lock')==='1';}catch(e){}
+  try{const v=JSON.parse(sessionStorage.getItem(PVISIT)||'null');if(v&&Math.abs(Date.now()-v.at)<PL_AWAY&&plOn().some(p=>p.id===v.id)&&(!kids||v.id===c)){c=v.id;plAsked=true;}}catch(e){}
+  if((kids?PL:plOn()).some(p=>p.id===c))who=c;}
 /* === 02-state.js === */
 /* ---------- data + saved progress ----------
    S is everything that is saved. Word records: S.words[id]={b:box 1-6, due:day, ld:day last checked, t:ms, r:right, x:wrong, fl:flagged shaky, ms:missed last time, c:[ids mixed up with]} */
@@ -1303,7 +1351,7 @@ function home(){if(plGate())return;leave();setView('home');plLook();const L=nL()
     fresh?null:todayCard(),
     fresh?null:h('nav',{class:'glove'},NAV.map(n=>{const on=unlocked(n[0]);return h('button',{class:'g'+(on?'':' locked'),id:'nav-'+n[0],type:'button',disabled:!on,onclick:n[3]},h('span',{'aria-hidden':'true',text:on?n[1]:'🔒'}),n[2],on?null:h('small',{text:n[4]}));})),
     fresh?sub('Two words a day. Old words come back just before you forget them.'):routeStrip(L,si),
-    h('div',{class:'row between foot'},h('button',{class:'link small',id:'nav-settings',type:'button',onclick:()=>settings(),text:'⚙️ Settings'}),
+    h('div',{class:'row between foot'},h('button',{class:'link small',id:'nav-settings',type:'button',onclick:()=>settings(),text:'⚙️ Settings'}),kdBtn(),
       !localOK&&!db?h('span',{class:'small bad',text:'Progress can’t be saved in this tab.'}):h('span',{class:'small muted',text:S.xp?'⭐ '+S.xp.toLocaleString()+' stars':''})));
   refreshAudio();preload((heroWords||[]).map(w=>w.he).concat([greeting()[2]]));}
 /* === 08-session.js === */
@@ -2276,7 +2324,7 @@ function settings(){if(plGate())return;leave();setView('settings');const list=h(
       h('p',{class:'small muted',text:'New rides turn up in the daily chest.'})),
     h('section',{class:'card stack',id:'set-move'},h('span',{class:'tag',text:'Your progress'}),h('button',{class:'btn sm ghost',id:'move-open',type:'button',onclick:()=>moveScreen(),text:'Move my progress'}),
       h('p',{class:'small muted',text:'Take your words and stars to another phone or app.'})),
-    STUDIO.man?h('p',{class:'small muted',text:STUDIO.man.note||'Recorded voice: “noa” Piper Hebrew voice by thewh1teagle, CC BY 4.0.'}):null,
+    kdSetRow(),STUDIO.man?h('p',{class:'small muted',text:STUDIO.man.note||'Recorded voice: “noa” Piper Hebrew voice by thewh1teagle, CC BY 4.0.'}):null,
     h('p',{class:'small muted',text:'The Hebrew here was written and checked by AI, not by a native speaker. If something looks off, trust a native speaker.'}));
   draw();refreshAudio();try{speechSynthesis.onvoiceschanged=()=>{refreshAudio();if(view==='settings')draw();};}catch(e){}}
 /* === 15-drag.js === */
@@ -2849,20 +2897,360 @@ function btErrOn(){addEventListener('error',BT_ERR);addEventListener('unhandledr
 function btErrOff(){removeEventListener('error',BT_ERR);removeEventListener('unhandledrejection',BT_REJ);}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&BT.on)btBank();});   // once, at boot
 addEventListener('pagehide',()=>{if(BT.on)btBank();});                                   // once, at boot
+/* === 18-kids.js === */
+/* ---------- Kids: picture-and-sound Hebrew for children 7 to 9, loaded on demand (notes/kids/SPEC-KIDS.md) ----------
+   Never reads or writes the adult's S; its own device keys (-kids, -kids-lock, -kids-dev) and its own cloud doc 'kids'. */
+const KIDS_V='384d550c';
+/* the two saved names of the Kids progress. Each player has a record of their own (01b-players.js), so they are made here, for the player
+   of record q or for the one who plays now, at the moment of use, never as a constant when the page loads. The lock and the grown-up code
+   are one for the whole device */
+const kdKey=q=>pk(q&&q.id)+'-kids',kdDoc=q=>dn('kids',q&&q.id);
+const KD_LOCK=KEY+'-kids-lock',KD_DEV=KEY+'-kids-dev';
+const KD_FONT='fonts/kids.css';
+const KD={on:false,gen:0,js:null,game:null,host:null,root:null,shell:null,gate:null,mounted:false,cb:{},tok:0,wake:null,mem:{},memOnly:false,
+  gateP:null,gateRes:null,gateFor:'',gm:'',gateT:0,gateTyped:'',gateFirst:'',gateMsg:'',gateFocus:null,gateRead:0,sum:null,lone:false,unsaved:false,saveN:0};
+
+/* ---- saved state (§9) ---- */
+const KD_KEYRE=/^[a-z0-9][A-Za-z0-9_]{0,15}$/;
+const kdFresh=()=>({v:1,e:0,w:{},p:{},s:[],f:{},g:{},t:0});   // every top field the game saves: kdMerge keeps a broken one out by its kind
+function kdM(a,b,d){const isO=x=>!!x&&typeof x==='object'&&!Array.isArray(x),num=x=>typeof x==='number'&&isFinite(x)&&x>=0&&x<=1e15;
+  if(Array.isArray(a)||Array.isArray(b)){const A=Array.isArray(a)?a:[],B=Array.isArray(b)?b:[],o=[];
+    for(let i=0;i<Math.min(64,Math.max(A.length,B.length));i++)o.push(Math.max(num(A[i])?A[i]:0,num(B[i])?B[i]:0));return o;}
+  if(isO(a)||isO(b)){const A=isO(a)?a:{},B=isO(b)?b:{},o={};if(d>=4)return o;
+    const ks=[...new Set([...Object.keys(A),...Object.keys(B)])].filter(k=>KD_KEYRE.test(k)).sort().slice(0,400);
+    for(const k of ks){const v=kdM(A[k],B[k],d+1);if(v!==undefined)o[k]=v;}return o;}
+  const x=num(a)?a:undefined,y=num(b)?b:undefined;return x===undefined?y:y===undefined?x:Math.max(x,y);}
+/* a top field of the wrong kind (a list where the words belong) is left out before the merge, so that a broken copy never
+   takes a good one's place. The limit of 65,536 characters is measured on what is kept, without the code: a record that
+   passed it once passes it every time */
+function kdMerge(a,b){const F=kdFresh(),isO=x=>!!x&&typeof x==='object'&&!Array.isArray(x),
+    o=x=>isO(x)?Object.fromEntries(Object.entries(x).filter(([k,v])=>!Object.prototype.hasOwnProperty.call(F,k)||(typeof v===typeof F[k]&&Array.isArray(v)===Array.isArray(F[k])))):{};
+  a=o(a);b=o(b);const code=kdCodeOf(a,b);  // whatever the epoch
+  const ea=kdM(a.e,undefined,0)||0,eb=kdM(b.e,undefined,0)||0;if(ea<eb)a={};else if(eb<ea)b={};   // a higher epoch wins whole
+  const all=y=>{const m=kdM(a,y,0);delete m.gc;delete m.gq;for(const k in F)if(m[k]===undefined)m[k]=F[k];m.v=1;return m;},big=x=>JSON.stringify(x).length>65536;
+  let out=all(b);if(big(out)){out=all({});if(big(out))out=F;}
+  if(code){out.gc=code[1];out.gq=code[0];}
+  return Object.fromEntries(Object.keys(out).sort().map(k=>[k,out[k]]));}   // sorted keys at every level
+/* the grown-up code (§2.3, §9.1): each copy is {gc: 4 digits, gq: its version}; the larger gq wins, a tie the larger code.
+   [gq, gc] of the winner, or null. A copy without a valid gc does not count; a missing or bad gq counts as 0 */
+function kdCodeOf(...xs){let w=null;for(const x of xs){if(!x||typeof x!=='object'||typeof x.gc!=='string'||!/^[0-9]{4}$/.test(x.gc))continue;
+    const q=typeof x.gq==='number'&&x.gq>=0&&x.gq<=1e15?Math.floor(x.gq):0;if(!w||q>w[0]||(q===w[0]&&x.gc>w[1]))w=[q,x.gc];}
+  return w;}
+function kdLocal(q){try{return JSON.parse(localStorage.getItem(kdKey(q))||'null');}catch(e){return null;}}
+function kdSaveLocal(q=kdRec()){q.s=kdMerge(q.s,kdLocal(q));try{localStorage.setItem(kdKey(q),JSON.stringify(q.s));}catch(e){localOK=false;}}
+/* The records of this page, one for each player. s: what is saved · used: this player has played Kids on this device · read: the cloud was read · dirty: the cloud does not have
+   all of it yet · pushing, pushT: a write is under way, or waits. KD.s, KD.dirty and so on are always those of the one who plays now. What waits for the cloud keeps the
+   record it began with (q): after a change of player one child's stars must never land in another child's doc */
+const KD_RECS={};
+function kdRec(id=who){if(KD_RECS[id])return KD_RECS[id];const q=KD_RECS[id]={id,s:kdFresh(),used:false,read:false,dirty:false,pushing:false,pushT:0};
+  try{q.used=!!kdLocal(q);q.s=kdMerge(kdFresh(),kdLocal(q));}catch(e){}return q;}   // never stops the app's boot
+for(const k of['s','used','read','dirty','pushing','pushT'])Object.defineProperty(KD,k,{get:()=>kdRec()[k],set:v=>{kdRec()[k]=v;}});
+/* the device key -kids-dev (§9.3): effects switch, this device's copy of the grown-up code, wrong tries and the wait;
+   kept in memory too, so the card and the gate work when storage is blocked. When a write fails (storage full), the copy
+   in memory is the newer one: it is read until a write works again, so wrong tries are still counted */
+function kdDev(){let r=null;if(!KD.memOnly)try{r=JSON.parse(localStorage.getItem(KD_DEV)||'null');}catch(e){}r=r&&typeof r==='object'?r:KD.mem;
+  const n=(v,hi)=>{v=Math.floor(+v);return v>=0&&v<=hi?v:0;};
+  return{fx:r.fx===0?0:1,gc:typeof r.gc==='string'&&/^[0-9]{4}$/.test(r.gc)?r.gc:'',gq:n(r.gq,1e15),gk:n(r.gk,1e15),gw:n(r.gw,1e6),gt:n(r.gt,1e15),
+    gs:n(r.gs,1e15),gl:Math.min(n(r.gl,1e15),60000)};}
+function kdDevPut(o){KD.mem=Object.assign(kdDev(),o);try{localStorage.setItem(KD_DEV,JSON.stringify(KD.mem));KD.memOnly=false;}catch(e){KD.memOnly=true;}}
+/* a doc of the account holds this device's code: gk is the version for which that is known ("Forgot the code?" asks for it) */
+function kdKept(r){const w=kdCodeOf(r),d=kdDev();if(w&&w[1]===d.gc&&w[0]===d.gq&&d.gk!==d.gq)kdDevPut({gk:d.gq});}
+/* the grown-up code (§2.3): the newest of three copies, -kids-dev, the record in memory and the record on the device */
+const kdCode=()=>{const w=kdCodeOf(kdDev(),KD.s,kdLocal());return w?w[1]:'';};
+/* set2 (§2.3): the code becomes the account's code. Its version is above every copy this device knows and not below the
+   clock, so the code set last wins on every device. Kept in -kids-dev and in the record, then pushed */
+/* the device's code may have been set while another player had the page: whoever opens Kids now takes it into their record, or their own copy in the account would not have it */
+function kdStamp(){kdKeepCode(KD.s,kdLocal());const d=kdDev();if(!d.gc||KD.s.gc===d.gc&&KD.s.gq===d.gq)return;KD.s=kdMerge(KD.s,{gc:d.gc,gq:d.gq});kdSaveLocal();KD.used=true;KD.dirty=true;kdPushSoon();}
+function kdSetCode(c){const w=kdCodeOf(kdDev(),KD.s,kdLocal()),q=Math.min(1e15,Math.max(w?w[0]+1:1,Date.now()));
+  kdDevPut({gc:c,gq:q,gw:0,gt:0,gs:0,gl:0});KD.s=kdMerge(KD.s,{gc:c,gq:q});kdSaveLocal();KD.used=true;KD.dirty=true;kdPushSoon(0);}
+const kdPub=()=>{const o=kdMerge(KD.s,null);delete o.gc;delete o.gq;return o;};   // what the module sees: never the code
+/* Kids in "Move my progress" (18-move.js). kdOut: what goes into a code, or null when there is nothing yet; never the grown-up code. kdClean: what is in a code that
+   somebody pasted: no day after tomorrow, and never a higher epoch, which would take the record here away. kdIn brings it in: the larger of the two everywhere, as between two devices */
+const kdAny=r=>!!r&&(Object.keys(r.w).length>0||Object.keys(r.p).length>0||r.s.some(Boolean)),kdOut=()=>kdAny(KD.s)?kdPub():null;
+function kdClean(x){if(!x||typeof x!=='object'||Array.isArray(x))return null;const k=kdMerge(x,null),hi=today()+1;delete k.gc;delete k.gq;k.e=0;k.t=Math.min(k.t,Date.now());
+  for(const id in k.w){const w=k.w[id];if(!Array.isArray(w)||w.length<2)delete k.w[id];else w[1]=Math.min(w[1],hi);}if(k.f.h>hi)k.f.h=hi;return kdAny(k)?k:null;}
+function kdIn(k){if(!k)return;KD.s=kdMerge(KD.s,Object.assign({},k,{e:KD.s.e}));KD.used=true;kdSaveLocal();KD.dirty=true;kdPushSoon(0);}
+function kdPut(part){if(!part||typeof part!=='object')return;part=Object.assign({},part);   // only the app sets the epoch and the code
+  delete part.e;delete part.v;delete part.gc;delete part.gq;
+  const nx=kdMerge(KD.s,part);if(JSON.stringify(nx)===JSON.stringify(KD.s))return;
+  KD.s=kdMerge(nx,{t:Date.now()});KD.used=true;kdSaveLocal();KD.dirty=true;kdPushSoon();}
+async function kdPull(push,q=kdRec()){if(!db||!uid||!(KD.on&&q===kdRec()||q.used))return;
+  try{const s=await limited(col().doc(kdDoc(q)).get()),r=s.exists?clone(s.data()||{}):null;
+    const before=JSON.stringify(q.s);q.s=kdMerge(q.s,r);if(JSON.stringify(q.s)!==before){kdSaveLocal(q);kdNews(q);}
+    if(!(s.metadata&&s.metadata.fromCache)){q.read=true;kdKept(r);
+      if(JSON.stringify(kdMerge(r,null))!==JSON.stringify(q.s)){q.dirty=true;if(push!==false)kdPush(q);}}
+    else if(push!==false&&!q.read&&!q.dirty&&JSON.stringify(kdMerge(r,null))!==JSON.stringify(q.s)){q.dirty=true;kdPushSoon(30000,q);}   // an old copy: ask again
+  }catch(e){}}
+/* the page has its cloud: every player who has played Kids on this device is compared with it, whoever plays now. They may have played while there was none */
+function kdPullAll(){for(const id of new Set([who,...PL.map(p=>p.id)]))kdPull(undefined,kdRec(id));}
+function kdPushSoon(ms,q=kdRec()){clearTimeout(q.pushT);q.pushT=setTimeout(()=>kdPush(q),ms==null?2000:ms);}
+async function kdPush(q=kdRec()){clearTimeout(q.pushT);if(!q.dirty||!db||!uid||q.pushing)return;q.pushing=true;
+  try{if(!q.read){await kdPull(false,q);if(!q.read)throw new Error('no read');}
+    q.dirty=false;const s=await limited(col().doc(kdDoc(q)).get()),r=s.exists?clone(s.data()||{}):null;
+    if(s.metadata&&s.metadata.fromCache)throw new Error('old copy');   // written now, it could take away what another device has saved since
+    const before=JSON.stringify(q.s);q.s=kdMerge(q.s,r);if(JSON.stringify(q.s)!==before){kdSaveLocal(q);kdNews(q);}
+    const o=kdMerge(q.s,null);await limited(col().doc(kdDoc(q)).set(o));kdKept(o);
+    q.pushing=false;if(q.dirty)kdPushSoon(undefined,q);}
+  catch(e){q.pushing=false;q.dirty=true;kdPushSoon(30000,q);}}
+/* the page goes away: what any player still has to send goes now */
+const kdFlush=()=>{for(const id in KD_RECS)if(KD_RECS[id].dirty)kdPush(KD_RECS[id]);};
+/* the cloud brought something for q. The game hears of it only if it is theirs. A newer code counts for the whole device */
+function kdNews(q){kdKeepCode(q.s);if(q===kdRec())kdEmit('state');}
+function kdKeepCode(...xs){const w=kdCodeOf(...xs),d=kdDev();if(w&&(!d.gc||w[0]>d.gq))kdDevPut({gc:w[1],gq:w[0]});}
+/* The code is one for the family, but a record holds only the codes that were set while its player had the page. With several players the others' records are read for it too, at
+   the gate and for Settings: the newest one is the code. For one person nothing is read here */
+async function kdCodes(){if(!db||!uid)return[];
+  return Promise.all(PL.filter(p=>p.id!==who).map(async p=>{try{const s=await limited(col().doc(kdDoc(p)).get());return s.exists?clone(s.data()||{}):null;}catch(e){return false;}}));}   // false: it could not be read
+const kdAsk=()=>kdCodes().then(l=>{kdKeepCode(...l);l.forEach(kdKept);});
+function kdEmit(name){const f=KD.cb[name];if(!f||!KD.mounted)return;
+  Promise.resolve().then(()=>{if(KD.cb[name]!==f||!KD.mounted)return;try{f(name==='state'?kdPub():undefined);}catch(e){kdFail(e);}});}
+
+/* ---- audio (§6) ---- */
+function kdUnlock(){try{const a=studioEl();if(a.paused){a.src=SILENT;const p=a.play();if(p&&p.catch)p.catch(()=>{});}}catch(e){}
+  try{const c=sfxCtx();if(c&&c.state!=='running'&&c.state!=='closed'&&c.resume)c.resume().catch(()=>{});}catch(e){}}
+function kdWake(){const w=KD.wake;KD.wake=null;if(w)w();}
+/* the silent clip of kdUnlock is left to end by itself: when the game is there already, it mounts in the same tap, and its
+   first screen stops all sound; a pause would refuse the play() that the tap is there for */
+function kdStop(){KD.tok++;kdWake();const a=STUDIO.el;if(a&&!a.paused&&a.src===SILENT){STUDIO.token++;return;}stopSpeech();}
+/* playClip can lose the end of a clip: a clip that was cut off comes back later (after 15 s, or when its play() is refused) and
+   takes the handlers off the one that plays then, and that one was over only 15 s after its start. So kdSay looks for itself.
+   p resolves when a clip is over and nobody said so: from KD_LATE ms after its own length, counted from when its pack is there,
+   it looks every 100 ms, and twice the clip must not be playing (once could be before its own "ended", which would then reach the
+   next clip). A clip that still plays is never cut, however late or slow it is. off() ends the looking */
+const KD_LATE=300;
+function kdOver(text,slow){const c=clipOf(text);let t=0,off=false,n=0;
+  return{p:new Promise(r=>{if(!c)return;packBuf(c[0]).then(()=>{if(off)return;const a=studioEl();
+      const look=()=>{n=a.paused||a.ended?n+1:0;if(n>1)r(true);else t=setTimeout(look,100);};
+      t=setTimeout(look,kdMs(text,slow)+KD_LATE);},()=>{});}),
+    off(){off=true;clearTimeout(t);}};}
+function kdSay(texts,slow){const my=++KD.tok;kdWake();let wake;const stopped=new Promise(r=>{wake=()=>r('stop');});KD.wake=wake;
+  return(async()=>{let all=true;for(const t of Array.isArray(texts)?texts:[]){if(my!==KD.tok||!KD.on)return false;
+      const clip=playClip(String(t),!!slow),over=kdOver(String(t),!!slow);   // playClip first: its fetch is the one both wait for
+      const r=await Promise.race([clip,over.p,stopped]);over.off();if(r==='stop'||my!==KD.tok)return false;if(r!==true)all=false;}
+    if(KD.wake===wake)KD.wake=null;return all;})().catch(()=>false);}
+function kdMs(text,slow){const c=clipOf(text);if(!c)return 0;const pk=STUDIO.man.packs[c[0]]||'',ms=c[2]/(/^[wt]/.test(pk)?6:5);
+  return Math.round(slow?ms/0.72:ms);}
+/* loading ahead: one pack after the other in the order of the list, the last list first. So on a slow line the first words of a planet are there
+   long before its last ones. A word that is said does not wait for its turn (packBuf), and a pack that takes longer than KD_PACK holds up no other */
+const KD_PACK=8000;let kdLine=[],kdBusy=null;
+function kdNext(){if(kdBusy||!kdLine.length)return;const[i,done]=kdLine.shift(),me=kdBusy={},on=()=>{clearTimeout(t);if(kdBusy===me){kdBusy=null;kdNext();}},t=setTimeout(on,KD_PACK);
+  packBuf(i).then(()=>done(true),()=>done(false)).then(on);}
+function kdPreload(texts){if(!STUDIO.man)return Promise.resolve(false);const seen=new Set(),l=[];
+  (Array.isArray(texts)?texts:[]).forEach(t=>{const c=clipOf(t);if(c)seen.add(c[0]);});
+  const ps=[...seen].map(i=>new Promise(r=>l.push([i,r])));kdLine=l.concat(kdLine);kdNext();return Promise.all(ps).then(a=>a.every(Boolean));}
+
+const kdSafe=(f,d)=>(...a)=>{try{return f(...a);}catch(e){return typeof d==='function'?d():d;}};
+const KD_API=Object.freeze({v:1,
+  unlock:kdSafe(kdUnlock),ctx:kdSafe(()=>sfxCtx(),null),
+  say:kdSafe(kdSay,()=>Promise.resolve(false)),stop:kdSafe(kdStop),
+  audio:kdSafe(()=>!!STUDIO.man,false),ms:kdSafe(kdMs,0),preload:kdSafe(kdPreload,()=>Promise.resolve(false)),
+  state:kdSafe(kdPub,()=>kdFresh()),put:kdSafe(kdPut),
+  on:kdSafe((n,f)=>{if(n==='key'||n==='hide'||n==='state')KD.cb[n]=typeof f==='function'?f:null;}),
+  prefs:kdSafe(()=>({fx:kdDev().fx===1}),()=>({fx:true})),
+  setPrefs:kdSafe(o=>{if(o&&typeof o.fx==='boolean')kdDevPut({fx:o.fx?1:0});}),
+  today:kdSafe(()=>today(),0),gate:kdSafe(()=>kdGate('leave'),()=>Promise.resolve(false)),
+  fail:e=>{Promise.resolve().then(()=>kdFail(e));}});
+
+/* ---- open, start, close ---- */
+/* the name that Kids shows (the start screen, the Star Map) when there is more than one player: a phone goes from hand to hand */
+const kdWho=()=>{const p=plOf();return p&&(plOn().length>1||p.x)?p.n:'';};
+function kdBtn(){return h('button',{class:'link small kidsb',id:'nav-kids',type:'button','aria-label':'Kids mode',onclick:()=>kdOpen()},'🚀 Kids');}
+function kdOpen(o){o=o||{};if(KD.on||KD.gateP||!o.boot&&plGate())return;   // plGate: somebody has to say who plays first (19-players.js)
+  try{kdHost();kdFont();}catch(e){if(KD.host)KD.host.remove();KD.host=null;   // no host: Kids does not open, the lock goes, and a
+    try{localStorage.removeItem(KD_LOCK);}catch(x){}return;}                 // later tap starts from nothing
+  if(!o.boot){leave();kdUnlock();}                 // leave() first: its stopSpeech() pauses the element (06-ui.js:4)
+  try{kdStamp();}catch(e){}
+  if(!kdCode()){KD.host.hidden=false;KD.used=true;const d=db,p=kdPull(false);plKnown().then(()=>Promise.all([d?p:kdPull(false),kdAsk()])).then(()=>{const l=KD.gateP&&KD.gm==='set'&&KD.gate.querySelector('#kdg-line');if(l)l.textContent=kdMode('set')[1];});   // no code on this device: the grown-up card
+    kdGate(o.boot?'setup!':'setup').then(ok=>{if(ok)kdOpen(o);});return;}   // (§2.3), no lock yet; meanwhile the account is asked for its code: the card says then that a new one counts everywhere (only the line changes: a key under a finger stays)
+  if(KD.unsaved&&!o.boot){KD.host.hidden=false;kdGate('save').then(ok=>{if(ok)kdOpen(o);});return;}   // S7: Back at unsaved, then Kids again
+  try{setView('kids');if(PL.length)plKeep(!o.boot);try{localStorage.setItem(KD_LOCK,'1');}catch(e){}   // plKeep first: the next start, and a tab that follows the lock, go on as this child
+    KD.host.hidden=false;kdErrOn();KD.on=true;KD.used=true;
+    if(o.boot){kdShell('start');kdScript().catch(()=>{});}   // fetch the game while the start screen waits for a tap
+    else kdStart();
+    kdPull();}
+  catch(e){KD.on=false;kdErrOff();try{localStorage.removeItem(KD_LOCK);}catch(x){}KD.host.hidden=true;   // fail open to Home
+    setView('boot');if(WORDS.length)home();}}
+const KD_LOAD=25000;               // ms: a network that takes the request and never answers must not leave "Loading…" there for good
+function kdStart(){const gen=++KD.gen;kdShell('load');setTimeout(()=>{if(KD.on&&KD.gen===gen&&!KD.mounted){KD.js=null;kdShell('fail');}},KD_LOAD);
+  kdScript().then(()=>{if(!KD.on||KD.gen!==gen)return;
+      if(!window.TWKids){KD.js=null;kdShell('error');return;}   // kids.js ran but threw before it set TWKids: load it again
+      if(window.TWKids.v!==1){kdShell('version');return;}
+      kdShell(null);KD.cb={};KD.mounted=true;                    // set before mount: a mount that throws is still unmounted
+      try{KD.game=window.TWKids;KD.game.mount(KD.root,KD_API,{name:kdWho()});}catch(e){
+        if(e&&e.message==='api version'){kdUnmount();kdShell('version');return;}kdFail(e);}},
+    ()=>{if(KD.on&&KD.gen===gen)kdShell('fail');});}
+function kdScript(){return KD.js||(KD.js=kdLoad('kids/kids.js?v='+KIDS_V).catch(e=>{KD.js=null;throw e;}));}
+/* KD.game: the copy of the game that runs. After "Try again" the first request may still be answered, and then its script puts another copy into window.TWKids */
+function kdUnmount(){KD.cb={};if(KD.mounted){KD.mounted=false;try{KD.game&&KD.game.unmount();}catch(e){}}
+  try{KD.root.innerHTML='';}catch(e){}kdStop();}
+function kdFail(e){if(!KD.on)return;kdUnmount();kdShell('error');}
+function kdOff(){if(!KD.on)return;KD.on=false;KD.gen++;kdUnmount();kdGateClose(false);kdShell(null);KD.host.hidden=true;kdErrOff();
+  try{localStorage.removeItem(KD_LOCK);}catch(e){}if(KD.dirty)kdPush();
+  setView('boot');if(WORDS.length)home();}         // words not loaded yet: 99-boot.js draws Home when they arrive
+function kdHost(){if(KD.host)return;const r=h('div',{id:'kids-root'});KD.shell=h('div',{id:'kids-shell',hidden:true});
+  KD.gate=h('div',{id:'kids-gate',hidden:true});KD.host=h('div',{id:'kids-host',hidden:true},r,KD.shell,KD.gate);
+  document.body.appendChild(KD.host);KD.root=r.attachShadow({mode:'open'});}
+function kdFont(){if(document.getElementById('kd-font'))return;const l=document.createElement('link');
+  l.id='kd-font';l.rel='stylesheet';l.href=KD_FONT;document.head.appendChild(l);}
+function kdLoad(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.async=true;
+  s.onload=()=>ok();s.onerror=()=>{s.remove();no(new Error('load'));};document.head.appendChild(s);});}
+const KD_SHELL={start:['🤖','Snack Station',['▶ Play','kd-play',()=>{kdUnlock();kdStart();}]],load:['🤖','Loading…',null],
+  fail:['🛸','The game didn’t load.',['Try again','kd-retry',()=>{kdUnlock();kdUnmount();kdStart();}]],
+  version:['🛸','Please reload.',['Reload','kd-reload',()=>location.reload()]],
+  error:['🛸','Oops! Something broke.',['Try again','kd-retry',()=>{kdUnlock();kdUnmount();kdStart();}]]};
+/* put(), not replaceChildren(): a state with no button passes null here, and replaceChildren would show the text "null" */
+function kdShell(k){if(!KD.shell)return;if(!k){KD.shell.hidden=true;KD.shell.replaceChildren();return;}const s=KD_SHELL[k];
+  put(KD.shell,h('div',{class:'kdsh-em','aria-hidden':'true',text:s[0]}),h('p',{class:'kdsh-t',id:'kd-shell-'+k,text:s[1]}),
+    k==='start'&&kdWho()?h('p',{class:'kdsh-n',dir:'auto',text:kdWho()}):null,
+    s[2]?h('button',{class:'btn kdsh-b',id:s[2][1],type:'button',onclick:s[2][2]},s[2][0]):null,
+    h('button',{class:'link kdsh-g',id:'kd-grown',type:'button',onclick:()=>kdGate('leave')},'Grown-ups'));KD.shell.hidden=false;}
+
+/* ---- the grown-up card and the gate (§2.3) ---- */
+const KD_RESET=600000;            // ms: wrong tries older than 10 minutes are forgotten
+/* codes too easy to guess (§2.3): a run up or down (0123, 9876), 19xx and 20xx, ABAB (1212; one digit four times too),
+   AABB, and the keypad's middle column (2580, 0852): 404 of the 10,000 (notes/kids/tools/gate_codes.js) */
+const kdEasy=c=>{const d=[...c].map(Number),u=d[1]-d[0];return(Math.abs(u)===1&&d[2]-d[1]===u&&d[3]-d[2]===u)||/^(19|20)/.test(c)||
+  (c[0]===c[2]&&c[1]===c[3])||(c[0]===c[1]&&c[2]===c[3])||c==='2580'||c==='0852';};
+/* modes [title, line, digits]: info, set, set2 (the first-open card); saving, unsaved (the code on its way to the
+   account, plan critic S7); code (the gate); forgot (where to read the code: no keys, no timer; when only this device knows it a sum, and then told). kdGate('setup') opens at info, 'setup!' at set with no Back (a reload with the lock but no code),
+   'change' at set (a new code, from Settings), 'leave' at code. It resolves true when the code is set ('setup') or when Kids may close ('leave', and then kdOff
+   runs); false on Back. Inside the page there is no other way out: nothing to read, no wait to sit out */
+const KD_GM={info:['For grown-ups','',0],set:['Choose a code','Pick 4 digits your child does not know. Type them where your child cannot see.',4],
+  set2:['Choose a code','Type them again. Then write them down.',4],code:['Grown-ups only','Type your code to leave Kids.',4],
+  forgot:['Forgot the code?','',0],saving:['Saving the code','Saving it to your account…',0],unsaved:['Not saved yet','',0]};
+/* A page that can never have an account (the home-screen app that works with no wifi, a saved copy): its code is on this device and nowhere else, and the card says so when
+   the code was chosen. "Forgot the code?" sends to another device only when the account is known to hold this code (gk). When it is not (no account, or one that this page never
+   reached: "Start anyway"), no other device can show it: then the card asks what a child of 7 to 9 cannot do in the head (KD.lone), and shows the code (told). Wrong answers wait like wrong codes */
+const kdAlone=()=>!mayCloud(),kdLone=()=>{const d=kdDev();return kdAlone()||d.gk!==d.gq;},kdTries=m=>m==='code'||m==='forgot'&&KD.lone,kdSum=()=>{KD.sum=[0,0].map(()=>13+Math.floor(Math.random()*7));};   // 13 to 19: always three digits, and nothing that children learn by heart
+const kdMode=m=>m==='told'?['Your code','',0]:m==='forgot'&&KD.lone?['Forgot the code?','How much is '+KD.sum.join(' × ')+'?',3]:m==='unsaved'&&kdAlone()?['Write down the code','',0]:
+  m==='set'&&!kdAlone()&&kdCode()?[KD_GM.set[0],'Pick 4 digits your child does not know. This changes the code on all your phones.',4]:KD_GM[m];   // the account has a code already: the newest one counts everywhere
+const kdInfo=m=>m==='told'?['Your code is '+kdCode()+'.','Write it down.']:m==='forgot'&&KD.lone?[]:m==='unsaved'&&kdAlone()?['Only this app knows the code.','You need it to leave Kids.']:KD_INFO[m]||[];
+const KD_INFO={info:['Kids stays on until you type your code.',
+    'Only this page is locked. To lock the phone, use Guided Access (iPhone) or app pinning (Android).',
+    'The game talks. Turn the sound up.'],
+  forgot:['Open this app on another phone, a computer, or another browser on this phone.',
+    'Settings shows the Kids code.'],
+  unsaved:['Only this device knows the code until it is saved to your account.','Write it down.']};
+function kdGate(why){why=why||'leave';if(KD.gateP)return KD.gateP;KD.gateP=new Promise(r=>{KD.gateRes=r;});KD.gateFor=why;
+  KD.gateFocus=(KD.root&&KD.root.activeElement)||document.activeElement;
+  KD.gate.hidden=false;if(why==='save')kdGateSave();else kdGateGo(why==='leave'?'code':why==='setup'?'info':'set');return KD.gateP;}
+function kdGateClose(v){if(!KD.gateP)return;const r=KD.gateRes,f=KD.gateFocus;KD.gateP=null;KD.gateRes=null;KD.gateFocus=null;
+  clearInterval(KD.gateT);KD.gateT=0;KD.gate.hidden=true;KD.gate.replaceChildren();if(!KD.on)KD.host.hidden=true;   // a card before Kids is open leaves nothing behind it: "Who is playing?" may be waiting there
+  if(!v&&f&&f.isConnected)try{f.focus();}catch(e){}r(!!v);}
+function kdGateBack(){if(KD.gm==='forgot'||KD.gm==='told')kdGateGo('code');else kdGateClose(false);}   // Back and Escape
+function kdGateGo(m){KD.gm=m;KD.gateTyped='';KD.gateMsg='';if(m==='forgot'){KD.lone=kdLone();if(!KD.sum)kdSum();}kdGateTick();kdGateDraw();
+  if(m==='code'&&Math.abs(Date.now()-KD.gateRead)>10000){KD.gateRead=Date.now();kdPull();kdAsk();}   // the account's newest code
+  const k=KD.gate.querySelector('#kdg-k1:not([disabled])')||KD.gate.querySelector('#kdg-next')||KD.gate.querySelector('#kdg-back');
+  if(k)try{k.focus();}catch(e){}}
+/* the wait after wrong tries: ms left. Only now in [gs, gs + gl) waits, so a clock moved back or forward ends it */
+const kdWait=()=>{const d=kdDev(),now=Date.now();return now>=d.gs&&now<d.gs+d.gl?d.gs+d.gl-now:0;};
+function kdWrong(){const d=kdDev(),now=Date.now(),gw=now<d.gt||now-d.gt>KD_RESET?1:d.gw+1,o={gw,gt:now};
+  if(gw%2===0){o.gs=now;o.gl=Math.min(60,15*Math.pow(2,gw/2))*1000;}kdDevPut(o);}       // 30 s, then 60 s
+function kdGatePress(x){const m=KD.gm,need=kdMode(m)[2];if(!need||(kdTries(m)&&kdWait()))return;
+  if(x==='del'){KD.gateTyped=KD.gateTyped.slice(0,-1);kdGateDraw();return;}
+  KD.gateTyped+=x;if(KD.gateTyped.length<need){kdGateDraw();return;}
+  const t=KD.gateTyped;KD.gateTyped='';
+  if(m==='set'){if(kdEasy(t)){KD.gateMsg='Too easy to guess. Choose another.';kdGateDraw();return;}KD.gateFirst=t;kdGateGo('set2');return;}
+  if(m==='set2'){if(t!==KD.gateFirst){KD.gateFirst='';kdGateGo('set');KD.gateMsg='Not the same. Start again.';kdGateDraw();return;}
+    KD.gateFirst='';kdUnlock();kdSetCode(t);kdGateSave();return;}                     // the unlock in the tap: the game may speak next
+  if(m==='forgot'){if(+t===KD.sum[0]*KD.sum[1]){KD.sum=null;kdDevPut({gw:0,gt:0,gs:0,gl:0});kdGateGo('told');return;}kdSum();}      // each try has another sum; without a try it stays the same, so nobody can go back and forth until an easy one comes
+  else if(t===kdCode()){kdDevPut({gw:0,gt:0,gs:0,gl:0});kdGateClose(true);Promise.resolve().then(kdOff);return;}
+  kdWrong();KD.gateMsg='Not quite. Try again.';kdGateTick();kdGateDraw();}
+/* S7: the lock takes effect only once the cloud doc kids holds the code (or the grown-up taps Start anyway), so the code
+   can be read on another device. kdPush is the one writer (§9.4): after any push in flight, one write of the record as
+   it is now, so ok means the cloud took the code; 12 s at most, then unsaved. KD.unsaved sends a later open of Kids in
+   this page back here before any lock (Back at unsaved, then Kids again). It is set from the start, so Back while the save
+   still runs counts too; after Back and Kids again two saves can run, and only the newest one decides */
+async function kdGateSave(){const my=++KD.saveN;KD.unsaved=true;kdGateGo('saving');let ok=false;
+  const once=async()=>{while(KD.pushing)await new Promise(r=>setTimeout(r,100));KD.dirty=true;await kdPush();return !KD.dirty&&KD.read;};
+  if(!db&&!cloudKnown)await plKnown();                                         // the first seconds of a page: is there an account at all?
+  if(db&&uid)ok=await Promise.race([once(),new Promise(r=>setTimeout(()=>r(false),12000))]);
+  if(my!==KD.saveN)return;KD.unsaved=!ok;if(KD.gateP&&KD.gm==='saving')ok?kdGateClose(true):kdGateGo('unsaved');}
+function kdGateTick(){clearInterval(KD.gateT);KD.gateT=0;if(!KD.gateP)return;
+  const busy=()=>kdTries(KD.gm)&&kdWait()>0;
+  const step=()=>{const w=kdWait();if(kdTries(KD.gm)&&w>0)KD.gateMsg='Too many tries. Wait '+plural(Math.ceil(w/1000),'second')+'.';
+    else if(/^Too many/.test(KD.gateMsg))KD.gateMsg='';
+    if(!busy()){clearInterval(KD.gateT);KD.gateT=0;}kdGateDraw();};
+  step();if(KD.gateP&&!KD.gateT&&busy())KD.gateT=setInterval(step,250);}
+function kdGateDraw(){if(!KD.gateP)return;const m=KD.gm,g=kdMode(m),need=g[2],d=kdDev(),w=kdTries(m)?kdWait():0;
+  const fe=document.activeElement,fid=fe&&KD.gate.contains(fe)?fe.id:'';
+  const key=(x,id,label,aria)=>h('button',{class:'btn',id,type:'button',disabled:w>0,'aria-label':aria||null,onclick:()=>kdGatePress(x)},label);
+  const back=!(KD.gateFor==='setup!'&&m!=='info');                             // no Back only on a reload with no code
+  const bar=f=>h('span',{class:'kdg-bar','aria-hidden':'true'},h('i',{style:'width:'+(100*f).toFixed(1)+'%'}));
+  KD.gate.replaceChildren(h('div',{id:'kdg',class:'kdg-'+m,role:'dialog','aria-modal':'true','aria-labelledby':'kdg-t'},
+    h('div',{class:'row between'},back?h('button',{class:'link',id:'kdg-back',type:'button',onclick:()=>kdGateBack()},'Back'):h('span',{'aria-hidden':'true'}),
+      h('h2',{id:'kdg-t',text:g[0]}),h('span',{'aria-hidden':'true'})),
+    kdInfo(m).map((t,i)=>h('p',{class:'kdg-i',id:'kdg-i'+i,text:t})),
+    m==='info'?[h('button',{class:'btn soft',id:'kdg-test',type:'button',onclick:()=>{kdUnlock();playClip(['שָׁלוֹם!','שָׁלוֹם'].find(clipOf)||'שָׁלוֹם!');}},'🔊 Test sound'),
+      h('button',{class:'btn',id:'kdg-next',type:'button',onclick:()=>kdGateGo('set')},'Next')]:null,
+    m==='unsaved'?[kdAlone()?null:h('button',{class:'btn',id:'kdg-retry',type:'button',onclick:()=>kdGateSave()},'Try again'),
+      h('button',{class:kdAlone()?'btn':'btn soft',id:'kdg-anyway',type:'button',onclick:()=>{KD.unsaved=false;kdGateClose(true);}},KD.gateFor==='change'?'Done':kdAlone()?'Start':'Start anyway')]:null,
+    g[1]?h('p',{id:'kdg-line',text:g[1]}):null,
+    need?[h('div',{id:'kdg-typed','aria-label':'Typed digits'},Array.from({length:need},(_,i)=>h('span',{text:KD.gateTyped[i]?'•':''}))),
+      h('p',{id:'kdg-msg','aria-live':'polite'},KD.gateMsg,w>0&&d.gl?bar(w/d.gl):null),     // the draining bar sits under the text
+      h('div',{class:'kdg-pad'},['1','2','3','4','5','6','7','8','9'].map(x=>key(x,'kdg-k'+x,x)),
+        key('del','kdg-del','⌫','Delete'),key('0','kdg-k0','0'),h('span',{'aria-hidden':'true'}))]:null,
+    m==='code'?h('button',{class:'link small',id:'kdg-forgot',type:'button',onclick:()=>kdGateGo('forgot')},'Forgot the code?'):null));
+  if(fid){const e=KD.gate.querySelector('#'+fid);if(e&&!e.disabled)try{e.focus();}catch(x){}}}
+function kdGateKey(e){if(/^[0-9]$/.test(e.key)){kdGatePress(e.key);return true;}
+  if(e.key==='Backspace'){kdGatePress('del');return true;}
+  if(e.key==='Escape'){if(KD.gateFor!=='setup!')kdGateBack();return true;}return false;}   // Enter, Space: the focused button
+
+/* the first players' form asks (19-players.js): is there Kids progress of the one who has played so far, here or in the account? It only reads */
+async function kdThere(){if(kdAny(KD.s))return true;if(!db||!uid)return false;
+  try{const s=await limited(col().doc(kdDoc()).get());return s.exists&&kdAny(kdMerge(s.data()||{},null));}catch(e){return false;}}
+
+/* ---- adult Settings (P4): "Kids code", shown on a tap. "Show" reads this device's copies and the cloud docs, and writes
+   nothing; a learner who never taps it never reads 'kids' (§9.4). "Change" first keeps the code that was found: the new one has to be newer than that ---- */
+function kdSetRow(){let seen=[];const out=h('b',{id:'set-kids-code','aria-live':'polite'}),show=()=>kdSetShow(btn,out,ch).then(l=>{seen=l;});
+  const btn=h('button',{class:'btn sm ghost',id:'set-kids-show',type:'button',onclick:show},'Show'),ch=h('button',{class:'btn sm ghost',id:'set-kids-change',type:'button',hidden:true,onclick:()=>{kdKeepCode(...seen);kdChange(show);}},'Change');
+  return h('section',{class:'card stack',id:'set-kids'},h('span',{class:'tag',text:'Kids code'}),h('div',{class:'row'},btn,out,ch));}
+/* a new code, when a child has seen the old one: the cards of the first time, and Kids stays closed */
+function kdChange(after){if(KD.on||KD.gateP)return;try{kdHost();kdFont();}catch(e){return;}KD.host.hidden=false;kdGate('change').then(after);}
+async function kdSetShow(btn,out,ch){btn.disabled=true;const w0=kdCodeOf(kdDev(),KD.s,kdLocal());out.textContent=w0?w0[1]:'…';let r=false;
+  /* "No code yet" is said only when everything that could hold one was read: a grown-up who looks here may have forgotten it */
+  const known=!!w0||await plKnown(),more=kdCodes();if(db&&uid)try{const s=await limited(col().doc(kdDoc()).get());r=s.exists?clone(s.data()||{}):null;}catch(e){}
+  const l=await more,w=kdCodeOf(kdDev(),KD.s,kdLocal(),r,...l);out.textContent=w?w[1]:kdAlone()||known&&r!==false&&!l.includes(false)?'No code yet.':'Can’t check now. Try again.';btn.disabled=false;ch.hidden=!w;return[r,...l];}
+
+/* ---- page-level listeners: registered once, at boot; idle while Kids is off ---- */
+const KD_ERR=e=>{if(KD.on&&/kids\/kids\.js/.test(e.filename||''))kdFail(e.error||e);};
+const KD_REJ=e=>{if(KD.on&&String(e.reason&&e.reason.stack||'').includes('kids/kids.js'))kdFail(e.reason);};
+function kdErrOn(){addEventListener('error',KD_ERR);addEventListener('unhandledrejection',KD_REJ);}
+function kdErrOff(){removeEventListener('error',KD_ERR);removeEventListener('unhandledrejection',KD_REJ);}
+addEventListener('keydown',e=>{if(!KD.on&&!KD.gateP)return;e.stopPropagation();   // no app listener sees a key while Kids or its card is open
+  if(e.ctrlKey||e.metaKey||e.altKey)return;let used=false;
+  if(KD.gateP)used=kdGateKey(e);else if(KD.mounted&&KD.cb.key){try{used=!!KD.cb.key({key:e.key,repeat:!!e.repeat});}catch(x){kdFail(x);}}
+  if(used)e.preventDefault();},{capture:true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)return;if(KD.on)kdEmit('hide');kdFlush();});
+addEventListener('pagehide',()=>{if(KD.on)kdEmit('hide');kdFlush();});
+/* another tab has saved a Kids record (its player's, whoever plays here). A tab that is busy hears of it late, and its own save may have gone over the other's
+   from an older copy: so each tab joins what it hears with its own, and saves again only if what is stored lacks something of
+   it. Both orders of the merge must agree, else two tabs could answer each other without end. A record that was taken away
+   (null) is not put back */
+addEventListener('storage',e=>{const q=Object.values(KD_RECS).find(x=>kdKey(x)===e.key);if(!q||e.newValue===null)return;
+  try{const s=JSON.stringify;let v=null;try{v=JSON.parse(e.newValue);}catch(x){}
+    const old=s(q.s),nx=kdMerge(kdMerge(q.s,v),kdLocal(q));if(s(nx)!==old){q.s=nx;if(q===kdRec())kdEmit('state');}
+    const l=kdLocal(q);if(s(kdMerge(l,null))!==s(q.s)&&s(kdMerge(l,q.s))===s(q.s))kdSaveLocal(q);}catch(x){}});
+/* Kids opened in another tab of this app: this tab follows (§10.1), as the same child. Closing in another tab is not followed: each open
+   tab needs its own code */
+addEventListener('storage',e=>{if(e.key===KD_LOCK&&e.newValue==='1'&&!KD.on&&!KD.gateP){try{leave();plFollow();}catch(x){}kdOpen({boot:true});}});
+
+/* ---- the device remembers Kids mode: open it before 99-boot draws Home (99-boot.js:5 checks the view) ---- */
+try{if(localStorage.getItem(KD_LOCK)==='1')kdOpen({boot:true});}catch(e){}
 /* === 18-move.js === */
 /* ---------- move my progress: a code to copy in one app and paste in another ----------
    For a phone or an app that the cloud does not reach (the home-screen app keeps its own progress). The code is
-   everything the app saves (S), packed: TWH1-<check>-<length>-<base64 of the gzipped JSON>; TWH0- is the same without
+   everything the app saves of this player (S, and their Kids record as kids), packed: TWH1-<check>-<length>-<base64 of the gzipped JSON>; TWH0- is the same without
    gzip, where the browser has none. Bringing a code in takes nothing away from either side (moveIn), so it can be done
    twice, and in both directions. A code that is cut, changed or something else changes nothing. */
 const moveSum=s=>{let x=0x811c9dc5;for(let i=0;i<s.length;i++)x=Math.imul(x^s.charCodeAt(i),0x01000193);return(x>>>0).toString(16).padStart(8,'0');};
 const moveZip=async(u,T)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new T('gzip'))).arrayBuffer());
 const moveMap=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
-async function moveCode(){let k=0,u=new TextEncoder().encode(JSON.stringify(S)),s='';
+async function moveCode(){const kids=kdOut();let k=0,u=new TextEncoder().encode(JSON.stringify(kids?Object.assign({},S,{kids}):S)),s='';
   if(window.CompressionStream)try{u=await moveZip(u,CompressionStream);k=1;}catch(e){}
   for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));
   s=btoa(s).replace(/=+$/,'');return'TWH'+k+'-'+moveSum(s)+'-'+s.length+'-'+s;}
-/* a pasted text → {r: the progress in it, n: its words}, or {why}: 'none' there is no code in it · 'cut' a part of the code is missing
+/* a pasted text → {r: the progress in it, n: its words, kids: its Kids record or null}, or {why}: 'none' there is no code in it · 'cut' a part of the code is missing
    or changed · 'old' this browser cannot unpack it · 'new' a later version of the app made it. The last whole code in the text
    counts: a cut one may still stand in the box in front of it. */
 async function moveRead(text){const bad=why=>({why}),t=String(text).replace(/[\s\u00ad\u200b-\u200f\u202a-\u202e\u2060\ufeff]+/g,'');let m=null,s='',r=null;
@@ -2871,7 +3259,7 @@ async function moveRead(text){const bad=why=>({why}),t=String(text).replace(/[\s
   if(m[1]==='1'&&!window.DecompressionStream)return bad('old');
   try{let u=Uint8Array.from(atob(s),c=>c.charCodeAt(0));if(m[1]==='1')u=await moveZip(u,DecompressionStream);r=JSON.parse(new TextDecoder().decode(u));}catch(e){return bad('cut');}
   if(!moveMap(r)||!moveMap(r.words))return bad('cut');if(r.v>FRESH().v)return bad('new');
-  r=moveClean(r);return{r,n:Object.keys(r.words).length};}
+  const kids=kdClean(r.kids);r=moveClean(r);return{r,n:Object.keys(r.words).length,kids};}
 /* only what the app itself saves, in the kinds it saves: whole numbers from 0 up, no day or time after now (a phone whose clock ran
    ahead would stop the streak and hold words back), only rides, shields and words that exist. A code with other things in it must
    never stop the app. */
@@ -2919,11 +3307,11 @@ function moveIn(r){markDays(S);markDays(r);const a=S,n=nL(),nw=(r.t||0)>(a.t||0)
     if(up!==qLast){if(lo.ms){w.fl=1;w.due=lo.due;}else{delete w.ms;w.due=Math.max(lo.due,hi.due);}}   // the check made last was the lower box's
     if(up&&(p.ms||p.fl)){w.fl=1;w.due=Math.min(w.due,p.due);}}
   S=o;save(Object.keys(S.words));return nL()-n;}
-const MOVE_WHY={none:'That is not a progress code. In the other app, tap Copy my progress. Then paste it here.',cut:'A part of the code is missing. Copy it again, then paste all of it.',
+const KIDS_P='Kids progress',MOVE_WHY={none:'That is not a progress code. In the other app, tap Copy my progress. Then paste it here.',cut:'A part of the code is missing. Copy it again, then paste all of it.',
   old:'This browser is too old to open the code. Update this device, then try again.',new:'This code is from a newer version of the app. Reload this app, then try again.'};
 /* home1: opened from the first Home screen, by someone who has no words here yet */
 function moveScreen(home1){if(plGate())return;leave();setView('move');if(db&&!seat.saving)readAll();plFresh();   // another device may have put more in the cloud since this tab read it
-  let from=null,code='',turn=0,got=null,was=0,fails=0,alone=false;
+  let from=null,fromK=null,code='',turn=0,got=null,was=0,fails=0,alone=false;
   const p=(id,o)=>h('p',Object.assign({class:'small muted',id,role:'status',hidden:true},o||{})),say=(e,t,cls)=>{if(e.textContent!==t)e.textContent=t;e.className='small '+(cls||'muted');e.hidden=!t;};
   const box=(id,label,o)=>h('textarea',Object.assign({class:'field movebox',id,rows:'3','aria-label':label,autocomplete:'off',autocapitalize:'off',autocorrect:'off',spellcheck:'false'},o));
   const me=plOn().length>1&&plOf(),lead=h('p',{class:'muted',id:'move-lead'}),have=h('p',{id:'move-have'}),copyB=h('button',{class:'btn',id:'move-copy',type:'button',disabled:true,onclick:copy,text:'Copy my progress'}),
@@ -2935,15 +3323,15 @@ function moveScreen(home1){if(plGate())return;leave();setView('move');if(db&&!se
   /* bring the answer into view: on a small phone, or behind its keyboard, it is below the edge. Once more when the keyboard has gone */
   const near=e=>{const go=()=>e.scrollIntoView({block:'center'});go();later(go,400);};
   /* the code is made before the tap: a phone lets a page copy only inside the tap itself */
-  async function make(){from=S;const k=++turn,n=nL();copyB.hidden=!n;lead.textContent=n?'Take your words and stars to another phone or app. They stay here too.':'Bring your words and stars here from another phone or app. They stay there too.';
-    have.textContent=n?'You have '+plural(n,'word')+' here.':'There are no words here yet. Open the app that has your words. There, go to Settings, scroll down, tap Move my progress, then Copy my progress.';
-    if(!n)return;const c=await moveCode();if(k===turn){code=c;copyB.disabled=false;}}
+  async function make(){from=S;fromK=KD.s;const k=++turn,n=nL(),kids=!!kdOut();copyB.hidden=!n&&!kids;lead.textContent=n||kids?'Take your words and stars to another phone or app. They stay here too.':'Bring your words and stars here from another phone or app. They stay there too.';
+    have.textContent=n||kids?'You have '+[n&&plural(n,'word'),kids&&KIDS_P].filter(Boolean).join(' and ')+' here.':'There are no words here yet. Open the app that has your words. There, go to Settings, scroll down, tap Move my progress, then Copy my progress.';
+    if(!n&&!kids)return;const c=await moveCode();if(k===turn){code=c;copyB.disabled=false;}}
   function copy(){const c=code;let told=false;const ok=()=>{told=true;say(outMsg,'Copied. Now open the other app. There, go to Settings, scroll down, tap Move my progress, and paste it in box 2.','up');},
       no=()=>{if(told)return;told=true;out.value=c;out.hidden=false;out.focus();out.select();let did=false;try{did=document.execCommand('copy');}catch(e){}if(did)ok();else say(outMsg,'This browser did not let the app copy. Hold the box above, tap Select All, then Copy. Then paste it in the other app.');near(outMsg);};
     try{navigator.clipboard.writeText(c).then(ok,no);later(no,1500);}catch(e){no();}}   // some browsers never answer
-  async function read(e){const v=inp.value,k=e.inputType||'',pasted=/^insertFrom/.test(k)||Math.abs(v.length-was)>8&&!/^delete/.test(k);was=v.length;const x=v.trim()?await moveRead(v):null;if(inp.value!==v)return;/* another text was pasted meanwhile */got=x&&x.n?x:null;inB.hidden=!got;anyB.hidden=homeB.hidden=true;
-    if(!x)say(inMsg,'');else if(x.why)say(inMsg,MOVE_WHY[x.why],'bad');else if(!x.n)say(inMsg,'This code has no words in it. Copy it in the app that has your words.','bad');
-    else say(inMsg,'This code has '+plural(x.n,'word')+' and '+plural(x.r.xp,'star')+'.');
+  async function read(e){const v=inp.value,k=e.inputType||'',pasted=/^insertFrom/.test(k)||Math.abs(v.length-was)>8&&!/^delete/.test(k);was=v.length;const x=v.trim()?await moveRead(v):null;if(inp.value!==v)return;/* another text was pasted meanwhile */got=x&&(x.n||x.kids)?x:null;inB.hidden=!got;anyB.hidden=homeB.hidden=true;
+    if(!x)say(inMsg,'');else if(x.why)say(inMsg,MOVE_WHY[x.why],'bad');else if(!x.n&&!x.kids)say(inMsg,'This code has no words in it. Copy it in the app that has your words.','bad');
+    else say(inMsg,'This code has '+(!x.n?KIDS_P:plural(x.n,'word')+(x.kids?', ':' and ')+plural(x.r.xp,'star')+(x.kids?' and '+KIDS_P:''))+'.');
     if(got){inB.focus();near(inB);}else if(x&&pasted){inp.blur();near(inMsg);}}   // this also puts a phone's keyboard away
   /* a whole progress must not go to the wrong person: who plays in this app has to be known first. alone: somebody said that nobody else plays (noWay) */
   async function bring(){if(!got)return;
@@ -2951,14 +3339,14 @@ function moveScreen(home1){if(plGate())return;leave();setView('move');if(db&&!se
       if(!known&&!(alone&&!db)){anyB.hidden=++fails<2||!!db;
         return say(inMsg,'Could not check your saved progress. Check your connection, then tap Bring them in again.'+(fails<2?'':' If this does not help, reload the app'+(db?'.':' or tap Bring them in anyway.')),'bad');}}
     if(!me&&plMust())return home();
-    const add=moveIn(got.r),n=plural(nL(),'word');got=null;inp.value='';was=0;inB.hidden=anyB.hidden=true;homeB.hidden=false;
+    const kids=got.kids,only=!got.n,add=only?0:moveIn(got.r),n=plural(nL(),'word')+(kids?' and '+KIDS_P:'');kdIn(kids);got=null;inp.value='';was=0;inB.hidden=anyB.hidden=true;homeB.hidden=false;
     if(!localOK&&!db)say(inMsg,'Your words are here now, but this tab can’t keep them. Open the app in a normal tab, not a private one, and do this again.','bad');
-    else say(inMsg,add?'Done. You have '+n+' here now.':'Done. You had all these words here already. You have '+n+'.','up');
+    else say(inMsg,only?'Done. The '+KIDS_P+' is here now.':add?'Done. You have '+n+' here now.':'Done. You had all these words here already. You have '+n+'.','up');
     make();homeB.focus();near(homeB);}
   show(head('Move my progress',home1?back():back(settings,'Settings')),me?h('p',{class:'row',id:'move-who'},em(me.e),h('b',{class:'plnm',dir:'auto',text:me.n})):null,lead,
     h('section',{class:'card stack',id:'move-1'},h('span',{class:'tag',text:'1 · Copy where your words are'}),have,copyB,out,outMsg),
     h('section',{class:'card stack',id:'move-2'},h('span',{class:'tag',text:'2 · Paste where you want them'}),inp,inMsg,inB,anyB,homeB));
-  make();every(()=>{if(S!==from)make();},400);}   // the cloud may bring more words while this screen is open
+  make();every(()=>{if(S!==from||KD.s!==fromK)make();},400);}   // the cloud may bring more words while this screen is open
 /* === 19-players.js === */
 /* ---------- players: who is playing, add one, change one (the list and its keys: 01b-players.js) ---------- */
 let WHO={};   // how the question was asked last, to draw it again when the cloud brings something. people: who was on it
@@ -2973,19 +3361,23 @@ const whoPeople=()=>JSON.stringify([plMust(),plOn().map(p=>[p.id,p.n,p.e])]),who
 /* While somebody has to say who they are there is no way back. o.from: where Back leads */
 function whoScreen(o){leave();setView('who');hush();WHO=o||{};WHO.people=whoPeople();
   show(plMust()?h('h1',{text:'Who is playing?'}):head('Who is playing?',WHO.from==='settings'?back(settings,'Settings'):back()),
-    h('div',{class:'stack',id:'who-list'},plOn().map(p=>h('button',{class:'vopt plb'+(whoNow(p.id)?' on':''),type:'button','data-id':p.id,'aria-current':whoNow(p.id)?'true':null,onclick:()=>playAs(p.id)},em(p.e),plText(p,whoLine(p.id))))),
+    h('div',{class:'stack',id:'who-list'},plOn().map(p=>whoKids(p,h('button',{class:'vopt plb'+(whoNow(p.id)?' on':''),type:'button','data-id':p.id,'aria-current':whoNow(p.id)?'true':null,onclick:()=>playAs(p.id)},em(p.e),plText(p,whoLine(p.id)))))),
     plOn().length<PL_MAX?h('button',{class:'btn ghost',id:'pl-add',type:'button',onclick:()=>playerForm(),text:'Add a player'}):null,
     h('p',{class:'small muted',text:'Each player has their own words, stars and speed.'}));}
+/* A child who has played Kids on this device has a second button beside the name, straight into Kids: one tap, not a name first and then a small button at the bottom of Home */
+const whoKids=(p,b)=>kdAny(kdRec(p.id).s)?h('div',{class:'plk'},b,h('button',{class:'btn ghost',type:'button','data-kids':p.id,'aria-label':'Kids mode, '+p.n,onclick:()=>{playAs(p.id);kdOpen();}},'🚀 Kids')):b;
 /* the question is open, and the cloud or another tab brought something. The same people: only the small lines change, so a finger that is down on a name still counts */
 function whoAgain(){if(plOn().length<2)return home();if(WHO.people!==whoPeople())return whoScreen(WHO);
   document.querySelectorAll('.plb').forEach(b=>{const e=b.querySelector('.small'),t=whoLine(b.dataset.id);e.textContent=t;e.hidden=!t;});}
 /* Another player takes over, at once: a wrong tap is put right with the next one. Nothing of the one before may reach them, so everything in memory that belongs to a
    player starts anew here. The one before keeps their seat, and what the cloud does not have yet goes there from it (02-state.js) */
-function playAs(id){
-  if(id!==who){leave();const old=seat;old.S=S;if(S.t&&(!old.read||old.dirty.size||old.saving))plOwe(old,S.t);who=id;seat=seatOf(id);S=seat.S||FRESH();R=VISIT=BRET=null;rushPairs=0;btShadow();loadLocal();tidy();
+function playAs(id){plSeat(id);plAsked=true;plKeep();plHere();hush();home();}
+function plSeat(id){
+  if(id!==who){leave();const old=seat;old.S=S;if(S.t&&(!old.read||old.dirty.size||old.saving))plOwe(old,S.t);who=id;seat=seatOf(id);S=seat.S||FRESH();R=VISIT=BRET=null;rushPairs=0;btShadow();loadLocal();if(WORDS.length)tidy();
     if(db){const q=seat;if(old.dirty.size||!old.read&&plDue(old.id))pushRemote(old);   // also when their first read has failed so far: it is tried again, and what the cloud lacks goes there
-      readAll(q).then(()=>{if(q.dirty.size)pushRemote(q);});}}
-  plAsked=true;plKeep();plHere();hush();home();}
+      readAll(q).then(()=>{if(q.dirty.size)pushRemote(q);});}}}
+/* Kids was opened in another tab, and this one goes there too (18-kids.js): as the same child, whoever this tab was for. Behind the gate it asks who is playing */
+function plFollow(){const c=(plStored()||{}).cur;if(PL.some(p=>p.id===c))plSeat(c);if(plOn().length>1){plAsked=false;try{sessionStorage.removeItem(PVISIT);}catch(e){}}}
 /* Home, Games, Stories, My signs, Report, the map, Settings and Players come through here first, and so does everything that starts something new: a round, a game, Read Aloud, Battle,
    Move my progress. true: somebody has to say who they are, and the question is on the screen.
    The one who played was removed and one player is left: that one goes on */
@@ -3036,14 +3428,15 @@ function playerForm(id){const from=view;leave();setView('player');hush();plFresh
   /* What the first form asks. With words or stars here: who has played so far, and who is new. Without: two new players. n, xp: the words and stars it asks about; fails: answers in a
      row that did not come; alone: somebody said that nobody has played elsewhere (noWay) */
   const now=Date.now(),newId='u'+Array.from({length:8},()=>pick([...'0123456789abcdefghijklmnopqrstuvwxyz'])).join(''),
-    asks=()=>{const has=[n&&plural(n,'word'),xp&&plural(xp,'star')].filter(Boolean).join(' and ');return[has?'1 · Who has played here so far?':'1 · First player',has?'2 · Who is new?':'2 · Second player',has&&'Their '+has+' stay as they are.'];};
-  let n=nL(),xp=S.xp,fails=0,alone=false;
+    asks=()=>{const l=[n&&plural(n,'word'),xp&&plural(xp,'star'),kd&&'Kids progress'].filter(Boolean),has=l.join(', ').replace(/, (?=[^,]*$)/,' and ');
+      return[has?'1 · Who has played here so far?':'1 · First player',has?'2 · Who is new?':'2 · Second player',has&&'Their '+has+(kd&&l.length<2?' stays as it is.':' stay as they are.')];};
+  let far=false;const kids=()=>far||kdAny(kdRec().s);let n=nL(),xp=S.xp,kd=kids(),fails=0,alone=false;   // far: Kids progress that only the account has (played on another phone)
   const q0=asks(),parts=old?[part('a','',Object.assign({},old))]
       :[first?part('a',q0[0],{id:'me',n:'',e:PL_PICS[0],c:0},q0[2]):null,
         part('b',first?q0[1]:'',{id:newId,n:'',e:free(PL)||free(plOn())||PL_PICS[0],c:now})].filter(Boolean);
   const doneB=h('button',{class:'btn',id:'pl-done',type:'button',onclick:()=>done(),text:old?'Save':'Add'}),
     /* the way on without a cloud; with one by now, the app looks for itself. Whoever played on this phone, but in another browser, has to say yes, too */
-    anyB=h('button',{class:'btn ghost',id:'pl-any',type:'button',hidden:true,onclick:()=>db?done():noWay(...n||xp?['Has anybody played this anywhere else?','If somebody has, on another phone or in another browser, their words could get mixed up with the words here.']
+    anyB=h('button',{class:'btn ghost',id:'pl-any',type:'button',hidden:true,onclick:()=>db?done():noWay(...n||xp||kd?['Has anybody played this anywhere else?','If somebody has, on another phone or in another browser, their words could get mixed up with the words here.']
       :['Has anybody played this before?','If somebody has, here or anywhere else, their words could get mixed up with new ones.'],'No, nobody',()=>{alone=true;done();},anyB),text:'Add anyway'}),
     /* the names that were there at the tap are the ones that are given. What the app said before goes, but its place stays: nothing may move under the finger while the app looks */
     wait=on=>{doneB.disabled=anyB.disabled=on;doneB.textContent=on?'One moment…':'Add';parts.forEach(q=>{q.inp.readOnly=on;q.msg.style.visibility=on?'hidden':'';});};
@@ -3058,13 +3451,14 @@ function playerForm(id){const from=view;leave();setView('player');hush();plFresh
        Without the first answer the name typed for the first player would only be a guess, and the one who typed it would play on as the family's real first player once the
        list comes. Without the second, words that this device has not seen yet would get the name of whoever was typed first */
     if(first&&mayCloud()){wait(true);
-      const t0=Date.now(),r0=db?readAll():null,known=await plKnown(),mine=!known?false:!db||await Promise.race([r0||readAll(),new Promise(r=>setTimeout(r,Math.max(2e3,t0+12e3-Date.now())))]);
+      const t0=Date.now(),late=()=>new Promise(r=>setTimeout(r,Math.max(2e3,t0+12e3-Date.now()))),r0=db?readAll():null,known=await plKnown(),mine=!known?false:!db||await Promise.race([r0||readAll(),late()]);
+      if(mine&&db&&!PL.length)far=!!await Promise.race([kdThere(),late()]);
       if(!doneB.isConnected)return;wait(false);if(PL.length)return whoScreen();
       const no=(!known||!mine)&&!(alone&&!db);fails=no?fails+1:0;anyB.hidden=!no||!!db||fails<2;parts.forEach(q=>{q.msg.hidden=true;});
       if(no)return say((known?'Could not check your saved progress.':'Could not check who plays here already.')+' Check your connection, then tap Add again.'+(fails<2?'':' If this does not help, reload the app'+(db?'.':' or tap Add anyway.')),parts[0]);}
     /* words or stars came, or more of them, after the form had asked: it asks again, for what there is now, and the names wait for one more look. A tap that was meant for the
        moment before does not answer */
-    if(first&&(nL()!==n||S.xp!==xp)){n=nL();xp=S.xp;const a=asks();parts[0].tg.textContent=a[0];parts[1].tg.textContent=a[1];parts[0].nt.textContent=a[2];parts[0].nt.hidden=!a[2];hush();
+    if(first&&(nL()!==n||S.xp!==xp||kids()!==kd)){n=nL();xp=S.xp;kd=kids();const a=asks();parts[0].tg.textContent=a[0];parts[1].tg.textContent=a[1];parts[0].nt.textContent=a[2];parts[0].nt.hidden=!a[2];hush();
       return say('Saved progress was found. The first name is for the one who has played so far. Check both names, then tap Add again.',parts[0]);}
     const off=!old&&!fresh&&PL.filter(p=>p.x&&p.n.toLowerCase()===parts[0].p.n.toLowerCase()).sort((a,b)=>b.t-a.t)[0];if(off)return again(off);
     plPut(...parts.map(q=>Object.assign(q.p,{t:first&&q.p.id==='me'?plGuess():Math.max(now,Date.now(),(old&&old.t||0)+1)})));if(old)out();else whoScreen();}
@@ -3083,11 +3477,12 @@ document.addEventListener('keydown',e=>{if((view!=='play'&&view!=='quiz'&&view!=
 function tidy(){for(const id in S.words){if(!BY[id])delete S.words[id];else if(S.words[id].ld==null)S.words[id].ld=lastDay(S.words[id]);}if(nL()&&firstSnap()==null)snap();}
 loadLocal();
 loadStudio();
-fetch('words.json').then(r=>r.json()).then(d=>{WORDS=d;WORDS.forEach((w,i)=>{w.i=i;BY[w.id]=w;});tidy();home();const warned=!localOK;initCloud().then(()=>{if(view==='home'&&warned&&db)home();});})
+fetch('words.json').then(r=>r.json()).then(d=>{WORDS=d;WORDS.forEach((w,i)=>{w.i=i;BY[w.id]=w;});tidy();if(view!=='kids')home();else{const r=loadRound();if(r&&!r.Q.length)saveRound(r);}
+    const warned=!localOK;initCloud().then(()=>{kdPullAll();if(view==='home'&&warned&&db)home();});})
   .catch(()=>{show(h('p',{text:'The word list did not load. Reload the page to try again.'}));});
 /* coming back to the tab on a new day, or after the second look has opened: redraw home. With more than one player, and after a quarter of an hour away:
    ask who is playing, and read the cloud again: another device may have gone on since (without that, its days are missing in the row of days here). In the middle of something it is the next screen to choose from that asks, or the next thing that starts (plGate) */
-let awayAt=0;const MIDDLE=['play','quiz','read','reader','rush','shuk','bricks','lane','catch','battle','move','player'];
+let awayAt=0;const MIDDLE=['play','quiz','read','reader','rush','shuk','bricks','lane','catch','battle','kids','move','player'];
 /* somebody is in the middle of something. Not yet: a round without an answer, a Match Rush whose clock has not started, the Move screen that names nobody (it was opened
    before the players were known), the war game without a battle */
 const midway=()=>MIDDLE.includes(view)&&!(view==='play'&&R&&!R.stats.a)&&!(view==='rush'&&!rushOn)&&!(view==='move'&&!document.getElementById('move-who'))&&!(view==='battle'&&btIdle());
@@ -3142,11 +3537,12 @@ window.addEventListener('pagehide',plHere);
 (() => {
   'use strict';
 
-  const BUILD = '4a197a64bea6';
+  const BUILD = 'f822d01318dc';
   /* path -> [sha256, bytes]: every file of the app but this page. A page cannot hold its own
      sum; the worker tells it (see ask). */
   const FILES = {
-   "audio/manifest.json": ["a996a81263a80396f70710f5f7695a8628bf5388a56d11741d575e0fa5b602ea", 214636],
+   "audio/k000.mp3": ["365506ff7c3d732833a9954d2094a81710f1d4dc71affccccf6773c38c719b32", 79200],
+   "audio/manifest.json": ["f9904186ed86b1dd4fe6fe1799472215d2ee148141f1a622f3464c66897785c5", 215150],
    "audio/s000.mp3": ["4bf021ce8195386815821412e58af3f6e50f696c09000a6dbb416e2196f869b4", 216120],
    "audio/s001.mp3": ["8d61ebcee15e11bb3612b9976da7ebf4cca9d92b4f10c7d0490557a9bd6159bf", 218640],
    "audio/s002.mp3": ["c07befae5c35beea26a207a553b6726a97b89f2f56a0d36fce80f6d2a6cf3eab", 217200],
@@ -3355,6 +3751,10 @@ window.addEventListener('pagehide',plHere);
    "fonts/frank-ruhl-libre-hebrew.woff2": ["882f7b8caedc3a52b54d8d848851c199e9f9e5dabda79928d1290082aa5e02bd", 18760],
    "fonts/frank-ruhl-libre-latin-ext.woff2": ["2bee6eb093cac799c4d4fafeae8a054b2c6acdd000dff16facbead136b9c9f75", 20896],
    "fonts/frank-ruhl-libre-latin.woff2": ["45643b397ce1fff9d37096392e3662d3cc6a4e1dd98748c93e32b2c8a20336f1", 44272],
+   "fonts/fredoka-hebrew.woff2": ["4eb357133c42c52eca85b20cf43c0bb0e7d4d2febb53a6ed6b28bf5d7673cce7", 8776],
+   "fonts/fredoka-latin-ext.woff2": ["337681f6b85d3ea22d9dd48c593d32a3a2588755a76ad9e3a4c64d014db51db1", 4564],
+   "fonts/fredoka-latin.woff2": ["27d49d7c8362279bf81267c615481f4be9548d7568d58889aeb1a6395dd6c070", 29704],
+   "fonts/kids.css": ["8f41ec6b8ed6495d9ddcb6fb6e4141357d0e64c6c3c019b54cb549daf72a0aa7", 3291],
    "fonts/rubik-arabic.woff2": ["fa1623ef550cb4742dc8a7449d30385f9ed0b453e85eb9c49b07c3dfcf945540", 32480],
    "fonts/rubik-cyrillic-ext.woff2": ["79891522e6f702d4f365da6048b12acb0b453dd7b0705a431f2b10f4400896a4", 12288],
    "fonts/rubik-cyrillic.woff2": ["963fc62d2cf3e59e6f338db71b85b5ea86dd009fff859116d51a31a9b98d1d30", 15108],
@@ -3366,6 +3766,7 @@ window.addEventListener('pagehide',plHere);
    "icons/icon-192.png": ["cab12ca6fdcd91c90e1cd4936325776967ac393ecd3e6835f84efc105a5efda1", 14144],
    "icons/icon-512.png": ["7795e38db8839d19a4a64d55f0247dc8883f0f69073f21b4653494175115ed61", 41836],
    "icons/icon-maskable-512.png": ["747cdbcd857034ad23e749a4e42ad385808e8db0291a1d6835c4c2d732755f4f", 23903],
+   "kids/kids.js": ["a0740c57c0d6ebf61757945d91c52393e942b311a336afbf908e89e11b13cbc5", 318578],
    "manifest.webmanifest": ["fc99357739cf6fc097039dcd449836558e578cae36481f68eeb213a4ba36b8c5", 592],
    "stories.json": ["9d1d2f5cea89352f784a539964ca46ab8c2a40b8809bdfe263e6af14fdef5bdf", 147513],
    "words.json": ["a17dc23dcdba9f783ba9176fedc27ec2cee6d85b39e930bf11632c700bb0298c", 835433]

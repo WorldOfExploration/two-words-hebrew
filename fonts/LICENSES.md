@@ -1,6 +1,6 @@
 # Fonts in this folder
 
-The app shows its text in five font families. Their files are kept here so that the app
+The app shows its text in six font families. Their files are kept here so that the app
 works with no network. Every family is under the SIL Open Font License, Version 1.1.
 The full licence text is in `OFL.txt`, beside this file.
 
@@ -10,16 +10,18 @@ The full licence text is in `OFL.txt`, beside this file.
 | Barlow Condensed | the Battle game, titles | Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) | SIL OFL 1.1 |
 | Bricolage Grotesque | titles | Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage) | SIL OFL 1.1 |
 | Frank Ruhl Libre | Hebrew words | Copyright 2015 The Frank Ruhl Libre Project Authors (https://github.com/fontef/frankruhllibre) | SIL OFL 1.1 |
+| Fredoka | Kids | Copyright 2016 The Fredoka Project Authors (https://github.com/hafontia/Fredoka-One) | SIL OFL 1.1 |
 | Rubik | body text | Copyright 2015 The Rubik Project Authors (https://github.com/googlefonts/rubik) | SIL OFL 1.1 |
 
 ## Where the files came from
 
-Fetched once from Google Fonts on 2026-12-22, as the stylesheets the app itself asks for:
+Fetched once from Google Fonts on 2026-12-23, as the stylesheets the app itself asks for:
 
 - `battle.css` is a copy of <https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap>
 - `fonts.css` is a copy of <https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Frank+Ruhl+Libre:wght@500;700&family=Rubik:wght@400;500;600&display=swap>
+- `kids.css` is a copy of <https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap>
 
-Only the addresses of the font files were changed in the two stylesheets: they now point
+Only the addresses of the font files were changed in the stylesheets: they now point
 to the files beside them. The font files themselves are unchanged. Each family is cut into
 subsets by script (Latin, Hebrew and so on), as Google Fonts serves them.
 
@@ -49,6 +51,9 @@ subsets by script (Latin, Hebrew and so on), as Google Fonts serves them.
 | `frank-ruhl-libre-hebrew.woff2` | Frank Ruhl Libre | hebrew | 500, 700 | 18760 |
 | `frank-ruhl-libre-latin-ext.woff2` | Frank Ruhl Libre | latin-ext | 500, 700 | 20896 |
 | `frank-ruhl-libre-latin.woff2` | Frank Ruhl Libre | latin | 500, 700 | 44272 |
+| `fredoka-hebrew.woff2` | Fredoka | hebrew | 500, 600, 700 | 8776 |
+| `fredoka-latin-ext.woff2` | Fredoka | latin-ext | 500, 600, 700 | 4564 |
+| `fredoka-latin.woff2` | Fredoka | latin | 500, 600, 700 | 29704 |
 | `rubik-arabic.woff2` | Rubik | arabic | 400, 500, 600 | 32480 |
 | `rubik-cyrillic-ext.woff2` | Rubik | cyrillic-ext | 400, 500, 600 | 12288 |
 | `rubik-cyrillic.woff2` | Rubik | cyrillic | 400, 500, 600 | 15108 |
