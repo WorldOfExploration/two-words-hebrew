@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Not here</title>
+<style>body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;box-sizing:border-box;background:#12352c;color:#f3ead6;font:18px/1.4 system-ui,sans-serif;text-align:center}a{color:#e0ae4b}</style>
+<p>There is no page at this address.</p>
+<script>
+/* an address inside the locked place, asked for past its worker (a reload with Shift does that): back to its door */
+var m = /^(.*\/play\/)./.exec(location.pathname);
+if (m && location.pathname !== m[1] + 'index.html') location.replace(m[1] + 'index.html');
+</script>
+</html>
