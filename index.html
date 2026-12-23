@@ -522,6 +522,16 @@ body[data-view="map"] #app>header{position:sticky;top:0;z-index:3;background:var
 #battle-shell .btn.ghost{color:#ece8da;border-color:rgba(236,232,218,.45)}
 body[data-view=battle]{overflow:hidden}
 body[data-view=battle] #app{display:none}
+/* === 21-harbor.css === */
+/* ---------- Saltgate Harbor's host (src/17b-harbor.js). The game's own look lives only inside its frame. ---------- */
+#harbor-host{position:fixed;inset:0;z-index:30;background:#0d1d27;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#harbor-host[hidden],#harbor-shell[hidden]{display:none}
+#harbor-frame{display:block;width:100%;height:100%;border:0;background:#0d1d27}
+#harbor-shell{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:#0d1d27;color:#f5edd9;text-align:center}
+#harbor-shell .btn{min-width:160px;width:auto}
+#harbor-shell .btn.ghost{color:#f5edd9;border-color:rgba(245,237,217,.45)}
+body[data-view=harbor]{overflow:hidden}
+body[data-view=harbor] #app{display:none}
 /* === 30-games.css === */
 /* The mini-games of notes/games/SPEC-GAMES.md: Match Rush's picture, listen and Double pieces, and Word Bricks */
 .rb.pic{font-size:34px;line-height:1;padding:4px 10px}
@@ -1237,7 +1247,7 @@ function scenery(si,o){o=o||{};const stop=STOPS[si]||STOPS[0],P=LAND[stop[4]]||L
 /* ---------- shared screen pieces ---------- */
 let autoT=0,timers=[],dragPick=null,HEX=null;
 function setView(v){view=v;document.body.dataset.view=v;}
-function leave(){battleOff();brkStop();arcStop();stopListen();clearTimeout(autoT);timers.forEach(t=>{clearInterval(t);clearTimeout(t);});timers=[];stopSpeech();document.querySelectorAll('.ov,.dragghost,.burst,.fly').forEach(x=>x.remove());dragPick=null;}
+function leave(){battleOff();harborOff();brkStop();arcStop();stopListen();clearTimeout(autoT);timers.forEach(t=>{clearInterval(t);clearTimeout(t);});timers=[];stopSpeech();document.querySelectorAll('.ov,.dragghost,.burst,.fly').forEach(x=>x.remove());dragPick=null;}
 const every=(fn,ms)=>{const t=setInterval(fn,ms);timers.push(t);return t;};
 const later=(fn,ms)=>{const t=setTimeout(fn,ms);timers.push(t);return t;};
 function back(fn,label){return h('button',{class:'link',id:'back',type:'button',onclick:()=>(fn||home)(),text:label||'Home'});}
@@ -1573,6 +1583,7 @@ function games(){if(plGate())return;leave();setView('games');const L=nL(),cap=ca
     card('g-capsule','⏳','Time Capsule','Words you have not seen for days. Still there?',cap>=3?cap+' buried':null,()=>startRound('capsule'),cap>=3?null:'Refills when words go unseen for a few days'),
     card('g-battle','📻','Battle','Hold the outpost. The radio tests your Hebrew words. 3 to 13 minutes.',
       btStars()?'★ '+btStars()+' of 36':null,()=>openBattle(),L<6?'Opens at 6 words':null),
+    card('g-harbor','⚓','Saltgate Harbor','Tower defense. Your Hebrew is the power of every tower. 30 waves, kept after each one.',hvBest(),()=>openHarbor(),L<6?'Opens at 6 words':null),
     card('g-bricks','🧱','Word Bricks','Break the wall. Aim for the picture of the Hebrew word.',S.score&&S.score.brk?'best '+S.score.brk.toLocaleString():null,()=>bricks(),picLock(brkPool().length)),
     card('g-lane','🛣️','Fast Lane','Drive north. Steer into the lane with the picture of the Hebrew word.',S.score&&S.score.lane?'best '+S.score.lane.toLocaleString():null,()=>lane(),picLock(arcPool().length)),
     card('g-catch','🫧','Bubble Catch','Catch the bubble with the picture of the Hebrew word.',S.score&&S.score.catch?'best '+S.score.catch.toLocaleString():null,()=>bubbleCatch(),picLock(arcPool().length)),
@@ -2897,6 +2908,54 @@ function btErrOn(){addEventListener('error',BT_ERR);addEventListener('unhandledr
 function btErrOff(){removeEventListener('error',BT_ERR);removeEventListener('unhandledrejection',BT_REJ);}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&BT.on)btBank();});   // once, at boot
 addEventListener('pagehide',()=>{if(BT.on)btBank();});                                   // once, at boot
+/* === 17b-harbor.js === */
+/* ---------- Saltgate Harbor: the owner's tower-defense game, run by Hebrew (harbor/README.md) ----------
+   The game is a page of its own, dist/harbor/index.html. It is loaded on demand in a frame, so nothing of it can touch the app. It gets one object, HV_API: words to ask, their sound, and where answers go.
+   A right answer changes no word; a miss only marks it shaky, as in every game. */
+const HARBOR_V='54950c88',HV={on:false,gen:0,host:null,shell:null,frame:null,visit:null};
+/* the words it asks: Battle's deck (learned, not blocked, not due today). A learner with few of them gets the due ones too */
+function hvDeck(){const a=btDeck().items.map(x=>({id:x.id}));if(a.length>=8)return a;const has=new Set(a.map(x=>x.id));
+  return a.concat(shuffle(learned().filter(w=>!has.has(w.id)&&!BT_BLOCK.test(w.en))).slice(0,30).map(w=>({id:w.id})));}
+/* one question. pick: the English is shown, the answers are Hebrew */
+function hvAsk(id,kinds,avoid){for(const k of kinds||[]){const q=btAsk(id,[k==='pick'?'read':k],null,avoid);if(!q)continue;
+    if(k==='pick'){q.opts.forEach(o=>{o.label=BY[o.id].he;});if(new Set(q.opts.map(o=>strip(o.label))).size<3)continue;q.kind='pick';}
+    q.hook=BT_NOHOOK.has(id)?'':String(BY[id].hook||'');return q;}
+  return null;}
+function hvBank(){const v=HV.visit;if(!v)return;let s=0,got=false;
+  if(v.un>0){s=addStars(v.un);v.un=0;}if(!v.st&&v.right>=5){v.st=true;got=stamp('b');}
+  if(s||got||v.flagged.size){checkBadges();save([...v.flagged]);v.flagged.clear();}}
+const HV_API=Object.freeze({v:1,
+  get key(){return pk()+'-harbor';},                                  // its own saved progress: one harbor for each player, on this device
+  deck:btSafe(hvDeck,()=>[]),ask:btSafe(hvAsk,null),
+  say:btSafe(id=>btSay(id),()=>({ms:0,studio:false,done:Promise.resolve(false)})),
+  stop:btSafe(()=>stopSpeech()),unlock:btSafe(btUnlock),
+  right:btSafe((cid,id)=>{const v=HV.visit;if(!v||v.cids.has(cid)||!S.words[id])return;v.cids.add(cid);v.right++;v.un++;}),
+  miss:btSafe((cid,id)=>{const v=HV.visit;if(!v||v.cids.has(cid)||!BY[id]||!S.words[id])return;v.cids.add(cid);flagShaky(BY[id]);v.flagged.add(id);}),
+  bank:btSafe(hvBank),close:()=>{setTimeout(()=>{if(HV.on)games();},0);}});
+const hvGame=()=>{try{return HV.frame&&HV.frame.contentWindow.__salt||null;}catch(e){return null;}};
+/* nobody is in the middle of a run: it is loading, or its first screen is shown */
+const hvIdle=()=>{const g=hvGame();return !g||g.G.mode!=='play';};
+function hvHost(){if(HV.host)return;HV.shell=h('div',{id:'harbor-shell'});HV.host=h('div',{id:'harbor-host',hidden:true},HV.shell);document.body.appendChild(HV.host);}
+const HV_SHELL={load:'Loading Saltgate Harbor…',fail:'The harbor did not load. Check your connection.'};
+function hvShell(k){const s=HV.shell;if(!k){s.hidden=true;s.replaceChildren();return;}
+  const B=(id,text,fn,cls)=>h('button',{class:'btn'+(cls?' '+cls:''),id,type:'button',onclick:fn,text});
+  put(s,h('p',{id:'hv-msg',role:'status',text:HV_SHELL[k]}),k==='fail'?B('hv-retry','Try again',()=>openHarbor()):null,B('hv-close','Close',()=>games(),'ghost'));s.dataset.state=k;s.hidden=false;}
+function openHarbor(){if(plGate())return;leave();btUnlock();setView('harbor');
+  HV.visit={right:0,un:0,st:false,flagged:new Set(),cids:new Set()};hvHost();HV.host.hidden=false;hvShell('load');HV.on=true;const gen=++HV.gen;
+  try{preload(hvDeck().slice(0,12).map(x=>BY[x.id].he));}catch(e){}
+  const f=document.createElement('iframe'),mine=()=>HV.on&&HV.gen===gen&&HV.frame===f,fail=()=>{if(mine()){f.remove();HV.frame=null;hvShell('fail');}};
+  f.id='harbor-frame';f.title='Saltgate Harbor';f.__harbor=HV_API;f.setAttribute('allow','autoplay');HV.frame=f;
+  const late=setTimeout(fail,25000);                                  // a request that never answers must not leave "Loading" for ever
+  f.addEventListener('load',()=>{clearTimeout(late);if(!mine())return;if(!hvGame()){fail();return;}hvShell(null);try{f.contentWindow.focus();
+    /* a new shore is a new start: with several players the one who plays has to be known first */
+    f.contentDocument.addEventListener('click',e=>{if(plMust()&&hvIdle()&&e.target.closest('.map,#bEndA')){e.stopImmediatePropagation();home();}},true);}catch(e){}});
+  f.src='harbor/index.html?v='+HARBOR_V;HV.host.appendChild(f);}
+function harborOff(){if(!HV.on)return;HV.on=false;HV.gen++;const g=hvGame();try{if(g)g.store.flush();}catch(e){}
+  if(HV.frame){HV.frame.remove();HV.frame=null;}hvShell(null);HV.host.hidden=true;hvBank();HV.visit=null;}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&HV.on)hvBank();});
+addEventListener('pagehide',()=>{if(HV.on)hvBank();});
+/* the furthest wave this player has held, for the Games screen */
+function hvBest(){try{const d=JSON.parse(localStorage.getItem(pk()+'-harbor.v1')||'null'),b=d&&d.best?Math.max(0,...Object.values(d.best).map(Number).filter(Number.isFinite)):0;return b>0?'wave '+b:null;}catch(e){return null;}}
 /* === 18-kids.js === */
 /* ---------- Kids: picture-and-sound Hebrew for children 7 to 9, loaded on demand (notes/kids/SPEC-KIDS.md) ----------
    Never reads or writes the adult's S; its own device keys (-kids, -kids-lock, -kids-dev) and its own cloud doc 'kids'. */
@@ -3482,10 +3541,10 @@ fetch('words.json').then(r=>r.json()).then(d=>{WORDS=d;WORDS.forEach((w,i)=>{w.i
   .catch(()=>{show(h('p',{text:'The word list did not load. Reload the page to try again.'}));});
 /* coming back to the tab on a new day, or after the second look has opened: redraw home. With more than one player, and after a quarter of an hour away:
    ask who is playing, and read the cloud again: another device may have gone on since (without that, its days are missing in the row of days here). In the middle of something it is the next screen to choose from that asks, or the next thing that starts (plGate) */
-let awayAt=0;const MIDDLE=['play','quiz','read','reader','rush','shuk','bricks','lane','catch','battle','kids','move','player'];
+let awayAt=0;const MIDDLE=['play','quiz','read','reader','rush','shuk','bricks','lane','catch','battle','harbor','kids','move','player'];
 /* somebody is in the middle of something. Not yet: a round without an answer, a Match Rush whose clock has not started, the Move screen that names nobody (it was opened
    before the players were known), the war game without a battle */
-const midway=()=>MIDDLE.includes(view)&&!(view==='play'&&R&&!R.stats.a)&&!(view==='rush'&&!rushOn)&&!(view==='move'&&!document.getElementById('move-who'))&&!(view==='battle'&&btIdle());
+const midway=()=>MIDDLE.includes(view)&&!(view==='play'&&R&&!R.stats.a)&&!(view==='rush'&&!rushOn)&&!(view==='move'&&!document.getElementById('move-who'))&&!(view==='battle'&&btIdle())&&!(view==='harbor'&&hvIdle());
 document.addEventListener('visibilitychange',()=>{if(document.hidden){awayAt=Date.now();plHere();return;}if(!WORDS.length)return;
   if(awayAt&&Date.now()-awayAt>PL_AWAY){plAsked=false;if(db&&!seat.saving)readAll();}awayAt=0;if(view==='home'||plMust()&&!midway())home();plLook();});
 window.addEventListener('pagehide',plHere);
@@ -3537,7 +3596,7 @@ window.addEventListener('pagehide',plHere);
 (() => {
   'use strict';
 
-  const BUILD = 'f822d01318dc';
+  const BUILD = 'caf34518303a';
   /* path -> [sha256, bytes]: every file of the app but this page. A page cannot hold its own
      sum; the worker tells it (see ask). */
   const FILES = {
@@ -3740,6 +3799,15 @@ window.addEventListener('pagehide',plHere);
    "fonts/barlow-latin-ext-400.woff2": ["bac411df68fa3d93ee4b12309c4df075c791d0390b536ca8d803890f889b76b4", 9632],
    "fonts/barlow-latin-ext-500.woff2": ["7985f1abf1d07b81181090dffaa1f7c3dde03eaa524d41e5bebd39ea5d3090de", 9712],
    "fonts/barlow-latin-ext-600.woff2": ["67dfa555a72fdd7506b4e9a97e2b0307b6b15e3d689ef4c372ef47a0597d94db", 9888],
+   "fonts/barlow-semi-condensed-latin-500.woff2": ["7e400671b95dd3daff340ce3d48e04d10c617c24bb773136270c697d7360408c", 15760],
+   "fonts/barlow-semi-condensed-latin-600.woff2": ["6850e108c9e552f6f6e5fbce8aabee3eea301936a9198fb470626beda8c203c0", 15960],
+   "fonts/barlow-semi-condensed-latin-700.woff2": ["bc8aadf92982fed8deaee6118c0c301fe3c0cf2890d168c6881de95bf80abcf7", 15784],
+   "fonts/barlow-semi-condensed-latin-ext-500.woff2": ["7347ceeaec59c7eca7a3df43cf7876f6ff450e1705c261a36a799b0c7497c42b", 9712],
+   "fonts/barlow-semi-condensed-latin-ext-600.woff2": ["9689d43d64bf457b3b3e5cc406cf89def0c444481134aba7dbd380247add5d35", 9748],
+   "fonts/barlow-semi-condensed-latin-ext-700.woff2": ["16ae651d9be3a8af22397061ad26d535956cdf04c014c9729528776b7865b286", 9828],
+   "fonts/barlow-semi-condensed-vietnamese-500.woff2": ["c1cfdc6764f3491909f871d9b28e3b745fe91a9df93be5a6a644ca3138324572", 4772],
+   "fonts/barlow-semi-condensed-vietnamese-600.woff2": ["8b447d483ba08d90d060590d3a679a6231aeb1b3d37d91fba8ca17443d1ca05a", 4936],
+   "fonts/barlow-semi-condensed-vietnamese-700.woff2": ["ffb00007efd49557c58c64d3b4ca5bc3ab4b24e449220f7d72b982abeef3a088", 4892],
    "fonts/barlow-vietnamese-400.woff2": ["3dd62fbbcd748024be8d57b0d9d72c0d38b07b35024daad7f108c4f348c34fdc", 4624],
    "fonts/barlow-vietnamese-500.woff2": ["2e9076077ee0824f953a795d32ba020651bf1b55d8d981b1b94c12fa03a95d8b", 4764],
    "fonts/barlow-vietnamese-600.woff2": ["95da6188105a522bc7a736fac7869b531eaedd9e1ed7efaa318547c87cdaba09", 4800],
@@ -3754,6 +3822,7 @@ window.addEventListener('pagehide',plHere);
    "fonts/fredoka-hebrew.woff2": ["4eb357133c42c52eca85b20cf43c0bb0e7d4d2febb53a6ed6b28bf5d7673cce7", 8776],
    "fonts/fredoka-latin-ext.woff2": ["337681f6b85d3ea22d9dd48c593d32a3a2588755a76ad9e3a4c64d014db51db1", 4564],
    "fonts/fredoka-latin.woff2": ["27d49d7c8362279bf81267c615481f4be9548d7568d58889aeb1a6395dd6c070", 29704],
+   "fonts/harbor.css": ["8caa81ffc2114fa8940d0c9cfd37581e51ea36a0edde39875339975faf6954f8", 9023],
    "fonts/kids.css": ["8f41ec6b8ed6495d9ddcb6fb6e4141357d0e64c6c3c019b54cb549daf72a0aa7", 3291],
    "fonts/rubik-arabic.woff2": ["fa1623ef550cb4742dc8a7449d30385f9ed0b453e85eb9c49b07c3dfcf945540", 32480],
    "fonts/rubik-cyrillic-ext.woff2": ["79891522e6f702d4f365da6048b12acb0b453dd7b0705a431f2b10f4400896a4", 12288],
@@ -3761,6 +3830,9 @@ window.addEventListener('pagehide',plHere);
    "fonts/rubik-hebrew.woff2": ["e59af50ac91644907bc91d5a94bfa3be3ec32eac618fa4f841862507b21586ae", 9352],
    "fonts/rubik-latin-ext.woff2": ["b11446f4d0b897435488492cdc6cd612f33748e2b010ac79eff74ea861cf8970", 19288],
    "fonts/rubik-latin.woff2": ["99ec7ccb40cf143f977c893649deece6cc2dcc7c0ff82ebf84b6584090f207ea", 35324],
+   "fonts/titan-one-latin-ext.woff2": ["afcf08467f24f4cb4b7b70c6892495c8795d0cf189d51f845a66017816e3605e", 6040],
+   "fonts/titan-one-latin.woff2": ["f5f3f60e9246f7e78242697ef18f1fa78467dc4135312208b693e33678e78c4c", 10732],
+   "harbor/index.html": ["9dd433533d9aafafc8ddea84d2d5314b5d081adc8a6f4649769214ed119dc50a", 1016426],
    "icons/apple-touch-icon.png": ["362607d7cac775b296fbd8c2f537e4230a81bb704a95c0eeb14240519ace7572", 8958],
    "icons/favicon.png": ["41495ac5ca2702de54deed4aef9bdd0a79608eac6a7e8cc37b77a638dbc294ec", 1701],
    "icons/icon-192.png": ["cab12ca6fdcd91c90e1cd4936325776967ac393ecd3e6835f84efc105a5efda1", 14144],

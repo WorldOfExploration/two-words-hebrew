@@ -8,7 +8,7 @@
    The build (build_pwa.py) fills in BUILD, FILES and TYPES. */
 'use strict';
 
-const BUILD = 'f822d01318dc';
+const BUILD = 'caf34518303a';
 /* path -> [sha256, bytes]: every file the app can ask for */
 const FILES = {
  "audio/k000.mp3": ["365506ff7c3d732833a9954d2094a81710f1d4dc71affccccf6773c38c719b32", 79200],
@@ -210,6 +210,15 @@ const FILES = {
  "fonts/barlow-latin-ext-400.woff2": ["bac411df68fa3d93ee4b12309c4df075c791d0390b536ca8d803890f889b76b4", 9632],
  "fonts/barlow-latin-ext-500.woff2": ["7985f1abf1d07b81181090dffaa1f7c3dde03eaa524d41e5bebd39ea5d3090de", 9712],
  "fonts/barlow-latin-ext-600.woff2": ["67dfa555a72fdd7506b4e9a97e2b0307b6b15e3d689ef4c372ef47a0597d94db", 9888],
+ "fonts/barlow-semi-condensed-latin-500.woff2": ["7e400671b95dd3daff340ce3d48e04d10c617c24bb773136270c697d7360408c", 15760],
+ "fonts/barlow-semi-condensed-latin-600.woff2": ["6850e108c9e552f6f6e5fbce8aabee3eea301936a9198fb470626beda8c203c0", 15960],
+ "fonts/barlow-semi-condensed-latin-700.woff2": ["bc8aadf92982fed8deaee6118c0c301fe3c0cf2890d168c6881de95bf80abcf7", 15784],
+ "fonts/barlow-semi-condensed-latin-ext-500.woff2": ["7347ceeaec59c7eca7a3df43cf7876f6ff450e1705c261a36a799b0c7497c42b", 9712],
+ "fonts/barlow-semi-condensed-latin-ext-600.woff2": ["9689d43d64bf457b3b3e5cc406cf89def0c444481134aba7dbd380247add5d35", 9748],
+ "fonts/barlow-semi-condensed-latin-ext-700.woff2": ["16ae651d9be3a8af22397061ad26d535956cdf04c014c9729528776b7865b286", 9828],
+ "fonts/barlow-semi-condensed-vietnamese-500.woff2": ["c1cfdc6764f3491909f871d9b28e3b745fe91a9df93be5a6a644ca3138324572", 4772],
+ "fonts/barlow-semi-condensed-vietnamese-600.woff2": ["8b447d483ba08d90d060590d3a679a6231aeb1b3d37d91fba8ca17443d1ca05a", 4936],
+ "fonts/barlow-semi-condensed-vietnamese-700.woff2": ["ffb00007efd49557c58c64d3b4ca5bc3ab4b24e449220f7d72b982abeef3a088", 4892],
  "fonts/barlow-vietnamese-400.woff2": ["3dd62fbbcd748024be8d57b0d9d72c0d38b07b35024daad7f108c4f348c34fdc", 4624],
  "fonts/barlow-vietnamese-500.woff2": ["2e9076077ee0824f953a795d32ba020651bf1b55d8d981b1b94c12fa03a95d8b", 4764],
  "fonts/barlow-vietnamese-600.woff2": ["95da6188105a522bc7a736fac7869b531eaedd9e1ed7efaa318547c87cdaba09", 4800],
@@ -224,6 +233,7 @@ const FILES = {
  "fonts/fredoka-hebrew.woff2": ["4eb357133c42c52eca85b20cf43c0bb0e7d4d2febb53a6ed6b28bf5d7673cce7", 8776],
  "fonts/fredoka-latin-ext.woff2": ["337681f6b85d3ea22d9dd48c593d32a3a2588755a76ad9e3a4c64d014db51db1", 4564],
  "fonts/fredoka-latin.woff2": ["27d49d7c8362279bf81267c615481f4be9548d7568d58889aeb1a6395dd6c070", 29704],
+ "fonts/harbor.css": ["8caa81ffc2114fa8940d0c9cfd37581e51ea36a0edde39875339975faf6954f8", 9023],
  "fonts/kids.css": ["8f41ec6b8ed6495d9ddcb6fb6e4141357d0e64c6c3c019b54cb549daf72a0aa7", 3291],
  "fonts/rubik-arabic.woff2": ["fa1623ef550cb4742dc8a7449d30385f9ed0b453e85eb9c49b07c3dfcf945540", 32480],
  "fonts/rubik-cyrillic-ext.woff2": ["79891522e6f702d4f365da6048b12acb0b453dd7b0705a431f2b10f4400896a4", 12288],
@@ -231,12 +241,15 @@ const FILES = {
  "fonts/rubik-hebrew.woff2": ["e59af50ac91644907bc91d5a94bfa3be3ec32eac618fa4f841862507b21586ae", 9352],
  "fonts/rubik-latin-ext.woff2": ["b11446f4d0b897435488492cdc6cd612f33748e2b010ac79eff74ea861cf8970", 19288],
  "fonts/rubik-latin.woff2": ["99ec7ccb40cf143f977c893649deece6cc2dcc7c0ff82ebf84b6584090f207ea", 35324],
+ "fonts/titan-one-latin-ext.woff2": ["afcf08467f24f4cb4b7b70c6892495c8795d0cf189d51f845a66017816e3605e", 6040],
+ "fonts/titan-one-latin.woff2": ["f5f3f60e9246f7e78242697ef18f1fa78467dc4135312208b693e33678e78c4c", 10732],
+ "harbor/index.html": ["9dd433533d9aafafc8ddea84d2d5314b5d081adc8a6f4649769214ed119dc50a", 1016426],
  "icons/apple-touch-icon.png": ["362607d7cac775b296fbd8c2f537e4230a81bb704a95c0eeb14240519ace7572", 8958],
  "icons/favicon.png": ["41495ac5ca2702de54deed4aef9bdd0a79608eac6a7e8cc37b77a638dbc294ec", 1701],
  "icons/icon-192.png": ["cab12ca6fdcd91c90e1cd4936325776967ac393ecd3e6835f84efc105a5efda1", 14144],
  "icons/icon-512.png": ["7795e38db8839d19a4a64d55f0247dc8883f0f69073f21b4653494175115ed61", 41836],
  "icons/icon-maskable-512.png": ["747cdbcd857034ad23e749a4e42ad385808e8db0291a1d6835c4c2d732755f4f", 23903],
- "index.html": ["7aec77d91835d22f9d5770bf6a16b715bc38d762275cdb3b8d65b6406d426491", 447067],
+ "index.html": ["0b630b697b3d4195abae7521ca040addc51b764836a9b229b4408a5e3486faf6", 454778],
  "kids/kids.js": ["a0740c57c0d6ebf61757945d91c52393e942b311a336afbf908e89e11b13cbc5", 318578],
  "manifest.webmanifest": ["fc99357739cf6fc097039dcd449836558e578cae36481f68eeb213a4ba36b8c5", 592],
  "stories.json": ["9d1d2f5cea89352f784a539964ca46ab8c2a40b8809bdfe263e6af14fdef5bdf", 147513],
