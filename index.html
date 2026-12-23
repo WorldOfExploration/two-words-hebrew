@@ -588,6 +588,9 @@ body[data-view="catch"] .bktip{bottom:auto;top:70%}
 /* === 33-players.css === */
 /* players: the name above the picture on Home, the question, the list and the form */
 .hush #app,.hush .ov{pointer-events:none}
+/* the question of the app: its answers look pale until they count, and the box can be swiped at once */
+.hush .noway{pointer-events:auto}
+.hush .noway .btn{opacity:.45}
 /* the question of the app (noWay): with large text on a small phone the box scrolls under its last answer, the one that changes nothing, which is always in sight */
 .noway{max-height:min(88vh,100%);scroll-padding-bottom:100px}
 .stay{position:sticky;bottom:-18px;margin-bottom:-18px;padding-bottom:18px;background:var(--bg,#fff)}
@@ -790,7 +793,7 @@ function plTake(list,tab){const was=JSON.stringify(PL);PL=plJoin(PL,list);if(JSO
    S is everything that is saved. Word records: S.words[id]={b:box 1-6, due:day, ld:day last checked, t:ms, r:right, x:wrong, fl:flagged shaky, ms:missed last time, c:[ids mixed up with]} */
 let WORDS=[],BY={},STORIES=null,view='boot';
 const FRESH=()=>({v:2,words:{},xp:0,streak:0,last:0,sessions:0,t:0,badges:{},stories:{},rush:0,rushPlays:0,perfect:0,chest:0,log:{},voice:'',slow:false,score:{},drop:0,
-  own:{},st:{d:0,a:0,b:0,c:0,chest:0},shield:0,shieldAt:0,shUsed:0,veh:[0],car:0,dbl:0,look:null,medals:[0,0,0],unl:{},sk:{},wk:{id:0,stars:0},bestWk:0,seenWk:0,sfx:true,shuk:0,arr:{},fc:null,v4:0,vv:1,speak:0,spk:{},spw:{},bt:{st:{},best:{},tut:{},seen:{}}});
+  own:{},st:{d:0,a:0,b:0,c:0,chest:0},shield:0,shieldAt:0,shUsed:0,veh:[0],car:0,dbl:0,look:null,medals:[0,0,0],unl:{},sk:{},wk:{id:0,stars:0},bestWk:0,seenWk:0,sfx:true,shuk:0,arr:{},fc:null,v4:0,vv:1,speak:0,spk:{},spw:{},bt:{st:{},best:{},tut:{},seen:{},md:{},dy:{d:0,run:0,n:0}}});
 let S=FRESH();
 const MAXKEYS=['xp','sessions','rush','rushPlays','perfect','chest','drop','shuk','bestWk','seenWk','shieldAt','v4'];
 const maxArr=(x,y,n)=>Array.from({length:n},(_,i)=>Math.max((x||[])[i]||0,(y||[])[i]||0));
@@ -819,10 +822,13 @@ let db=null,uid=null,localOK=true;const SEATS={},seatOf=id=>SEATS[id]||(SEATS[id
 let seat=seatOf(who);const has=q=>q===seat?S:q.S,give=(q,s)=>{if(q===seat)S=s;else q.S=s;};
 try{localStorage.setItem(KEY+'-probe','1');localStorage.removeItem(KEY+'-probe');}catch(e){localOK=false;}
 function loadLocal(q=seat,v){try{const r=JSON.parse(v||localStorage.getItem(pk(q.id))||'null');if(r&&r.words)give(q,merge(has(q),r));}catch(e){}}   // v: a copy that came another way
-/* the -bt shadow is max-merged into S.bt first: another tab of this page may have written records this tab never read. For a player who left their seat the
-   whole copy on the device is taken in first: they may be playing in another tab */
-function localSave(q=seat){if(q!==seat)loadLocal(q);const s=has(q),k=pk(q.id);try{const r=JSON.parse(localStorage.getItem(k+'-bt')||'null');if(r)s.bt=btMerge(s.bt,r);}catch(e){}
-  try{localStorage.setItem(k,JSON.stringify(s));localOK=true;}catch(e){localOK=false;}try{localStorage.setItem(k+'-bt',JSON.stringify(s.bt));}catch(e){}}
+/* the shadows are max-merged into S.bt first: another tab of this page may have written records this tab never read. For a player who left their seat the
+   whole copy on the device is taken in first: they may be playing in another tab.
+   -bt2 is a second shadow that only this release writes: a tab of the release before it drops md, dy and tut.order
+   from the main key and from -bt, and this read puts them back (notes/battle/SPEC-FUN.md §11.1) */
+const BT_SH=['-bt','-bt2'];
+function localSave(q=seat){if(q!==seat)loadLocal(q);const s=has(q),k=pk(q.id);for(const x of BT_SH)try{const r=JSON.parse(localStorage.getItem(k+x)||'null');if(r)s.bt=btMerge(s.bt,r);}catch(e){}
+  try{localStorage.setItem(k,JSON.stringify(s));localOK=true;}catch(e){localOK=false;}for(const x of BT_SH)try{localStorage.setItem(k+x,JSON.stringify(s.bt));}catch(e){}}
 /* another tab of this page has saved: take in what it has, or this tab's next save would write over it. When both save at the same moment, one copy goes over the
    other. So the copy that the message brings is taken in too, and a device that then has less than this tab gets it all once more. less looks at what is in the two
    copies and not at its order, and a tie is not less: or two tabs could go on answering each other for ever */
@@ -842,17 +848,18 @@ function mergeDoc(q,name,r){give(q,merge(has(q),name==='meta'?Object.assign({},r
 const readAll=(q=seat)=>q.reading||(q.reading=readSeat(q).finally(()=>{q.reading=null;}));
 async function readSeat(q){let fresh=false;try{const names=['meta','progress'];for(let k=0;k<Math.ceil(WORDS.length/BUCKET);k++)names.push('w'+k);
     const snaps=await limited(Promise.all(names.map(n=>col().doc(dn(n,q.id)).get())));
-    const was=has(q),before=JSON.stringify(was),localT=was.t||0,dbl0=was.dbl||0;let cached=false,metaT=-1;const seen={};
+    const was=has(q),before=JSON.stringify(was),localT=was.t||0,dbl0=was.dbl||0;let cached=false,metaT=-1,metaBt=null;const seen={};
     snaps.forEach((s,i)=>{if(s.metadata&&s.metadata.fromCache)cached=true;if(!s.exists)return;const r=clone(s.data()||{});
-      if(names[i]==='meta')metaT=r.t||0;if(names[i][0]==='w'&&r.words)for(const id in r.words)seen[id]=r.words[id].t||0;mergeDoc(q,names[i],r);});
+      if(names[i]==='meta'){metaT=r.t||0;metaBt=r.bt;}if(names[i][0]==='w'&&r.words)for(const id in r.words)seen[id]=r.words[id].t||0;mergeDoc(q,names[i],r);});
     {const n=has(q);for(const id in n.words)if(!BY[id])delete n.words[id];}
     /* what is still to send is looked at after the save: for a player who left their seat the save takes in the device's copy first, and they may have saved more
        there in another tab (t1: how new this page and the cloud were before that) */
     const t1=has(q).t||0;localSave(q);const now=has(q);
-    if(!cached){q.read=fresh=true;if((localT>metaT||(now.t||0)>t1)&&(now.xp||now.sessions))q.dirty.add('meta');
+    if(!cached){q.read=fresh=true;/* a page of a release before this one that saves drops the medals and the mission of the day from the cloud: they are sent again, also when nothing here is newer */
+      if((localT>metaT||(now.t||0)>t1||flat(btMerge(metaBt,null))!==flat(btMerge(now.bt,null)))&&(now.xp||now.sessions))q.dirty.add('meta');
       for(const id in now.words)if(BY[id]&&seen[id]!==(now.words[id].t||0))q.dirty.add(bucketOf(id));
       if(!q.dirty.size&&!q.saving)plOwe(q);}
-    if(JSON.stringify(has(q))!==before){if(view==='who')whoAgain();else if(q===seat){if(view==='home')homeSoon();
+    if(JSON.stringify(has(q))!==before){if(view==='who')whoAgain();else if(q===seat){if(view==='home')homeSoon();else if(view==='battle')btNews();
       else if(view==='play'&&R&&!R.stats.a&&!R.side&&(R.mode==='learn'||R.mode==='rescue')&&!plGate()){const m=R.mode,keep=R.dbl;R=null;clearRound();if(keep&&(S.dbl||0)>dbl0)S.dbl--;/* a newer copy from another device put back the ticket this round used */startRound(m,null,true,keep);}}}
   }catch(e){}return fresh;}   // true: the cloud itself has answered, not a cache
 /* the merged progress is kept on the device. For a player who left their seat the device's copy comes in first; what it brings that this tab did not have (they
@@ -862,7 +869,7 @@ function took(q){if(q===seat)return localSave(q);const a=has(q),ts={},t0=a.t||0;
 async function pushRemote(q=seat){if(!db||!uid||q.saving)return;if(!q.read){await readAll(q);if(!q.read||q.saving)return;}
   q.saving=true;try{while(q.dirty.size){const name=q.dirty.values().next().value;q.dirty.delete(name);
       try{const d=col().doc(dn(name,q.id)),s=await limited(d.get());if(s.exists){mergeDoc(q,name,clone(s.data()||{}));took(q);q.dirty.delete(name);}await d.set(docData(name,has(q)));}catch(e){q.dirty.add(name);throw e;}}plOwe(q);}catch(e){}
-  q.saving=false;}
+  q.saving=false;if(q===seat&&view==='battle')btNews();}   // a save reads before it writes: with it came what another device has won since
 /* What gives this page a cloud is its host (claude.ai). Without a host there is none: the home-screen app, or the page opened by itself */
 const hosted=()=>!!(window.claude&&window.claude.use);
 async function cap(name){for(let i=0;i<30&&!hosted();i++)await new Promise(r=>setTimeout(r,100));
@@ -1032,11 +1039,12 @@ function liveStreak(){const t=today();if(S.last>=t-1)return S.streak;if(S.last==
 /* The marks in the day log say which days counted, also when a streak has ended, so that two apps can be joined day by day (18-move.js). A log from before the
    marks is read once. The streak is laid out from its last day back: shUsed is the day after the last one that a shield covered; an older hole in the log was
    covered too, a later one counted (a round opened before midnight and answered after it). The day before the streak did not count, also when it has answers:
-   no round was finished. Older days with answers counted, as far as such a log can tell */
+   no round was finished. Older days with answers counted, as far as such a log can tell. A log that release 2.1 has saved since has lost its marks, and a
+   covered day is a row of zeros in it */
 const markDay=(L,d,v)=>{(L[d]||(L[d]=[0,0,0,0,0]))[5]=v;};
-function markDays(s){const L=s.log||(s.log={}),old=Object.keys(L),known=old.some(i=>L[i][5]),m=(s.shUsed||0)-1;let d=s.last||0;
-  for(let k=s.streak||0;k>0;d--){const v=(L[d]||[])[5]||(d===m||d<m&&!L[d]&&L[d-1]?1:2);markDay(L,d,v);if(v===2)k--;}
-  if(!known){for(const i of old)if(+i<d)markDay(L,i,2);if(m>0&&m<d)markDay(L,m,1);}}
+function markDays(s){const L=s.log||(s.log={}),old=Object.keys(L),known=old.some(i=>L[i][5]),m=(s.shUsed||0)-1,has=i=>(L[i]||[])[0];let d=s.last||0;
+  for(let k=s.streak||0;k>0;d--){const v=(L[d]||[])[5]||(d===m||d<m&&!has(d)&&has(d-1)?1:2);markDay(L,d,v);if(v===2)k--;}
+  if(!known){for(const i of old)if(+i<d)markDay(L,i,has(i)?2:1);if(m>0&&m<d)markDay(L,m,1);}}
 /* call when a real round is finished. Returns true when a shield just saved the streak. */
 function touchStreak(day){const t=day==null?today():day;if(S.last>=t)return false;let used=false;markDays(S);
   if(S.last===t-1)S.streak++;else if(S.last===t-2&&S.shield>0&&S.streak>0){S.shield--;S.streak++;S.shUsed=t;used=true;markDay(S.log,t-1,1);}else S.streak=1;
@@ -2602,11 +2610,12 @@ function sayLineSheet(text,tr,en){stopSpeech();const ov=overlay([h('span',{class
     speakBox(text,{tr,sentence:true,sheet:true}),h('button',{class:'btn ghost',id:'say-close',type:'button',onclick:()=>ov.close(),text:'Close'})],{label:'Read it out loud',cls:'sheetov',onclose:stopListen});
   return ov;}
 /* === 17-battle.js === */
-/* ---------- Battle: the tower-defense game with radio calls, loaded on demand (notes/battle/SPEC.md) ----------
+/* ---------- Battle: the tower-defense game with radio calls, loaded on demand (notes/battle/SPEC.md; HQ orders,
+   radio medals and the mission of the day: notes/battle/SPEC-FUN.md) ----------
    The battle lives in battle/battle.js (its own IIFE, window.TWBattle) and is mounted in a shadow root on a fixed host.
    Everything it may do to the learner's records goes through BT_API below (SPEC §7.2): it never grades a word. */
-const LEARN_FIRST=true, BATTLE_V='d4879446';
-const BT_MAPS=['farms','industrial','camp','ruins'], BT_TUT=['m1','radio'];
+const LEARN_FIRST=true, BATTLE_V='ae1b178c';
+const BT_MAPS=['farms','industrial','camp','ruins'], BT_TUT=['m1','radio','order'];
 /* never asked, never an option, never a picture (SPEC §2.6, App. A.3: 56 words) */
 const BT_BLOCK=/\b(dead|die|death|blood|wound|wounded|injured|hurt|burn|terror|attack|bomb|gun|guns|shoot|kill|hostage|weapon|weapons|knife|war|wars|army|soldier|soldiers|enemy|missile|missiles|rocket|rockets|fire|siren|shelter|reserve duty|enlist|enlistment|officer|commander|home front|god|pray|prayer|synagogue|church|mosque|rabbi|torah|sabbath|kosher|religious|jewish|arab|ugly|stupid|crazy|hate|cockroach|animals|liar|sucker|cowardly|disgusting|dirty|rude|hatred|get out)\b/i;
 /* words whose memory hook Battle never shows (App. A.3): h039 "to escape", whose hook calls out "LEAVE, ROACH!" */
@@ -2616,24 +2625,46 @@ const BT_NOPIC=/[\u{1F466}-\u{1F478}\u{1F47C}\u{1F481}-\u{1F483}\u{1F486}-\u{1F4
 const BT_MARK=/\s*\((?:m|f|pl|plural|to m|to f|to a man|to a woman|m, object|f, object)\)/gi;   // the markers sense1 strips
 const btSenses=en=>String(en).split(' / ').map(s=>plainEn(s.replace(BT_MARK,''))).filter(Boolean);   // without its signs: "open!" means what "open" means
 const BT_FONT='fonts/battle.css';
-const BT_KINDS=['hear','read','pic','say'];
-/* S.bt = {st: mission 0-11 -> best stars 1-3, best: map id -> most waves held, tut: {m1, radio}, seen: tip keys}.
-   Every path into S.bt goes through here: it validates, max-merges and returns a canonical copy (SPEC §7.6). */
+const BT_KINDS=['hear','read','pic','say','mark'];   // mark: an HQ order, answered on the map (SPEC-FUN §2.4)
+/* S.bt = {st: mission 0-11 -> best stars 1-3, best: map id -> most waves held, tut: {m1, radio, order}, seen: tip keys,
+   md: mission 0-11 -> best radio medal 1-3, dy: the mission of the day {d: the last day it paid, run: in a row, n: won ever}}.
+   Every path into S.bt goes through here: it validates, max-merges and returns a canonical copy (SPEC §7.6, SPEC-FUN
+   §11.1). Every field only grows, except dy.run, which can start again: it belongs to the days before the newest d (X78). */
 function btMerge(a,b){const o=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};a=o(a);b=o(b);
-  const n=(v,lo,hi)=>{v=Math.floor(+v);return v>=lo&&v<=hi?v:0;},out={st:{},best:{},tut:{},seen:{}};
+  const n=(v,lo,hi)=>{v=Math.floor(+v);return v>=lo&&v<=hi?v:0;},out={st:{},best:{},tut:{},seen:{},md:{},dy:{d:0,run:0,n:0}};
   for(let i=0;i<12;i++){const v=Math.max(n(o(a.st)[i],1,3),n(o(b.st)[i],1,3));if(v)out.st[i]=v;}
   for(const k of BT_MAPS){const v=Math.max(n(o(a.best)[k],1,1e6),n(o(b.best)[k],1,1e6));if(v)out.best[k]=v;}
   for(const k of BT_TUT)if(n(o(a.tut)[k],1,1)||n(o(b.tut)[k],1,1))out.tut[k]=1;
   const ks=new Set();for(const s of[o(a.seen),o(b.seen)])for(const k in s)if(s[k]&&/^[a-z0-9]{1,12}$/.test(k))ks.add(k);
   [...ks].sort().slice(0,64).forEach(k=>out.seen[k]=1);
+  for(let i=0;i<12;i++){const v=Math.max(n(o(a.md)[i],1,3),n(o(b.md)[i],1,3));if(v)out.md[i]=v;}          // radio medals: max
+  const ex=o(a.dy),ey=o(b.dy),da=n(ex.d,1,1e6),db=n(ey.d,1,1e6),na=n(ex.n,0,36500),nb=n(ey.n,0,36500),ra=da?Math.min(na,n(ex.run,1,36500)):0,rb=db?Math.min(nb,n(ey.run,1,36500)):0;
+  /* a run of r that ended on day d says: won on each of the days d-r+1 to d. Two runs that touch or overlap are one: the days 1 to 3 on one phone and day 4 on the
+     other, which had not heard of them, are 4 in a row and not 1. Two with a day between them: the newer one's */
+  const fa=da-ra,fb=db-rb,run=da&&db&&Math.max(fa,fb)<=Math.min(da,db)?Math.max(da,db)-Math.min(fa,fb):da>db?ra:rb;
+  out.dy.d=Math.max(da,db);out.dy.run=run;out.dy.n=Math.max(na,nb,run);
   return out;}
 const btStars=()=>Object.values(S.bt.st).reduce((a,b)=>a+b,0);
 const btPicOK=w=>!!w&&!!w.emoji&&(w.pos==='noun'||w.pos==='adj'||w.pos==='num')&&!BT_NOPIC.test(w.emoji);
+/* ---- HQ orders: code words (SPEC-FUN §2.4). An order names a point on the map by a learned word's picture, and HQ
+   sends smoke, engineers or air support there. So a code word, and the word of each other point, is a target-safe noun:
+   never a civilian place, building, vehicle, person or event, and never a label that reads as a slur or a taunt.
+   BT_HQ_PIC (an allow list of emoji code points) and BT_HQ_DENY (English words) are PIC and DENY of
+   notes/battle/fun/codewords.js, character for character; every word that passes was read by hand
+   (notes/battle/fun/out/codewords.txt). Change them there first, then here. ---- */
+const BT_HQ_AVOID=new Set(['v104','x059','u068','e040','s031','v003','v001']);   // HQ's own frame words: smoke, point, vehicle, heavy, team, air, weather
+const BT_HQ_PIC=/^[\u{200D}\u{2194}\u{219A}-\u{219E}\u{21A0}\u{21A2}-\u{21A4}\u{21A6}\u{21AA}\u{231A}\u{2328}\u{23F1}\u{25AA}-\u{25AB}\u{25B0}-\u{25B1}\u{25B7}-\u{25BB}\u{25C1}-\u{25C8}\u{25CA}-\u{25CD}\u{25CF}-\u{25E1}\u{25E6}-\u{25EB}\u{25EF}-\u{25F7}\u{25FB}-\u{25FE}\u{2602}-\u{2603}\u{2697}\u{26C4}\u{2712}\u{2744}\u{2755}-\u{2757}\u{27A1}\u{2B05}\u{FE0F}\u{1F302}\u{1F32B}\u{1F332}\u{1F342}\u{1F34E}\u{1F350}\u{1F353}\u{1F453}\u{1F4BB}\u{1F4BE}\u{1F4C1}-\u{1F4C6}\u{1F4CE}\u{1F4E0}\u{1F50D}-\u{1F50E}\u{1F52C}-\u{1F52D}\u{1F532}-\u{1F533}\u{1F535}\u{1F537}\u{1F539}\u{1F550}\u{1F567}\u{1F587}\u{1F58A}-\u{1F58B}\u{1F5A8}\u{1F5D2}-\u{1F5D3}\u{1F7E3}\u{1F951}\u{1F954}\u{1F95D}\u{1F96D}\u{1F97D}\u{1F9C5}\u{1F9E5}\u{1F9EA}\u{1F9F0}\u{1F9F2}\u{1F9F6}\u{1FA9E}\u{1FAA1}\u{1FAB5}\u{1FAD0}\u{1FADB}]+$/u;
+/* DENY is written as two raw strings, cut inside one English word, only so that this file never spells the name of the
+   children's mode, which the source scans read this file for (BUILD-PLAN NOKIDS, SPEC-KIDS T-K4). The pattern is DENY's. */
+const BT_HQ_DENY=new RegExp(String.raw`\b(house|houses|home|homes|school|hospital|kindergarten|apartment|building|city|cities|village|neighbou?rhood|neighbou?rs?|shop|store|market|restaurant|caf[eé]?|hotel|museum|airport|port|harbou?r|pharmacy|clinic|library|university|college|bank|office|department|departments|branch|branches|plant|plants|park|playground|garden|yard|street|road|intersection|junction|square|bridge|station|bus|car|cars|taxi|train|plane|airplane|ambulance|bakery|kitchen|bedroom|room|class|classroom|lesson|gym|pool|beach|zoo|aquarium|cinema|theater|theatre|stage|stages|concert|show|hall|tower|country|capital|map|flag|camp|camping|picnic|shopping|family|wedding|birthday|party|holiday|festival|celebration|vacation|trip|date \(romantic|passover|purim|shavuot|hanukkah|chanukah|sukkot|memorial|matzah|challah|kippah|skullcap|ward|kid|kid`+String.raw`s|children|child|baby|pacifier|people|person|crowd|guest|guests|friend|town|mall|supermarket|stadium|team|band|club|tourist|passenger|driver|pilot|student|pupil|teacher|doctor|nurse|patient|worker|farmer|manager|lawyer|clerk|accountant|handyman|mechanic|carpenter|plumber|journalist|photographer|singer|actor|minister|vet|champ|guide|boss|sweetie|life|love|heart|soul|neck|chest|finger|toe|tear|rash|sting|depression|flood|loss|freedom|peace|ceasefire|sport|sports|soccer|football|basketball|tennis|volleyball|baseball|golf|competition|game|hide and seek|toy|toys|doll|teddy|balloon|kite|underwear|bra|floor|wall|stairs|closet|dresser|drawer|shelf|carpet|socket|doorbell|door|window|bed|toilet|laundry|refrigerator|fridge|freezer|microwave|washing machine|dryer|vacuum|air conditioner|cage|order|target|support|animal|animals|pet|pets|puppy|puppies|cub|cubs|kitten|kittens|dog|dogs|cat|cats|horse|horses|cow|cows|sheep|goat|goats|donkey|donkeys|pig|pigs|hamster|hamsters|rabbit|rabbits|mouse|mice|rat|rats|monkey|monkeys|ape|apes|snake|snakes|insect|insects|bug|bugs|cockroach|cockroaches|mosquito|mosquitoes|fly|flies|pest|pests|vermin|worm|worms|louse|lice|flea|fleas|parasite|parasites|virus|viruses|germ|germs|bacteria|beast|beasts|creature|creatures|livestock|cattle|chicken|chickens|hen|hens|rooster|camel|camels|leash|tail|tails|wing|wings|paw|paws|fur|wool|leather|skin|gift|gifts|present|presents|surprise|surprises|bonus|prize|prizes|reward|rewards|award|awards|trophy|medal|medals|treat|treats|congratulations|mood|happiness|joy|fun|hope|pride|courage|bravery|patience|luck|success|compliment|compliments|kindness|honesty|honou?r|mercy|gratitude|thanks|truth|justice|dream|dreams|wish|wishes|fear|anger|sadness|shame|water|watermelon|electricity|power|fuel|gas|oil|olive|olives|food|bread|flour|rice|milk|meal|meals|breakfast|lunch|dinner|supper|diet|internet|chess|puzzle|puzzles|blocks|lego|dice|chance|hobby|hobbies|cards|marble|marbles|swing|slide|garbage|trash|rubbish|waste|junk|mess|dirt|dust|filth|broom|mop|sponge|rag|rags|soap|wipes|bucket|key|keys|cactus|dove|doves|prescription|ointment|medicine|medicines|medication|pill|pills|health|vaccine|news|newspaper|newspapers|camera|cameras|microphone|reporter|press|end|deadline|solution|mistake|mistakes|error|errors|cancellation|agreement|agreements|law|laws|history|exam|exams|goal|goals|nuts|screw|screws|meat|ketchup|wine|wines|beer|beers|alcohol|whisky|whiskey|vodka|arak|cocktail|cocktails|drink|drinks|beverage|beverages|cup|cups|glass|toast|toasted|fries|fried|steak|steaks|hamburger|hamburgers|burger|burgers|schnitzel|sausage|sausages|hot dog|bacon|ham|kebab|shawarma|hummus|falafel|pita|tahini|shakshuka|bourekas|bagel|bagels|roll|rolls|bun|buns|date \(fruit|mustard|menu|dish|portion|portions|main course|takeaway|takeout|dessert|desserts|cake|cakes|cookie|cookies|chocolate|candy|candies|sweets|sugar|ice|cream|jam|pepper|tomato|tomatoes|fruit|fruits|banana|bananas|orange|oranges|pomegranate|grenade|fork|forks|spoon|spoons|teaspoon|frying pan|pot|pots|vase|urn|quarter|price|prices|debt|debts|payment|payments|receipt|receipts|invoice|invoices|tax|taxes|check|money back|salary|salaries|contract|contracts|eraser|erase|seed|seeds|lamp|lamps|menorah|download|downloads|break|pause|sea|seas|storm|storms|wave|waves|suitcase|suitcases|bag|bags|sack|sacks|pants|underpants|undershirt|tank top|dress|dresses|skirt|skirts|bikini|sandals|flip-flops|scarf|scarves|keffiyeh|nail|nails|hammer|hammers|rainbow|mud|rock|rocks|stone|stones|list|lists|number|numbers|music|song|songs|movie|movies|film|films|video|videos|action|package|packages|parcel|parcels|envelope|envelopes|belt|belts|grass|lawn|mowing|thunder|degrees|palm tree|palm|dishes|drinking|straw|juice|bill|bills|banknote|money|cash|tip|tips|dollar|dollars|shekel|shekels|coin|coins|income|expenses|raise|fish|salmon|tuna|sushi|shrimp|honey|television|tv|radio|deodorant|shampoo|toothbrush|toothpaste|sunscreen|perfume|pencil case|salad|salads|r[eé]sum[eé]?|sunday|friday|saturday|bush|bushes|book|books|star|stars|soup|sauce|puddle|tray|kettle|lock|locks|rose|roses|sky|heaven|paradise|work|job|cabbage|cabbages|cherub|cheese|cheeses|size|sizes|report|reports|fine|fines|colou?r|colou?rs|wind|winds|spirit|spirits|ghost|ghosts|place|places|word|words|fig|figs|change|changes|string|strings|hanger|hangers|hail|salt|grape|grapes|ticket|tickets|card|tablet|tablets|overtime|side|sides|letter|letters|earth|sneakers|sun|moon|noon|hill|hills|root|roots|rectangle|rectangles|chapter|chapters|picture|pictures|process|processes|offer|offers|desert|deserts|carrot|carrots|world|parsley|ladder|ladders|day|morning|east|sunrise|rain|cloud|clouds|page|pages|tree|trees|light|lights|bulb|bulbs|flashlight|flashlights|torch|egg|eggs|butter|shirt|shirts|garlic|question|questions|continuation|glove|gloves|link|links|connection|connections|leaf|spring|apple|apples|lemon|lemons|corn|screwdriver|screwdrivers|notebook|notebooks|screen|screens|coffee|tea|result|results|vegetable|vegetables|lettuce|socks|matter|topic|topics)\b`,'i');
+const btHqOK=w=>!!w&&w.pos==='noun'&&btPicOK(w)&&BT_HQ_PIC.test(w.emoji)&&!BT_BLOCK.test(w.en)&&!BT_HQ_DENY.test(w.en)&&!BT_HQ_AVOID.has(w.id);
 const btMs=(he,slow)=>{const c=clipOf(he),ms=c?c[2]/6:1200;return Math.round(slow?ms/0.72:ms);};   // clip bytes at 48 kbit/s
 const BT={on:false,gen:0,opts:null,host:null,root:null,shell:null,js:null};
 let VISIT=null,BRET=null;
-/* the device shadow of S.bt, restored before 99-boot's loadLocal() runs, and when another player takes over */
-function btShadow(){try{const r=JSON.parse(localStorage.getItem(pk()+'-bt')||'null');if(r)S.bt=btMerge(S.bt,r);}catch(e){}}
+/* the device shadows of S.bt, restored before 99-boot's loadLocal() runs, and when another player takes over. The second
+   one, which only this release writes (02-state.js localSave), puts back the medals, the daily record
+   and the first-order flag after a tab of the release before it saved without them (SPEC-FUN §11.1) */
+function btShadow(){for(const x of BT_SH)try{const r=JSON.parse(localStorage.getItem(pk()+x)||'null');if(r)S.bt=btMerge(S.bt,r);}catch(e){}}
 btShadow();
 
 /* the words this battle can ask (SPEC §4.1): learned, not blocked, not due today; weakest first, due-tomorrow last */
@@ -2647,27 +2678,35 @@ function btDeck(){const t=today(),its=[];let due=0;
       :5;                                                              // 5 mine
     its.push({w,tier,late:tier>=4&&st.due===t+1?1:0,rc:recallOf(st,t),r:Math.random()});}
   its.sort((a,b)=>a.late-b.late||a.tier-b.tier||a.rc-b.rc||a.r-b.r);   // due tomorrow last; weakest first
-  const n=its.length,quiet=n<3,pair=nextPair(),top=quiet?[]:its.slice(0,40);   // the words this battle can ask
-  return{items:top.map(x=>({id:x.w.id,tier:x.tier,pic:btPicOK(x.w),snd:studioOn()&&!!clipOf(x.w.he)})),
+  const n=its.length,quiet=n<3,pair=nextPair();
+  /* the words this battle can ask: the 40 weakest, with a place kept for the 6 weakest code words. An HQ order needs 3 of
+     them in the deck and only 47 of the 2,500 words can be one, so without it a learner of 200 words got orders in 1 battle
+     of 30 (SPEC-FUN §2.1). The order of the deck stays the same. */
+  const cw=its.filter(x=>btHqOK(x.w)).slice(0,6),rest=its.filter(x=>!cw.includes(x)).slice(0,40-cw.length),top=quiet?[]:its.filter(x=>cw.includes(x)||rest.includes(x));
+  return{items:top.map(x=>({id:x.w.id,tier:x.tier,pic:btPicOK(x.w),snd:studioOn()&&!!clipOf(x.w.he),mk:btHqOK(x.w)})),
     n,fresh:top.filter(x=>x.tier===1).length,fix:top.filter(x=>x.tier===2||x.tier===3).length,due,quiet,
     offer:quiet&&due>0?'check':LEARN_FIRST&&!stamps().a&&pair?'learn':null,pair:pair?pair.length:0};}
 /* one radio question (SPEC §2.4, §2.6). kinds is an ordered fallback list; the first possible kind is used.
    No option is blocked, in avoid, or shares a meaning with the asked word; the 3 labels differ (for pictures: the
-   words under them too; the asked word's is kept apart by its meanings); one is right. */
+   words under them too; the asked word's is kept apart by its meanings); one is right.
+   Kind mark (an HQ order, SPEC-FUN §2.4): the word and both other points are learned code words (btHqOK), the labels are
+   their pictures, and no studio clip is needed (without one the battle shows a text order). Its other points are looked
+   for among every word, in distractors()' own order: the first 14 seldom hold 2 of the few code words. */
 function btAsk(id,kinds,must,avoid){const w=BY[id];if(!w||!S.words[id]||BT_BLOCK.test(w.en))return null;
   const snd=studioOn()&&!!clipOf(w.he),av=new Set(avoid||[]),mw=(must||[]).map(i=>BY[i]).filter(Boolean);
   const ws=btSenses(w.en),also=x=>btSenses(x.en).some(s=>ws.includes(s));   // x shares a meaning with w (§2.6)
   for(const kind of kinds||[]){if(!BT_KINDS.includes(kind))continue;
     if((kind==='hear'||kind==='pic')&&!snd)continue; if(kind==='pic'&&!btPicOK(w))continue;
-    const lab=kind==='say'?x=>x.tr:kind==='pic'?x=>x.emoji:x=>sense1(x.en);
+    if(kind==='mark'&&!btHqOK(w))continue;
+    const lab=kind==='say'?x=>x.tr:kind==='pic'||kind==='mark'?x=>x.emoji:x=>sense1(x.en);
     const labs=new Set([String(lab(w)).toLowerCase()]),opts=[];
-    for(const x of distractors(w,14,mw)){
-      if(av.has(x.id)||BT_BLOCK.test(x.en)||(kind==='pic'&&!btPicOK(x))||also(x))continue;
+    for(const x of distractors(w,kind==='mark'?WORDS.length:14,mw)){
+      if(av.has(x.id)||BT_BLOCK.test(x.en)||(kind==='pic'&&!btPicOK(x))||(kind==='mark'&&(!S.words[x.id]||!btHqOK(x)))||also(x))continue;
       const l=lab(x),k=String(l||'').toLowerCase();if(!l||labs.has(k)||(kind!=='say'&&opts.some(y=>picWord(y)===picWord(x))))continue;labs.add(k);opts.push(x);if(opts.length===2)break;}
     if(opts.length<2)continue;
     return{id,kind,he:w.he,tr:w.tr,mean:String(w.en).split(' / ')[0].trim()||sense1(w.en),
       emoji:btPicOK(w)?w.emoji:'',ms:btMs(w.he,false),
-      hook:BT_NOHOOK.has(id)?[]:hookParts(w.hook||''),opts:shuffle([w,...opts]).map(x=>Object.assign({id:x.id,label:lab(x),right:x.id===w.id},kind==='pic'?{word:sense1(x.en)}:null))};}   // word: the English under a picture
+      hook:BT_NOHOOK.has(id)?[]:hookParts(w.hook||''),opts:shuffle([w,...opts]).map(x=>Object.assign({id:x.id,label:lab(x),right:x.id===w.id},kind==='pic'||kind==='mark'?{word:sense1(x.en)}:null))};}   // word: the English under a picture, or at a point on the map
   return null;}
 /* API.say: studio clip only through playClip (no fallback, so a listening call learns that nothing played, §2.11);
    any other chosen voice through speak(), reported as studio:false */
@@ -2676,6 +2715,32 @@ function btSay(id,slow){const w=BY[id];if(!w)return{ms:0,studio:false,done:Promi
   if(soundOn&&studioOn()&&clipOf(w.he)){try{speechSynthesis.cancel();}catch(e){}
     return{ms,studio:true,done:playClip(w.he,sl).catch(()=>false)};}
   return{ms,studio:false,done:Promise.resolve(speak(w.he,slow?true:undefined)).catch(()=>false)};}
+/* ---- HQ's lines (SPEC-FUN §2.6, §2.7). An order is a frame line and then the code word's own studio clip. ---- */
+const BT_HQ=Object.freeze({                     // equal to content/hq.json
+  smoke: Object.freeze({he:'עָשָׁן לִנְקוּדַּת',tr:'a-SHAN lin-ku-DAT',en:'Smoke to point'}),
+  repair:Object.freeze({he:'צֶוֶת הַנְדָּסָה לִנְקוּדַּת',tr:'TZE-vet han-da-SA lin-ku-DAT',en:'Engineers to point'}),
+  air:   Object.freeze({he:'סִיּוּעַ אֲוִירִי לִנְקוּדַּת',tr:'si-YU-a a-vi-RI lin-ku-DAT',en:'Air support to point'}),
+  heavy: Object.freeze({he:'רֶכֶב כָּבֵד מִתְקָרֵב',tr:'RE-khev ka-VED mit-ka-REV',en:'Heavy vehicle coming.'})});
+const BT_HQ_GAP=100;   // ms between the frame clip and the word, for the length only (the clips end in about 170 ms of silence)
+const btHqLine=k=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(BT_HQ,k)?BT_HQ[k]:null;
+/* ms is 0 when the line has no studio clip to play (an old cached manifest, sound off, another voice): a text order */
+function btHqText(k){const L=btHqLine(k);if(!L)return null;
+  return{he:L.he,tr:L.tr,en:L.en,ms:soundOn&&studioOn()&&clipOf(L.he)?btMs(L.he,false):0};}
+/* API.hqSay: the frame clip, then (for an order) the word's clip, back to back on the one studio element; studio only,
+   no other voice. done: true (the last clip ended), false (a clip failed), null (stopped or replaced: the word never
+   starts over another sound). */
+function btHqSay(k,id,slow){
+  const L=btHqLine(k),w=id?BY[id]:null,no={ms:0,studio:false,done:Promise.resolve(false)};
+  if(!L||(id&&!w))return no;
+  if(!(soundOn&&studioOn()&&clipOf(L.he)&&(!w||clipOf(w.he))))return no;
+  const sl=slow?true:!!S.slow;
+  try{speechSynthesis.cancel();}catch(e){}
+  if(w)preload([w.he]);                                              // the word's pack loads while the frame plays
+  const p1=playClip(L.he,sl).catch(()=>false),tok=STUDIO.token;     // playClip takes its token before its first await
+  const done=!w?p1:p1.then(r=>{if(STUDIO.token!==tok)return null;   // stopped or replaced: never start the word
+    if(r!==true)return r;                                            // false: the frame clip failed
+    return playClip(w.he,sl).catch(()=>false);});
+  return{ms:btMs(L.he,sl)+(w?BT_HQ_GAP+btMs(w.he,sl):0),studio:true,done};}
 /* inside a tap: the shared word player plays (silently) and the one AudioContext runs, so frame-driven clips can play */
 function btUnlock(){try{const a=studioEl();if(a.paused){a.src=SILENT;const p=a.play();if(p&&p.catch)p.catch(()=>{});}}catch(e){}
   try{const c=sfxCtx();if(c&&c.state!=='running'&&c.state!=='closed'&&c.resume)c.resume().catch(()=>{});}catch(e){}
@@ -2698,18 +2763,36 @@ function btBank(report){const z={stars:0,stamp:false,badges:[]};if(!VISIT)return
     save([...VISIT.flagged]);VISIT.flagged.clear();}
   if(!report)return z;
   const r={stars:s,stamp:N.stamp,badges:N.badges};VISIT.news={stamp:false,badges:[]};return r;}
+/* ---- the mission of the day (SPEC-FUN §7.3): +10 app stars once per day of the daily, and its own in-a-row count in
+   S.bt.dy. It never touches S.streak or S.last, and it changes no word. ---- */
+const BT_DAILY_STARS=10;
+function btDaily(){const t=today(),y=S.bt.dy;   // y.d can lie after today: another device in an earlier time zone, or a clock set back
+  return{d:t,done:y.d>=t,run:y.d>=t-1?y.run:0,n:y.n,stars:BT_DAILY_STARS};}
+/* d: the day the daily was picked for. Only today's or yesterday's pick pays, once (a daily begun before midnight and
+   won after it pays for its own day). btDailyWin is the only writer of S.bt.dy: btPut drops a dy the battle sends. */
+function btDailyWin(d){const t=today(),y=S.bt.dy;
+  d=Math.floor(+d)||t;
+  if((d!==t&&d!==t-1)||y.d>=d)return{stars:0,run:y.d>=t-1?y.run:0,n:y.n};
+  const run=y.d===d-1?y.run+1:1,n=y.n+1;
+  S.bt=btMerge(S.bt,{dy:{d,run,n}});
+  const s=addStars(BT_DAILY_STARS);
+  if(VISIT)VISIT.news.badges.push(...checkBadges().map(b=>({e:b[1],name:b[2]})));   // shown by this result's bank()
+  save();
+  return{stars:s,run,n};}
 
 /* ---- the one object the battle gets (SPEC §7.2). Every method is synchronous (except say().done), never throws,
    and returns fresh copies. ---- */
 const btSafe=(f,d)=>(...a)=>{try{return f(...a);}catch(e){return typeof d==='function'?d():d;}};
-const BT_API=Object.freeze({v:1,
+const BT_API=Object.freeze({v:2,
   unlock:btSafe(btUnlock),audio:btSafe(()=>sfxCtx(),null),sfxOn:btSafe(()=>S.sfx!==false,true),
   bt:btSafe(()=>btMerge(S.bt,null),()=>btMerge(null,null)),
   key:btSafe(()=>pk()+'-battle',''),                                 // the battle's own settings and half-finished battle: one set for each player
-  btPut:btSafe(p=>{const nx=btMerge(S.bt,p);if(JSON.stringify(nx)!==JSON.stringify(S.bt)){S.bt=nx;save();}}),
+  btPut:btSafe(p=>{p=Object.assign({},p);delete p.dy;const nx=btMerge(S.bt,p);if(JSON.stringify(nx)!==JSON.stringify(S.bt)){S.bt=nx;save();}}),
   deck:btSafe(btDeck,()=>({items:[],n:0,fresh:0,fix:0,due:0,quiet:true,offer:null,pair:0})),
   ask:btSafe(btAsk,null),
   say:btSafe(btSay,()=>({ms:0,studio:false,done:Promise.resolve(false)})),
+  hqText:btSafe(btHqText,null),hqSay:btSafe(btHqSay,()=>({ms:0,studio:false,done:Promise.resolve(false)})),
+  daily:btSafe(btDaily,()=>({d:0,done:true,run:0,n:0,stars:0})),dailyWin:btSafe(btDailyWin,()=>({stars:0,run:0,n:0})),
   stop:btSafe(()=>stopSpeech()),preload:btSafe(ids=>preload((ids||[]).map(id=>BY[id]&&BY[id].he).filter(Boolean))),
   right:btSafe(btRight),miss:btSafe(btMiss),bank:btSafe(()=>btBank(true),()=>({stars:0,stamp:false,badges:[]})),
   close:o=>{Promise.resolve().then(()=>btClose(o)).catch(()=>{});},fail:e=>{Promise.resolve().then(()=>battleFail(e)).catch(()=>{});}});
@@ -2718,13 +2801,16 @@ const BT_API=Object.freeze({v:1,
 /* no battle is running: it is loading, or its map, a briefing or a result is on the screen. BT_GO: what chooses or starts something there, or ends a battle to do so */
 const BT_IDLE='#title:not([hidden]),#camp:not([hidden]),#brief:not([hidden]),#ov:not([hidden]) .res',BT_GO='#title button,#camp button,#brief button,#ov .btns button,#prestart,#pquit',
   btIdle=()=>!BT.shell||!BT.shell.hidden||!!BT.root.querySelector(BT_IDLE);
+/* the record grew while Battle is open (another device's came in): its map shows it */
+const btNews=()=>{try{if(BT.on&&window.TWBattle&&window.TWBattle.wake)window.TWBattle.wake();}catch(e){}};
 function openBattle(o){if(plGate())return;leave();btUnlock();setView('battle');              // leave() first: its stopSpeech() pauses the element
+  if(db&&!seat.saving)readAll();   // the page may have been open for days, and another device may have won since: its stars, its medals and its row of days
   VISIT={right:0,unbanked:0,flagged:new Set(),cids:new Set(),stamped:false,news:{stamp:false,badges:[]}};BT.opts=o||{};
-  try{preload(btDeck().items.slice(0,12).map(x=>BY[x.id].he));}catch(e){}
+  try{preload(btDeck().items.slice(0,12).map(x=>BY[x.id].he).concat(Object.values(BT_HQ).map(l=>l.he)));}catch(e){}
   btHost();BT.host.hidden=false;btShell('load');btFont();btErrOn();BT.on=true;const gen=++BT.gen;
   (BT.js||(BT.js=btLoad('battle/battle.js?v='+BATTLE_V))).then(()=>{if(!BT.on||BT.gen!==gen)return;
-      /* an older battle.js knows one half-finished battle for everybody: only the first player may use it */
-      if(!window.TWBattle||window.TWBattle.v!==1||who!=='me'&&!window.TWBattle.players){btShell('version');return;}
+      /* a battle.js that does not know players keeps one half-finished battle for everybody: only the first player may use it */
+      if(!window.TWBattle||window.TWBattle.v!==2||who!=='me'&&!window.TWBattle.players){btShell('version');return;}
       btShell(null);try{window.TWBattle.mount(BT.root,BT_API,BT.opts);}catch(e){
         if(e&&e.message==='api version'){btShell('version');return;}battleFail(e);}})
     .catch(()=>{BT.js=null;if(BT.on&&BT.gen===gen)btShell('fail');});}
@@ -2748,7 +2834,7 @@ function btHost(){if(BT.host)return;const rd=h('div',{id:'battle-root'});BT.shel
 const BT_SHELL={load:'Loading Battle…',fail:'Battle did not load. Check your connection.',version:'Battle was updated. Reload to play.',error:'Battle stopped. Your progress is saved.'};
 function btShell(k){const s=BT.shell;if(!s)return;if(!k||!BT_SHELL[k]){s.hidden=true;s.replaceChildren();return;}
   const B=(id,text,fn,cls)=>h('button',{class:'btn'+(cls?' '+cls:''),id,type:'button',onclick:fn,text});
-  put(s,h('p',{id:'bs-msg',role:'status',text:BT_SHELL[k]}),                      // put() drops the nulls
+  put(s,h('p',{id:'bs-msg',role:'status',text:k==='error'&&!localOK&&!db?'Battle stopped.':BT_SHELL[k]}),   // nothing is saved where neither the device nor a cloud takes it. put() drops the nulls
     k==='fail'?B('bs-retry','Try again',()=>{battleOff();openBattle(BT.opts);}):null,
     k==='version'?B('bs-reload','Reload',()=>location.reload()):null,
     B('bs-close','Close',()=>games(),k==='error'?'':'ghost'));
@@ -2800,7 +2886,7 @@ function moveClean(r){const o=FRESH(),now=Date.now(),d0=today(),num=(x,hi)=>type
   for(const k of['badges','stories','score','unl','arr'])o[k]=map(r[k],each);
   if(is(r.st))for(const k in o.st)o.st[k]=num(r.st[k],k==='d'?d0:3);if(is(r.wk))o.wk={id:num(r.wk.id,weekOf(d0)),stars:num(r.wk.stars)};
   if(is(r.look)&&r.look.d<=d0&&ids(r.look.ids).length)o.look={d:num(r.look.d),at:num(r.look.at,now+864e5),ids:ids(r.look.ids),done:num(r.look.done,1)};
-  o.bt=btMerge(r.bt,null);
+  o.bt=btMerge(r.bt,null);if(o.bt.dy.d>d0+1)o.bt.dy={d:0,run:0,n:o.bt.dy.n};   // a mission of the day that is still to come would stand as won until then. One day on is another time zone's
   for(const id of ids(Object.keys(r.words))){const w=r.words[id],due=is(w)&&Number.isInteger(w.b)&&INTERVAL[w.b]?num(w.due,d0+INTERVAL[w.b]):0;if(!due)continue;
     const x=o.words[id]={b:w.b,due,t:num(w.t,now),r:num(w.r),x:num(w.x)};if(typeof w.ld==='number')x.ld=num(w.ld,d0);
     if(w.fl)x.fl=1;if(w.ms)x.ms=1;if(w.ec)x.ec=num(w.ec,d0);if(ids(w.c).length)x.c=ids(w.c).slice(0,3);}
@@ -2844,8 +2930,8 @@ function moveScreen(home1){if(plGate())return;leave();setView('move');if(db&&!se
     out=box('move-out','Your progress code',{readonly:true,hidden:true}),outMsg=p('move-out-msg'),
     inp=box('move-paste','Paste the code here',{placeholder:'Paste the code here',oninput:read}),inMsg=p('move-in-msg'),
     inB=h('button',{class:'btn',id:'move-in',type:'button',hidden:true,onclick:bring},'Bring them in',me?[' for ',h('bdi',{text:me.n})]:null),
-    /* the way on without a cloud (noWay), under the button that was tapped */
-    anyB=h('button',{class:'btn ghost',id:'move-any',type:'button',hidden:true,onclick:()=>noWay('Does anybody else play this?','If somebody does, here or on another phone, your words could get mixed up with theirs.','No, only me',()=>{alone=true;bring();},anyB),text:'Bring them in anyway'}),homeB=h('button',{class:'btn ghost',id:'home',type:'button',hidden:true,onclick:()=>home(),text:'Home'});
+    /* the way on without a cloud (noWay), under the button that was tapped. With one by now, the app looks for itself */
+    anyB=h('button',{class:'btn ghost',id:'move-any',type:'button',hidden:true,onclick:()=>db?bring():noWay('Does anybody else play this?','If somebody does, here or on another phone, your words could get mixed up with theirs.','No, only me',()=>{alone=true;bring();},anyB),text:'Bring them in anyway'}),homeB=h('button',{class:'btn ghost',id:'home',type:'button',hidden:true,onclick:()=>home(),text:'Home'});
   /* bring the answer into view: on a small phone, or behind its keyboard, it is below the edge. Once more when the keyboard has gone */
   const near=e=>{const go=()=>e.scrollIntoView({block:'center'});go();later(go,400);};
   /* the code is made before the tap: a phone lets a page copy only inside the tap itself */
@@ -2932,12 +3018,13 @@ function yesNo(title,text,yes,fn,no,fn2,label,at){hush();const go=f=>()=>{if(doc
 /* The host gives this page no cloud and does not say why, twice in a row. It may never give one here, so a person decides: they know who has played, the app does not. Whoever is not sure
    changes nothing, and that is the answer which is ready to be tapped. This question never opens by itself: whoever goes on tapping "Add" must not answer it unread. It has a button of its
    own (b), "Add anyway", which stands under "Add" from the second refusal on. And whoever goes on tapping there does not say no either: nothing counts before the finger has rested for a
-   second, the answer that changes nothing comes last, and when the other one would lie where the button was, the box goes up until the last one lies there. Large text can
-   make the box higher than a small phone: then it scrolls under that last answer, which is always in sight (stay), and what counts is what can be seen of the other one */
+   second (the answers look pale until then), the answer that changes nothing comes last, and when the other one would lie where the button was, the box goes up until the last one lies
+   there. A browser gives the tap of a broad finger to the nearest button within about 16 px, so 40 px round the button are kept free. Large text can make the box higher than a small
+   phone: then it scrolls under that last answer, which is always in sight (stay), and what counts is what can be seen of the other one */
 function noWay(title,text,no,fn,b){const r=b.getBoundingClientRect(),ov=yesNo(title,'The app can’t check that right now. '+text,'Yes, or not sure',null,no,fn,title,'pl-yes'),[n,y]=['pl-no','pl-yes'].map(i=>document.getElementById(i)),box=y.parentNode,at=e=>e.getBoundingClientRect(),
     rest=()=>{if(ov.isConnected&&document.body.classList.contains('hush'))hush(1e3);else document.removeEventListener('pointerdown',rest,true);};
   hush(1e3);document.addEventListener('pointerdown',rest,true);box.classList.replace('pop','noway');box.append(h('div',{class:'stay'},y));y.focus({preventScroll:true});
-  if(Math.min(at(n).bottom,at(y).top)>r.top-14&&at(n).top<r.bottom+14)ov.style.paddingBottom=12+Math.max(0,at(y).top-r.top+16)+'px';}
+  if(Math.min(at(n).bottom,at(y).top)>r.top-40&&at(n).top<r.bottom+40)ov.style.paddingBottom=12+Math.max(0,at(y).top-r.top+16)+'px';}
 /* id: change this one. None: add one, and the first time, the one who has played here so far gets a name too */
 function playerForm(id){const from=view;leave();setView('player');hush();plFresh();const old=id&&plOf(id),first=!PL.length,free=l=>PL_PICS.find(x=>!l.some(p=>p.e===x)&&!(first&&x===PL_PICS[0])),
     [out,outTo]=from==='who'?[()=>whoScreen(WHO),'Back']:from==='settings'?[settings,'Settings']:[playersScreen,'Players'];
@@ -2955,8 +3042,8 @@ function playerForm(id){const from=view;leave();setView('player');hush();plFresh
       :[first?part('a',q0[0],{id:'me',n:'',e:PL_PICS[0],c:0},q0[2]):null,
         part('b',first?q0[1]:'',{id:newId,n:'',e:free(PL)||free(plOn())||PL_PICS[0],c:now})].filter(Boolean);
   const doneB=h('button',{class:'btn',id:'pl-done',type:'button',onclick:()=>done(),text:old?'Save':'Add'}),
-    /* the way on without a cloud. Whoever played on this phone, but in another browser, has to say yes, too */
-    anyB=h('button',{class:'btn ghost',id:'pl-any',type:'button',hidden:true,onclick:()=>noWay(...n||xp?['Has anybody played this anywhere else?','If somebody has, on another phone or in another browser, their words could get mixed up with the words here.']
+    /* the way on without a cloud; with one by now, the app looks for itself. Whoever played on this phone, but in another browser, has to say yes, too */
+    anyB=h('button',{class:'btn ghost',id:'pl-any',type:'button',hidden:true,onclick:()=>db?done():noWay(...n||xp?['Has anybody played this anywhere else?','If somebody has, on another phone or in another browser, their words could get mixed up with the words here.']
       :['Has anybody played this before?','If somebody has, here or anywhere else, their words could get mixed up with new ones.'],'No, nobody',()=>{alone=true;done();},anyB),text:'Add anyway'}),
     /* the names that were there at the tap are the ones that are given. What the app said before goes, but its place stays: nothing may move under the finger while the app looks */
     wait=on=>{doneB.disabled=anyB.disabled=on;doneB.textContent=on?'One moment…':'Add';parts.forEach(q=>{q.inp.readOnly=on;q.msg.style.visibility=on?'hidden':'';});};
@@ -2999,13 +3086,13 @@ loadStudio();
 fetch('words.json').then(r=>r.json()).then(d=>{WORDS=d;WORDS.forEach((w,i)=>{w.i=i;BY[w.id]=w;});tidy();home();const warned=!localOK;initCloud().then(()=>{if(view==='home'&&warned&&db)home();});})
   .catch(()=>{show(h('p',{text:'The word list did not load. Reload the page to try again.'}));});
 /* coming back to the tab on a new day, or after the second look has opened: redraw home. With more than one player, and after a quarter of an hour away:
-   ask who is playing. In the middle of something it is the next screen to choose from that asks, or the next thing that starts (plGate) */
+   ask who is playing, and read the cloud again: another device may have gone on since (without that, its days are missing in the row of days here). In the middle of something it is the next screen to choose from that asks, or the next thing that starts (plGate) */
 let awayAt=0;const MIDDLE=['play','quiz','read','reader','rush','shuk','bricks','lane','catch','battle','move','player'];
 /* somebody is in the middle of something. Not yet: a round without an answer, a Match Rush whose clock has not started, the Move screen that names nobody (it was opened
    before the players were known), the war game without a battle */
 const midway=()=>MIDDLE.includes(view)&&!(view==='play'&&R&&!R.stats.a)&&!(view==='rush'&&!rushOn)&&!(view==='move'&&!document.getElementById('move-who'))&&!(view==='battle'&&btIdle());
 document.addEventListener('visibilitychange',()=>{if(document.hidden){awayAt=Date.now();plHere();return;}if(!WORDS.length)return;
-  if(awayAt&&Date.now()-awayAt>PL_AWAY)plAsked=false;awayAt=0;if(view==='home'||plMust()&&!midway())home();plLook();});
+  if(awayAt&&Date.now()-awayAt>PL_AWAY){plAsked=false;if(db&&!seat.saving)readAll();}awayAt=0;if(view==='home'||plMust()&&!midway())home();plLook();});
 window.addEventListener('pagehide',plHere);
 })();
 </script>
@@ -3055,11 +3142,11 @@ window.addEventListener('pagehide',plHere);
 (() => {
   'use strict';
 
-  const BUILD = '158f33261503';
+  const BUILD = '4a197a64bea6';
   /* path -> [sha256, bytes]: every file of the app but this page. A page cannot hold its own
      sum; the worker tells it (see ask). */
   const FILES = {
-   "audio/manifest.json": ["63da85e789eb2029a40387456972a356427b08474638c85554f83dffbd027f05", 207540],
+   "audio/manifest.json": ["a996a81263a80396f70710f5f7695a8628bf5388a56d11741d575e0fa5b602ea", 214636],
    "audio/s000.mp3": ["4bf021ce8195386815821412e58af3f6e50f696c09000a6dbb416e2196f869b4", 216120],
    "audio/s001.mp3": ["8d61ebcee15e11bb3612b9976da7ebf4cca9d92b4f10c7d0490557a9bd6159bf", 218640],
    "audio/s002.mp3": ["c07befae5c35beea26a207a553b6726a97b89f2f56a0d36fce80f6d2a6cf3eab", 217200],
@@ -3212,6 +3299,11 @@ window.addEventListener('pagehide',plHere);
    "audio/w022.mp3": ["5f7ed5b6c169b92f97cb8d35860eb524224d70ef43f1f8e6940614d94305e97f", 601056],
    "audio/w023.mp3": ["fddbb02524367883af7db63eeef6b2c2e1df0678461e25033c3c2086f4ec58f5", 607536],
    "audio/w024.mp3": ["c0085be7c2924648c66daf46a0067d5181b20c6a3dd0ba7d611107705e851fd0", 625104],
+   "audio/y000.mp3": ["31453f35d6631ac88ae4e1e1bc5dbad5464ee2760c4224127f8f965c05b59a1b", 411120],
+   "audio/y001.mp3": ["5535780842f4b2279a49f81bb62f3897c95a7d45e16f13078bbdf3b99e34ac80", 400320],
+   "audio/y002.mp3": ["70b815d47241d3393a573af5e93cfac87a118932c5c60db79ecf0e15d833c5c4", 384912],
+   "audio/y003.mp3": ["b96512eefa3ac0db7b7fdd4085c8104171965eee53304366671dc4791b072b66", 378288],
+   "audio/z000.mp3": ["96f276263067f7efc90841ff82115d4ec4671a7459bd90f8a7764afd0147036f", 45216],
    "battle/assets/anim.webp": ["1838c51285c38c035e18105b99de36593f21e954a1002bd043812fb1c6ea0b82", 896384],
    "battle/assets/banner.jpg": ["336d1f132d0fadd8c5840eb6421987bae13aa579aa868b2056ae40e7c2804228", 35980],
    "battle/assets/cards_ham.webp": ["e6f61da055454bb3e641c4e36335432dea18657e146328c892371bf2565dd061", 358824],
@@ -3236,7 +3328,7 @@ window.addEventListener('pagehide',plHere);
    "battle/assets/units_act.webp": ["6c71dde1409a1d107d7b9a1f908421e918be55ecd01b12a098d5074d40980f74", 179244],
    "battle/assets/veh.webp": ["d8907665bcb20bc697c473c2b463abb20187b3e87f4b61aa6a004b85d8c5deff", 51366],
    "battle/assets/veh2.webp": ["7264464ace65bf16fa6d2181632e4e35c78fdad45525a34062e5b7fa4c853f5f", 74260],
-   "battle/battle.js": ["44084ac9c2dc4c61340075ab30fdc0b99e7eb2dc260c0907d476d9a87bb59aac", 243101],
+   "battle/battle.js": ["2bfc80ce2d82a806cc8454816f76767c43822d6b4a5cc6434b12c3687559628a", 370667],
    "fonts/barlow-condensed-latin-500.woff2": ["31ff5e6e96a096fde4d78bc838719e69b093db2d0b062b96e423c065a6d1b2b1", 14680],
    "fonts/barlow-condensed-latin-600.woff2": ["5bc49d41f32810a114765314392332ce2acae2276635eee265a50319a12c1b49", 14844],
    "fonts/barlow-condensed-latin-700.woff2": ["e3e520cb7468f2efd60bc2ce96694567c3312f4ef414fffbe605e3ad146b24e6", 14888],

@@ -1,6 +1,6 @@
 "use strict";
 (function(){
-const TD_CSS = ":host{all:initial;display:block;height:100%}\n/* Southern Front's look: dark olive panels, amber for what you can act on, blue for your side, red for the enemy. */\n:host{ /* HB C1 */\n  color-scheme: dark;\n  --bg:#191d17; --panel:#242a21; --panel2:#2e3529; --line:#414a3a;\n  --fg:#ece8da; --muted:#a3ab98;\n  --blue:#5b9bf0; --red:#e0604f; --amber:#e6b545; --ok:#8fc46a;\n  --display:\"Barlow Condensed\",\"Roboto Condensed\",\"Avenir Next Condensed\",\"Arial Narrow\",\"sans-serif-condensed\",Arial,sans-serif;\n  --body:\"Barlow\",system-ui,-apple-system,\"Segoe UI\",sans-serif;\n  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);\n  --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);\n}\n*,*::before,*::after{box-sizing:border-box}\n:host{display:block;height:100%} /* HB C2 */\n[hidden]{display:none!important}\n:host{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.35;overflow:hidden; /* HB C3 */\n  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;\n  -webkit-text-size-adjust:100%;text-size-adjust:100%}\n#app{height:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;position:relative; /* HB C4 */\n  padding:calc(var(--sat) + 6px) max(10px,var(--sar)) calc(var(--sab) + 6px) max(10px,var(--sal))}\nbutton{font:inherit;color:inherit;cursor:pointer;-webkit-touch-callout:none}\nbutton:focus-visible{outline:2px solid var(--amber);outline-offset:2px}\nh1,h2,h3,.disp{font-family:var(--display);text-transform:uppercase;letter-spacing:.04em;margin:0;font-weight:700}\np{margin:0}\n.sub{color:var(--muted)}\n.go{background:var(--amber);color:#1b1a12;border:0;border-radius:8px;min-height:50px;padding:10px 14px;font-family:var(--display);font-weight:700;\n  font-size:21px;letter-spacing:.08em;text-transform:uppercase}\n.go:disabled{background:var(--panel2);color:var(--muted)}\n.ghost{background:var(--panel);border:1.5px solid var(--line);border-radius:8px;min-height:46px;padding:9px 12px;font-family:var(--display);font-weight:600;\n  font-size:18px;letter-spacing:.06em;text-transform:uppercase}\n.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}\n.scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding-bottom:6px}\n.scroll>*{flex:none}\nsection{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}\n\n/* loading */\n#load{justify-content:center;align-items:center;text-align:center;gap:8px;background:#12140f url(battle/assets/title.jpg?v=44d3bbdf) center/cover no-repeat;border-radius:10px;position:relative;overflow:hidden} /* HB H3 */\n#load::before{content:\"\";position:absolute;inset:0;background:#0b0d09b8}\n#load>*{position:relative}\n#load h1{font-size:46px;line-height:.95}\n#load h1 span,#title h1 span{color:var(--amber)}\n.bar-wrap{width:200px;height:6px;background:#0008;border-radius:3px;overflow:hidden;margin-top:14px}\n.bar-wrap i{display:block;height:100%;width:0;background:var(--amber);transition:width .2s}\n\n/* ---------- battle: status strip, battlefield, hint line, specials and Start, supply, tray ---------- */\n#battle{gap:5px}\n#top{display:flex;align-items:center;gap:8px;min-height:44px;flex:none}\n#top .mid{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;min-width:0}\n#top .post{flex:none;width:30px;height:30px;border-radius:50%;background:var(--panel2) url(battle/assets/cmd.jpg?v=44d3bbdf) 0 0/200% 100%;border:1.5px solid var(--blue)} /* HB H3 */\n#top .pts{display:flex;align-items:baseline;gap:4px}\n#top .pts em{font-style:normal;font-family:var(--display);font-weight:700;font-size:24px;font-variant-numeric:tabular-nums;color:var(--ok)}\n#top .pts em.mid{color:var(--amber)} #top .pts em.low{color:var(--red)}\n#top .pts small{color:var(--muted);font-size:13px}\n#top.shake .pts{animation:shake .5s}\n@keyframes shake{20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}\n#top .wave{font-family:var(--display);font-weight:700;font-size:19px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--fg);\n  padding-left:10px;border-left:1.5px solid var(--line)}\n.ib{flex:none;width:44px;height:44px;border-radius:8px;background:var(--panel);border:1.5px solid var(--line);display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:17px;padding:0}\n.ib.on{border-color:var(--amber);color:var(--amber)}\n.ib svg{width:18px;height:18px;fill:currentColor}\n#stage{flex:1;min-height:0;position:relative;display:grid;place-items:center}\ncanvas#cv{display:block;border-radius:8px;touch-action:none;box-shadow:0 0 0 1px #0006}\n#banner{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#2a3126f0;border:1.5px solid var(--line);color:var(--fg);font-family:var(--display);\n  font-weight:700;font-size:18px;letter-spacing:.08em;text-transform:uppercase;padding:4px 14px;border-radius:6px;white-space:nowrap;pointer-events:none;box-shadow:0 4px 14px #0008;z-index:3}\n#banner.bad{background:#a8392cf0;border-color:#e0604f;color:#fff}\n#banner.good{background:#3d6e33f0;border-color:var(--ok);color:#fff}\n#tip{position:absolute;top:46px;left:50%;transform:translateX(-50%);width:max-content;max-width:min(92%,340px);background:#101309ee;border:1.5px solid var(--amber);color:var(--fg);\n  padding:8px 10px 8px 12px;border-radius:9px;display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;line-height:1.3;box-shadow:0 6px 18px #000a;z-index:4}\n#tip button{flex:none;min-height:44px;min-width:44px;margin:-4px 0;background:transparent;border:1px solid var(--line);border-radius:6px;color:var(--muted);font-size:13px;padding:0 8px}\n#info{flex:none;height:18px;font-size:13px;line-height:18px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}\n/* tray */\n#tray{display:flex;flex-direction:column;gap:5px;flex:none}\n#cmdrow{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:6px}\n.sp{position:relative;overflow:hidden;min-height:48px;height:48px;background:#1d221a;border:1.5px solid var(--line);border-radius:8px;padding:0 8px 5px;display:flex;align-items:flex-end;\n  font-family:var(--display);font-weight:700;font-size:clamp(12.5px,3.7vw,15px);letter-spacing:.02em;text-transform:uppercase;line-height:1;text-align:left;touch-action:none;min-width:0;color:#fff}\n.sp.none{background:transparent;border:1.5px dashed #2f362b}\n.sp .sa{position:absolute;inset:0;z-index:0;opacity:.75}\n.sp .sa .ai{position:absolute;left:0;top:50%;width:100%;aspect-ratio:16/9;transform:translateY(-50%);background-repeat:no-repeat}\n.sp::after{content:\"\";position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,#0b0d09e0 18%,#0b0d0930 70%)}\n.sp .sn{position:relative;z-index:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000}\n.sp i{position:absolute;inset:0;z-index:3;background:#000b;transform-origin:right;pointer-events:none}\n.sp.ready{border-color:var(--ok)}\n.sp.armed{border-color:var(--amber);color:var(--amber);box-shadow:0 0 0 1.5px var(--amber) inset}\n.card .art .ai,.meet .art .ai,#ghost .ai{position:absolute;top:0;left:50%;height:100%;aspect-ratio:16/9;transform:translateX(-50%);background-repeat:no-repeat}\n#go{min-height:48px;font-size:19px;border-radius:8px;padding:6px 8px}\n#go.busy{background:var(--panel2);color:var(--muted)}\n#go:disabled{opacity:1}\n#supply{display:flex;align-items:center;gap:8px;min-height:20px}\n#supply .n{font-family:var(--display);font-size:22px;font-weight:700;color:var(--amber);min-width:24px;text-align:center;font-variant-numeric:tabular-nums;line-height:1}\n#supply .pips{flex:1;height:10px;background:var(--panel);border-radius:5px;overflow:hidden;position:relative}\n#supply .pips b{position:absolute;inset:0 auto 0 0;background:var(--amber);border-radius:5px;transition:width .15s linear}\n#supply .pips::after{content:\"\";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),var(--bg) calc(10% - 2px) 10%)}\n#supply.full .pips b{box-shadow:0 0 8px var(--amber)}\n#hand{display:grid;gap:5px;min-height:56px}\n.card{position:relative;background:var(--panel);border:1.5px solid var(--line);border-radius:7px;padding:3px 3px 5px;text-align:left;display:flex;flex-direction:column;gap:2px;min-width:0;touch-action:none;\n  transition:transform .12s}\n.card .art{display:block;position:relative;overflow:hidden;width:100%;aspect-ratio:16/10;border-radius:4px;background:#0003}\n.card .nm{font-family:var(--display);font-size:clamp(10px,3vw,13px);line-height:1.05;font-weight:600;text-transform:uppercase;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.card .cost{position:absolute;top:-1px;right:-1px;z-index:2;background:var(--amber);color:#1b1a12;font-family:var(--display);font-weight:700;font-size:15px;min-width:20px;height:20px;border-radius:0 6px 0 6px;display:grid;place-items:center;padding:0 4px}\n.card.poor .art,.card.poor .nm{opacity:.5}\n.card.poor .cost{background:var(--panel2);color:var(--muted)}\n.card.sel{border-color:var(--amber);box-shadow:0 0 0 1.5px var(--amber) inset;transform:translateY(-4px)}\n#hand .card::after{content:\"\";position:absolute;left:0;bottom:0;height:3px;width:calc(var(--f,1)*100%);background:var(--amber);border-radius:0 0 0 6px}\n#ghost{position:fixed;z-index:50;width:76px;aspect-ratio:16/10;border:2px solid var(--amber);border-radius:7px;overflow:hidden;transform:translate(-50%,-125%);pointer-events:none;box-shadow:0 6px 16px #000a;background:#0006}\n/* the inspect bar: replaces the cards while something is selected */\n#insp{display:flex;gap:6px;align-items:stretch}\n#insp .who{flex:1.05;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px}\n#insp .who b{font-family:var(--display);font-size:17px;text-transform:uppercase;letter-spacing:.03em;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n#insp .hb{height:7px;background:var(--panel);border-radius:4px;overflow:hidden}\n#insp .hb b{display:block;height:100%;background:var(--ok);border-radius:4px}\n#insp .hb b.mid{background:var(--amber)} #insp .hb b.low{background:var(--red)}\n#insp .who .row{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;white-space:nowrap}\n#insp .hpt{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}\n#insp .acts{flex:2.3;display:flex;gap:5px;min-width:0}\n#insp .ia{flex:1;min-width:0;min-height:52px;border-radius:8px;background:var(--panel2);border:1.5px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 3px;line-height:1.05}\n#insp .ia b{font-family:var(--display);font-size:15px;text-transform:uppercase;letter-spacing:.02em;text-align:center}\n#insp .ia small{font-size:11.5px;color:var(--muted);text-align:center}\n#insp .ia.up{background:var(--amber);border-color:var(--amber);color:#1b1a12}\n#insp .ia.up small{color:#3b3420}\n#insp .ia:disabled{background:var(--panel);border-color:var(--line);color:var(--muted)}\n#insp .ia:disabled small{color:#6f7768}\n#insp .ia.off{flex:1.3}\n#insp .note{flex:2;color:var(--muted);font-size:13px;align-self:center}\n#insp .x{flex:none;width:44px;min-height:52px;border-radius:8px;background:var(--panel);border:1.5px solid var(--line);font-size:18px;padding:0}\n.stars{color:var(--amber);letter-spacing:.06em;font-size:13px}\n.stars s{text-decoration:none;color:#4a5242}\n.tuthl{animation:hl 1s ease-in-out infinite;position:relative;z-index:3}\n@keyframes hl{50%{box-shadow:0 0 0 3px var(--amber),0 0 16px var(--amber)}}\n/* the narrowest phones: the portrait icon makes room for \"Wave 10/10\"; inspect-bar labels get the button's full width */\n@media (max-width:340px){#top .post{display:none}}\n@media (max-width:370px){#insp .ia{padding:4px 1px} #insp .ia b{font-size:12px;letter-spacing:0}}\n@media (orientation:portrait) and (max-height:640px) and (max-width:340px){#info{max-width:calc(100% + 12px);padding:0 6px}}\n/* short phones (an iPhone SE in Safari): the hint line floats on the map's bottom edge, the action row is 44 px and the cards are flatter */\n@media (orientation:portrait) and (max-height:640px){\n  .sp,#go{height:44px;min-height:44px} #insp .ia,#insp .x{min-height:44px}\n  #hand{min-height:46px}\n  #hand .card .art{aspect-ratio:2/1;max-height:30px}\n  #hand .card .art .ai{top:50%;width:100%;height:auto;transform:translate(-50%,-50%)}\n  #tray{position:relative}\n  #info{position:absolute;left:50%;bottom:calc(100% + 9px);transform:translateX(-50%);max-width:calc(100% + 16px);padding:0 8px;border-radius:9px;background:#0b0d09d0;pointer-events:none;z-index:2}\n  #info:empty{display:none}\n}\n/* a phone on its side: the map at full height on the left, the strip and the tray on the right */\n@media (orientation:landscape) and (max-height:540px){\n  #app:has(> #battle:not([hidden])){max-width:none}\n  #battle{display:grid;grid-template-columns:minmax(min(70vh,calc(100% - 330px)),1fr) minmax(320px,380px);grid-template-rows:auto minmax(0,1fr);grid-template-areas:\"stage top\" \"stage tray\";column-gap:10px}\n  #top{grid-area:top} #stage{grid-area:stage} #tray{grid-area:tray;align-self:end}\n}\n\n/* ---------- title, mission list, briefing, overlays ---------- */\n#title{justify-content:space-between;background:#12140f url(battle/assets/title.jpg?v=44d3bbdf) center/cover no-repeat;border-radius:10px;padding:22px 16px 16px;position:relative;overflow:hidden} /* HB H3 */\n#title::before{content:\"\";position:absolute;inset:0;background:linear-gradient(#0b0d09c0,#0b0d0900 36%,#0b0d0900 56%,#0b0d09e6);pointer-events:none}\n#title>*{position:relative}\n#title h1{font-size:50px;line-height:.92}\n#title .tag{font-size:17px;color:#e2dccb;margin-top:6px}\n#title .tb{display:flex;flex-direction:column;gap:9px}\n#title .ghost{background:#191d17d8}\n.ghost.amber{color:var(--amber);border-color:var(--amber);background:var(--panel2)}\n.ghost small,.go small{display:block;font-family:var(--body);font-size:12px;letter-spacing:0;text-transform:none;font-weight:500;color:var(--muted)}\n.ghost:disabled{opacity:.6}\n.mh{flex:none;border-radius:10px;padding:14px 14px 12px;background:linear-gradient(90deg,#191d17f5 40%,#191d1780),#191d17 url(battle/assets/banner.jpg?v=44d3bbdf) right center/cover} /* HB H3 */\n.mh h1{font-size:28px;line-height:1}\n.mh h1 span{color:var(--amber)}\n.mh .sub{margin-top:4px;font-size:14px}\n.ch{font-size:16px;color:var(--amber);margin:6px 2px 0;display:flex;justify-content:space-between;align-items:baseline}\n.ch small{font-family:var(--body);text-transform:none;letter-spacing:0;color:var(--muted);font-size:13px;font-weight:500}\n.mis{display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:left;background:var(--panel);border:1.5px solid var(--line);border-radius:9px;padding:10px 12px;min-height:56px}\n.mis b{font-family:var(--display);font-size:19px;font-weight:700;letter-spacing:.02em;text-transform:uppercase}\n.mis i{font-style:normal;font-family:var(--display);font-weight:600;color:var(--amber);align-self:center;text-transform:uppercase;letter-spacing:.04em}\n.mis span{grid-column:1/-1;color:var(--muted);font-size:13.5px}\n.mis span.stars{grid-column:auto;color:var(--amber);font-size:15px}\n.mis.done{border-color:#4d6b3c}\n.mis.next{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber) inset}\n.mis:disabled{opacity:.5}\n.foot{flex:none;display:flex;gap:8px}\n.foot>*{flex:1}\n.foot .go{flex:2}\n.cmdr{display:flex;gap:12px;align-items:center;background:var(--panel);border:1.5px solid var(--line);border-radius:9px;padding:10px}\n.cmdr .face{flex:none;width:58px;height:58px;border-radius:50%;background:#000 url(battle/assets/cmd.jpg?v=44d3bbdf) 0 0/200% 100%;border:2px solid var(--blue)} /* HB H3 */\n.cmdr p{font-size:15.5px;line-height:1.35}\n.meet{display:flex;gap:10px;align-items:center;background:#2c2220;border:1.5px solid #6b3a33;border-radius:9px;padding:8px}\n.meet .art{flex:none;position:relative;overflow:hidden;width:84px;aspect-ratio:16/9;border-radius:5px}\n.meet p{font-size:14.5px}\n.meet b{color:#ff9c8c;font-family:var(--display);text-transform:uppercase;letter-spacing:.04em}\n.meet.rew{background:#22301f;border-color:#4d6b3c}\n.meet.rew b{color:var(--ok)}\n.pick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}\n.pick.sp2{grid-template-columns:repeat(4,1fr)}\n.pick .card{min-height:70px}\n.pick .card.on{border-color:var(--blue);background:#22344d}\n.pick .card:disabled{opacity:1}\n.pick .card.spc .nm{white-space:normal;font-size:12.5px}\n.small{font-size:13px}\n.bnote{flex:none;text-align:center}\n/* overlays */\n/* the box is centred by its auto margins, so a box taller than the screen starts at the top and scrolls */\n#ov{position:absolute;inset:0;z-index:40;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;overscroll-behavior:contain;padding:calc(var(--sat) + 16px) 16px calc(var(--sab) + 16px);background:#0b0d09c4}\n#ov.win{background:linear-gradient(#0d100b70,#0d100bd0),#0d100b url(battle/assets/res_win.jpg?v=44d3bbdf) center/cover} /* HB H3 */\n#ov.loss{background:linear-gradient(#0d100b70,#0d100bd0),#0d100b url(battle/assets/res_loss.jpg?v=44d3bbdf) center/cover} /* HB H3 */\n#ov .box{width:min(100%,360px);margin:auto;display:flex;flex-direction:column;gap:10px;background:#191d17e8;border:1.5px solid var(--line);border-radius:12px;padding:18px 16px;text-align:center}\n#ov h2{font-size:38px;line-height:1}\n#ov h2.ok{color:var(--ok)} #ov h2.bad{color:var(--red)} #ov h2.amb{color:var(--amber)}\n#ov .res .stars{font-size:34px;letter-spacing:.1em}\n#ov .res p{font-size:16px}\n#ov .btns{display:flex;flex-direction:column;gap:8px;margin-top:4px}\n#ov .meet{text-align:left}\n\n/* The radio panel (notes/battle/SPEC.md 3.1, H12): absolutely placed inside #tray, so the canvas and every other box\n   keep their place; the veil covers #stage. Sizes at the phone sizes: SPEC 3.2; heights by state: SPEC 3.3. */\n#tray{position:relative}\n#tray.rad #info{visibility:hidden}\n#rveil{position:absolute;inset:0;background:rgba(11,13,9,.2);z-index:10}\n#rveil[hidden],#radio[hidden]{display:none}\n#radio{position:absolute;left:0;right:0;bottom:0;min-height:100%;max-height:calc(100% + 45vh);overflow-y:auto;\n  z-index:20;display:flex;flex-direction:column;box-sizing:border-box;padding:6px 8px;border:0;border-radius:10px;\n  background:var(--panel);box-shadow:0 -2px 0 var(--line);color:var(--fg);animation:rin .12s ease-out}\n@keyframes rin{from{transform:translateY(12px);opacity:0}}\n#radio .rintro{margin:0 0 4px;font:500 13px/16px var(--body);color:var(--muted)}\n#radio .rh{display:flex;align-items:center;gap:8px;min-height:56px}\n#radio .rq{flex:1;min-width:0;font:600 15px/1.2 var(--body)}\n#radio .rhe{font-family:var(--he,\"Frank Ruhl Libre\",serif);font-weight:700;font-size:26px;line-height:1.2;direction:rtl;white-space:nowrap}\n#radio .rtr{font:500 13px/16px var(--body);color:var(--muted)}\n#radio .rmean{font:700 18px/1.2 var(--body)}\n#rrep{flex:none;width:44px;height:44px}\n#radio .rt{height:16px;display:flex;align-items:center}\n#radio .rbar{flex:1;height:4px;background:var(--line);border-radius:2px;overflow:hidden}\n#radio .rbar i{display:block;height:100%;background:var(--amber)}\n#radio .rbar.red i{background:var(--red)}\n#radio .rs{font:600 13px/16px var(--body)}\n#radio .ra{flex:1 0 50px;display:flex;gap:6px}\n.rb{flex:1 1 0;min-width:0;min-height:50px;padding:4px 6px;border-radius:8px;border:1px solid var(--line);\n  background:var(--panel2);color:var(--fg);font:600 15px/1.15 var(--body);text-transform:none;letter-spacing:0;\n  overflow-wrap:normal;word-break:normal;white-space:normal}\n.rb.sm{font-size:13px}\n.rb.em{font-size:34px;line-height:1}\n/* the English word under a picture: a picture never stands alone */\n.rb small{display:block;margin-top:2px;font:600 13px/1.1 var(--body)} .rb.sm small{font-size:11px}\n.rb.ok{background:#2f4a22;border-color:var(--ok)} .rb.no{background:#4a2420;border-color:var(--red)}\n#rgot{min-height:44px;width:100%}\n/* The memory card (SPEC 2.8, A-B3): row 2 \"tr \u00b7 meaning\" 14 px, row 3 the hook 13 px with its hot parts bold amber,\n   row 4 Got it (44 px, full width) with a 2 px drain bar. The panel grows upward (SPEC 3.3). */\n#radio .rcard{display:flex;flex-direction:column}\n#radio .rtm{margin:2px 0 0;font:500 14px/18px var(--body)}\n#radio .rhook{margin:2px 0 4px;font:400 13px/16px var(--body);color:var(--muted)}\n#radio .rhook .hot{font-weight:700;color:var(--amber)}\n#rgot{padding:4px 14px;font-size:18px}\n#radio .rgbar{height:2px;margin-top:2px;background:var(--line);border-radius:1px;overflow:hidden}\n#radio .rgbar i{display:block;height:100%;background:var(--amber)}\n/* Answer labels sit in an inner block span, so the fit rule (SPEC 3.4) can count their lines (height / font size). */\n.rb>span{display:block}\n/* The voice-dead card (SPEC 2.11): the status line, the Hebrew, \"tr \u00b7 meaning\", Got it (about 130 px, SPEC 3.3). */\n#radio .rdead .rs{margin:0 0 2px}\n#radio .rdead .rh{min-height:40px}\n/* The briefing's radio block (SPEC 1.5, 3.5): p.sub.small lines; the one offer is a .ghost (46 px), full width. */\n.rbrief{display:flex;flex-direction:column;gap:6px}\n.rbrief .ghost{width:100%}\n/* The result's radio block (SPEC 6.4, 3.5): its lines, then the practice chips (min 44 px tall; Hebrew 20 px, the\n   meaning 14 px and a speaker glyph), two per row at 360 px; the box scrolls inside #ov. */\n#ov .rres{display:flex;flex-direction:column;gap:6px}\n#ov .rres .rline{font-size:15px;line-height:1.3}\n.rchips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}\n/* A chip is a 2-column grid: the Hebrew over the meaning, the speaker beside both (A-B4 fix C1). Its flex basis is\n   its one-line width (auto = max-content), at least half the row and at most all of it: two short chips share a row;\n   a chip whose Hebrew or meaning does not fit on one line in half the row takes the full row, so nothing is squeezed\n   or broken inside a word. Measured over the app's 2,500 words: no chip taller than 68 px at 320x568, no Hebrew\n   outside its chip (no single word is wider than a full row). */\n.rchip{flex:1 1 auto;min-width:calc(50% - 3px);max-width:100%;min-height:44px;display:grid;grid-template-columns:1fr auto;\n  align-items:center;justify-items:center;column-gap:6px;row-gap:0;text-align:center;\n  padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--fg);text-transform:none;letter-spacing:0}\n.rchip .rche{grid-column:1;grid-row:1;max-width:100%;font-family:var(--he,\"Frank Ruhl Libre\",serif);font-weight:700;font-size:20px;line-height:1.2;direction:rtl;white-space:normal;overflow-wrap:break-word}\n.rchip .rcm{grid-column:1;grid-row:2;max-width:100%;font:500 14px/1.2 var(--body);white-space:normal;overflow-wrap:break-word}\n/* the speaker sign with its word \"hear\" under it: one narrow column, so the Hebrew and the meaning keep their room */\n.rchip .rcs{grid-column:2;grid-row:1 / span 2;font-size:14px;line-height:1.1;display:flex;flex-direction:column;align-items:center;gap:1px}\n.rchip .rcs small{font:600 11px/1.1 var(--body)}\n@media (prefers-reduced-motion:reduce){#radio{animation:none}}\n@media (orientation:portrait) and (max-height:640px){#radio .rh{min-height:44px} #radio .rhe{font-size:22px} .rb.em{font-size:26px;padding:2px 6px} .rb.em small{margin-top:1px}}\n", TD_BODY = "<div id=\"app\">\n  <section id=\"load\">\n    <h1>Southern <span>Front</span></h1>\n    <p class=\"sub\">Hold the Line</p>\n    <div class=\"bar-wrap\"><i id=\"loadbar\"></i></div>\n    <button class=\"ghost\" id=\"lclose\" style=\"margin-top:14px;min-width:160px\">Close</button> <!-- HB H10: leave while the art loads -->\n  </section>\n  <section id=\"title\" hidden></section>\n  <section id=\"camp\" hidden></section>\n  <section id=\"brief\" hidden></section>\n  <section id=\"battle\" hidden>\n    <div id=\"top\"></div>\n    <div id=\"stage\">\n      <canvas id=\"cv\"></canvas>\n      <div id=\"banner\" hidden></div>\n      <div id=\"tip\" hidden></div>\n      <div id=\"rveil\" hidden></div> <!-- HB H10: the radio veil over the map -->\n    </div>\n    <div id=\"tray\"></div>\n  </section>\n  <div id=\"ov\" hidden></div>\n</div>\n";
+const TD_CSS = ":host{all:initial;display:block;height:100%}\n/* Southern Front's look: dark olive panels, amber for what you can act on, blue for your side, red for the enemy. */\n:host{ /* HB C1 */\n  color-scheme: dark;\n  --bg:#191d17; --panel:#242a21; --panel2:#2e3529; --line:#414a3a;\n  --fg:#ece8da; --muted:#a3ab98;\n  --blue:#5b9bf0; --red:#e0604f; --amber:#e6b545; --ok:#8fc46a;\n  --display:\"Barlow Condensed\",\"Roboto Condensed\",\"Avenir Next Condensed\",\"Arial Narrow\",\"sans-serif-condensed\",Arial,sans-serif;\n  --body:\"Barlow\",system-ui,-apple-system,\"Segoe UI\",sans-serif;\n  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);\n  --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);\n}\n*,*::before,*::after{box-sizing:border-box}\n:host{display:block;height:100%} /* HB C2 */\n[hidden]{display:none!important}\n:host{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.35;overflow:hidden; /* HB C3 */\n  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;\n  -webkit-text-size-adjust:100%;text-size-adjust:100%}\n#app{height:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;position:relative; /* HB C4 */\n  padding:calc(var(--sat) + 6px) max(10px,var(--sar)) calc(var(--sab) + 6px) max(10px,var(--sal))}\nbutton{font:inherit;color:inherit;cursor:pointer;-webkit-touch-callout:none}\nbutton:focus-visible{outline:2px solid var(--amber);outline-offset:2px}\nh1,h2,h3,.disp{font-family:var(--display);text-transform:uppercase;letter-spacing:.04em;margin:0;font-weight:700}\np{margin:0}\n.sub{color:var(--muted)}\n.go{background:var(--amber);color:#1b1a12;border:0;border-radius:8px;min-height:50px;padding:10px 14px;font-family:var(--display);font-weight:700;\n  font-size:21px;letter-spacing:.08em;text-transform:uppercase}\n.go:disabled{background:var(--panel2);color:var(--muted)}\n.ghost{background:var(--panel);border:1.5px solid var(--line);border-radius:8px;min-height:46px;padding:9px 12px;font-family:var(--display);font-weight:600;\n  font-size:18px;letter-spacing:.06em;text-transform:uppercase}\n.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}\n.scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding-bottom:6px}\n.scroll>*{flex:none}\nsection{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}\n\n/* loading */\n#load{justify-content:center;align-items:center;text-align:center;gap:8px;background:#12140f url(battle/assets/title.jpg?v=44d3bbdf) center/cover no-repeat;border-radius:10px;position:relative;overflow:hidden} /* HB H3 */\n#load::before{content:\"\";position:absolute;inset:0;background:#0b0d09b8}\n#load>*{position:relative}\n#load h1{font-size:46px;line-height:.95}\n#load h1 span,#title h1 span{color:var(--amber)}\n.bar-wrap{width:200px;height:6px;background:#0008;border-radius:3px;overflow:hidden;margin-top:14px}\n.bar-wrap i{display:block;height:100%;width:0;background:var(--amber);transition:width .2s}\n\n/* ---------- battle: status strip, battlefield, hint line, specials and Start, supply, tray ---------- */\n#battle{gap:5px}\n#top{display:flex;align-items:center;gap:8px;min-height:44px;flex:none}\n#top .mid{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;min-width:0}\n#top .post{flex:none;width:30px;height:30px;border-radius:50%;background:var(--panel2) url(battle/assets/cmd.jpg?v=44d3bbdf) 0 0/200% 100%;border:1.5px solid var(--blue)} /* HB H3 */\n#top .pts{display:flex;align-items:baseline;gap:4px}\n#top .pts em{font-style:normal;font-family:var(--display);font-weight:700;font-size:24px;font-variant-numeric:tabular-nums;color:var(--ok)}\n#top .pts em.mid{color:var(--amber)} #top .pts em.low{color:var(--red)}\n#top .pts small{color:var(--muted);font-size:13px}\n#top.shake .pts{animation:shake .5s}\n@keyframes shake{20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}\n#top .wave{font-family:var(--display);font-weight:700;font-size:19px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--fg);\n  padding-left:10px;border-left:1.5px solid var(--line)}\n.ib{flex:none;width:44px;height:44px;border-radius:8px;background:var(--panel);border:1.5px solid var(--line);display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:17px;padding:0}\n.ib.on{border-color:var(--amber);color:var(--amber)}\n.ib svg{width:18px;height:18px;fill:currentColor}\n#stage{flex:1;min-height:0;position:relative;display:grid;place-items:center}\ncanvas#cv{display:block;border-radius:8px;touch-action:none;box-shadow:0 0 0 1px #0006}\n#banner{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#2a3126f0;border:1.5px solid var(--line);color:var(--fg);font-family:var(--display);\n  font-weight:700;font-size:18px;letter-spacing:.08em;text-transform:uppercase;padding:4px 14px;border-radius:6px;white-space:nowrap;pointer-events:none;box-shadow:0 4px 14px #0008;z-index:3}\n#banner.bad{background:#a8392cf0;border-color:#e0604f;color:#fff}\n#banner.good{background:#3d6e33f0;border-color:var(--ok);color:#fff}\n#tip{position:absolute;top:46px;left:50%;transform:translateX(-50%);width:max-content;max-width:min(92%,340px);background:#101309ee;border:1.5px solid var(--amber);color:var(--fg);\n  padding:8px 10px 8px 12px;border-radius:9px;display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;line-height:1.3;box-shadow:0 6px 18px #000a;z-index:4}\n#tip button{flex:none;min-height:44px;min-width:44px;margin:-4px 0;background:transparent;border:1px solid var(--line);border-radius:6px;color:var(--muted);font-size:13px;padding:0 8px}\n#info{flex:none;height:18px;font-size:13px;line-height:18px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}\n/* tray */\n#tray{display:flex;flex-direction:column;gap:5px;flex:none}\n#cmdrow{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:6px}\n.sp{position:relative;overflow:hidden;min-height:48px;height:48px;background:#1d221a;border:1.5px solid var(--line);border-radius:8px;padding:0 8px 5px;display:flex;align-items:flex-end;\n  font-family:var(--display);font-weight:700;font-size:clamp(12.5px,3.7vw,15px);letter-spacing:.02em;text-transform:uppercase;line-height:1;text-align:left;touch-action:none;min-width:0;color:#fff}\n.sp.none{background:transparent;border:1.5px dashed #2f362b}\n.sp .sa{position:absolute;inset:0;z-index:0;opacity:.75}\n.sp .sa .ai{position:absolute;left:0;top:50%;width:100%;aspect-ratio:16/9;transform:translateY(-50%);background-repeat:no-repeat}\n.sp::after{content:\"\";position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,#0b0d09e0 18%,#0b0d0930 70%)}\n.sp .sn{position:relative;z-index:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000}\n.sp i{position:absolute;inset:0;z-index:3;background:#000b;transform-origin:right;pointer-events:none}\n.sp.ready{border-color:var(--ok)}\n.sp.armed{border-color:var(--amber);color:var(--amber);box-shadow:0 0 0 1.5px var(--amber) inset}\n.card .art .ai,.meet .art .ai,#ghost .ai{position:absolute;top:0;left:50%;height:100%;aspect-ratio:16/9;transform:translateX(-50%);background-repeat:no-repeat}\n#go{min-height:48px;font-size:19px;border-radius:8px;padding:6px 8px}\n#go.busy{background:var(--panel2);color:var(--muted)}\n#go:disabled{opacity:1}\n#supply{display:flex;align-items:center;gap:8px;min-height:20px}\n#supply .n{font-family:var(--display);font-size:22px;font-weight:700;color:var(--amber);min-width:24px;text-align:center;font-variant-numeric:tabular-nums;line-height:1}\n#supply .pips{flex:1;height:10px;background:var(--panel);border-radius:5px;overflow:hidden;position:relative}\n#supply .pips b{position:absolute;inset:0 auto 0 0;background:var(--amber);border-radius:5px;transition:width .15s linear}\n#supply .pips::after{content:\"\";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),var(--bg) calc(10% - 2px) 10%)}\n#supply.full .pips b{box-shadow:0 0 8px var(--amber)}\n#hand{display:grid;gap:5px;min-height:56px}\n.card{position:relative;background:var(--panel);border:1.5px solid var(--line);border-radius:7px;padding:3px 3px 5px;text-align:left;display:flex;flex-direction:column;gap:2px;min-width:0;touch-action:none;\n  transition:transform .12s}\n.card .art{display:block;position:relative;overflow:hidden;width:100%;aspect-ratio:16/10;border-radius:4px;background:#0003}\n.card .nm{font-family:var(--display);font-size:clamp(10px,3vw,13px);line-height:1.05;font-weight:600;text-transform:uppercase;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.card .cost{position:absolute;top:-1px;right:-1px;z-index:2;background:var(--amber);color:#1b1a12;font-family:var(--display);font-weight:700;font-size:15px;min-width:20px;height:20px;border-radius:0 6px 0 6px;display:grid;place-items:center;padding:0 4px}\n.card.poor .art,.card.poor .nm{opacity:.5}\n.card.poor .cost{background:var(--panel2);color:var(--muted)}\n.card.sel{border-color:var(--amber);box-shadow:0 0 0 1.5px var(--amber) inset;transform:translateY(-4px)}\n#hand .card::after{content:\"\";position:absolute;left:0;bottom:0;height:3px;width:calc(var(--f,1)*100%);background:var(--amber);border-radius:0 0 0 6px}\n#ghost{position:fixed;z-index:50;width:76px;aspect-ratio:16/10;border:2px solid var(--amber);border-radius:7px;overflow:hidden;transform:translate(-50%,-125%);pointer-events:none;box-shadow:0 6px 16px #000a;background:#0006}\n/* the inspect bar: replaces the cards while something is selected */\n#insp{display:flex;gap:6px;align-items:stretch}\n#insp .who{flex:1.05;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px}\n#insp .who b{font-family:var(--display);font-size:17px;text-transform:uppercase;letter-spacing:.03em;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n#insp .hb{height:7px;background:var(--panel);border-radius:4px;overflow:hidden}\n#insp .hb b{display:block;height:100%;background:var(--ok);border-radius:4px}\n#insp .hb b.mid{background:var(--amber)} #insp .hb b.low{background:var(--red)}\n#insp .who .row{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;white-space:nowrap}\n#insp .hpt{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}\n#insp .acts{flex:2.3;display:flex;gap:5px;min-width:0}\n#insp .ia{flex:1;min-width:0;min-height:52px;border-radius:8px;background:var(--panel2);border:1.5px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 3px;line-height:1.05}\n#insp .ia b{font-family:var(--display);font-size:15px;text-transform:uppercase;letter-spacing:.02em;text-align:center}\n#insp .ia small{font-size:11.5px;color:var(--muted);text-align:center}\n#insp .ia.up{background:var(--amber);border-color:var(--amber);color:#1b1a12}\n#insp .ia.up small{color:#3b3420}\n#insp .ia:disabled{background:var(--panel);border-color:var(--line);color:var(--muted)}\n#insp .ia:disabled small{color:#6f7768}\n#insp .ia.off{flex:1.3}\n#insp .note{flex:2;color:var(--muted);font-size:13px;align-self:center}\n#insp .x{flex:none;width:44px;min-height:52px;border-radius:8px;background:var(--panel);border:1.5px solid var(--line);font-size:18px;padding:0}\n.stars{color:var(--amber);letter-spacing:.06em;font-size:13px}\n.stars s{text-decoration:none;color:#4a5242}\n.tuthl{animation:hl 1s ease-in-out infinite;position:relative;z-index:3}\n@keyframes hl{50%{box-shadow:0 0 0 3px var(--amber),0 0 16px var(--amber)}}\n/* the narrowest phones: the portrait icon makes room for \"Wave 10/10\"; inspect-bar labels get the button's full width */\n@media (max-width:340px){#top .post{display:none}}\n@media (max-width:370px){#insp .ia{padding:4px 1px} #insp .ia b{font-size:12px;letter-spacing:0}}\n@media (orientation:portrait) and (max-height:640px) and (max-width:340px){#info{max-width:calc(100% + 12px);padding:0 6px}}\n/* short phones (an iPhone SE in Safari): the hint line floats on the map's bottom edge, the action row is 44 px and the cards are flatter */\n@media (orientation:portrait) and (max-height:640px){\n  .sp,#go{height:44px;min-height:44px} #insp .ia,#insp .x{min-height:44px}\n  #hand{min-height:46px}\n  #hand .card .art{aspect-ratio:2/1;max-height:30px}\n  #hand .card .art .ai{top:50%;width:100%;height:auto;transform:translate(-50%,-50%)}\n  #tray{position:relative}\n  #info{position:absolute;left:50%;bottom:calc(100% + 9px);transform:translateX(-50%);max-width:calc(100% + 16px);padding:0 8px;border-radius:9px;background:#0b0d09d0;pointer-events:none;z-index:2}\n  #info:empty{display:none}\n}\n/* a phone on its side: the map at full height on the left, the strip and the tray on the right */\n@media (orientation:landscape) and (max-height:540px){\n  #app:has(> #battle:not([hidden])){max-width:none}\n  #battle{display:grid;grid-template-columns:minmax(min(70vh,calc(100% - 330px)),1fr) minmax(320px,380px);grid-template-rows:auto minmax(0,1fr);grid-template-areas:\"stage top\" \"stage tray\";column-gap:10px}\n  #top{grid-area:top} #stage{grid-area:stage} #tray{grid-area:tray;align-self:end}\n}\n\n/* ---------- title, mission list, briefing, overlays ---------- */\n#title{justify-content:space-between;background:#12140f url(battle/assets/title.jpg?v=44d3bbdf) center/cover no-repeat;border-radius:10px;padding:22px 16px 16px;position:relative;overflow:hidden} /* HB H3 */\n#title::before{content:\"\";position:absolute;inset:0;background:linear-gradient(#0b0d09c0,#0b0d0900 36%,#0b0d0900 56%,#0b0d09e6);pointer-events:none}\n#title>*{position:relative}\n#title h1{font-size:50px;line-height:.92}\n#title .tag{font-size:17px;color:#e2dccb;margin-top:6px}\n#title .tb{display:flex;flex-direction:column;gap:9px}\n#title .ghost{background:#191d17d8}\n.ghost.amber{color:var(--amber);border-color:var(--amber);background:var(--panel2)}\n.ghost small,.go small{display:block;font-family:var(--body);font-size:12px;letter-spacing:0;text-transform:none;font-weight:500;color:var(--muted)}\n.ghost:disabled{opacity:.6}\n.mh{flex:none;border-radius:10px;padding:14px 14px 12px;background:linear-gradient(90deg,#191d17f5 40%,#191d1780),#191d17 url(battle/assets/banner.jpg?v=44d3bbdf) right center/cover} /* HB H3 */\n.mh h1{font-size:28px;line-height:1}\n.mh h1 span{color:var(--amber)}\n.mh .sub{margin-top:4px;font-size:14px}\n.ch{font-size:16px;color:var(--amber);margin:6px 2px 0;display:flex;justify-content:space-between;align-items:baseline}\n.ch small{font-family:var(--body);text-transform:none;letter-spacing:0;color:var(--muted);font-size:13px;font-weight:500}\n.mis{display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:left;background:var(--panel);border:1.5px solid var(--line);border-radius:9px;padding:10px 12px;min-height:56px}\n.mis b{font-family:var(--display);font-size:19px;font-weight:700;letter-spacing:.02em;text-transform:uppercase}\n.mis i{font-style:normal;font-family:var(--display);font-weight:600;color:var(--amber);align-self:center;text-transform:uppercase;letter-spacing:.04em}\n.mis span{grid-column:1/-1;color:var(--muted);font-size:13.5px}\n.mis span.stars{grid-column:auto;color:var(--amber);font-size:15px}\n.mis.done{border-color:#4d6b3c}\n.mis.next{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber) inset}\n.mis:disabled{opacity:.5}\n.foot{flex:none;display:flex;gap:8px}\n.foot>*{flex:1}\n.foot .go{flex:2}\n.cmdr{display:flex;gap:12px;align-items:center;background:var(--panel);border:1.5px solid var(--line);border-radius:9px;padding:10px}\n.cmdr .face{flex:none;width:58px;height:58px;border-radius:50%;background:#000 url(battle/assets/cmd.jpg?v=44d3bbdf) 0 0/200% 100%;border:2px solid var(--blue)} /* HB H3 */\n.cmdr p{font-size:15.5px;line-height:1.35}\n.meet{display:flex;gap:10px;align-items:center;background:#2c2220;border:1.5px solid #6b3a33;border-radius:9px;padding:8px}\n.meet .art{flex:none;position:relative;overflow:hidden;width:84px;aspect-ratio:16/9;border-radius:5px}\n.meet p{font-size:14.5px}\n.meet b{color:#ff9c8c;font-family:var(--display);text-transform:uppercase;letter-spacing:.04em}\n.meet.rew{background:#22301f;border-color:#4d6b3c}\n.meet.rew b{color:var(--ok)}\n.pick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}\n.pick.sp2{grid-template-columns:repeat(4,1fr)}\n.pick .card{min-height:70px}\n.pick .card.on{border-color:var(--blue);background:#22344d}\n.pick .card:disabled{opacity:1}\n.pick .card.spc .nm{white-space:normal;font-size:12.5px}\n.small{font-size:13px}\n.bnote{flex:none;text-align:center}\n/* overlays */\n/* the box is centred by its auto margins, so a box taller than the screen starts at the top and scrolls */\n#ov{position:absolute;inset:0;z-index:40;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;overscroll-behavior:contain;padding:calc(var(--sat) + 16px) 16px calc(var(--sab) + 16px);background:#0b0d09c4}\n#ov.win{background:linear-gradient(#0d100b70,#0d100bd0),#0d100b url(battle/assets/res_win.jpg?v=44d3bbdf) center/cover} /* HB H3 */\n#ov.loss{background:linear-gradient(#0d100b70,#0d100bd0),#0d100b url(battle/assets/res_loss.jpg?v=44d3bbdf) center/cover} /* HB H3 */\n#ov .box{width:min(100%,360px);margin:auto;display:flex;flex-direction:column;gap:10px;background:#191d17e8;border:1.5px solid var(--line);border-radius:12px;padding:18px 16px;text-align:center}\n#ov h2{font-size:38px;line-height:1}\n#ov h2.ok{color:var(--ok)} #ov h2.bad{color:var(--red)} #ov h2.amb{color:var(--amber)}\n#ov .res .stars{font-size:34px;letter-spacing:.1em}\n#ov .res p{font-size:16px}\n#ov .btns{display:flex;flex-direction:column;gap:8px;margin-top:4px}\n#ov .meet{text-align:left}\n\n/* The radio panel (notes/battle/SPEC.md 3.1, H12): absolutely placed inside #tray, so the canvas and every other box\n   keep their place; the veil covers #stage. Sizes at the phone sizes: SPEC 3.2; heights by state: SPEC 3.3. The bottom\n   corners are square: at round ones the amber edges of the tray's cards showed (X69 for the order card, X75 for every panel). */\n#tray{position:relative}\n#tray.rad #info{visibility:hidden}\n#rveil{position:absolute;inset:0;background:rgba(11,13,9,.2);z-index:10}\n#rveil[hidden],#radio[hidden]{display:none}\n#radio{position:absolute;left:0;right:0;bottom:0;min-height:100%;max-height:calc(100% + 45vh);overflow-y:auto;\n  z-index:20;display:flex;flex-direction:column;box-sizing:border-box;padding:6px 8px;border:0;border-radius:10px 10px 0 0;\n  background:var(--panel);box-shadow:0 -2px 0 var(--line);color:var(--fg);animation:rin .12s ease-out}\n@keyframes rin{from{transform:translateY(12px);opacity:0}}\n#radio .rintro{margin:0 0 4px;font:500 13px/16px var(--body);color:var(--muted)}\n#radio .rh{display:flex;align-items:center;gap:8px;min-height:56px}\n#radio .rq{flex:1;min-width:0;font:600 15px/1.2 var(--body)}\n#radio .rhe{font-family:var(--he,\"Frank Ruhl Libre\",serif);font-weight:700;font-size:26px;line-height:1.2;direction:rtl;white-space:nowrap}\n#radio .rtr{font:500 13px/16px var(--body);color:var(--muted)}\n#radio .rmean{font:700 18px/1.2 var(--body)}\n#rrep{flex:none;width:44px;height:44px}\n#radio .rt{height:16px;display:flex;align-items:center}\n#radio .rbar{flex:1;height:4px;background:var(--line);border-radius:2px;overflow:hidden}\n#radio .rbar i{display:block;height:100%;background:var(--amber)}\n#radio .rbar.red i{background:var(--red)}\n#radio .rs{font:600 13px/16px var(--body)}\n#radio .ra{flex:1 0 50px;display:flex;gap:6px}\n.rb{flex:1 1 0;min-width:0;min-height:50px;padding:4px 6px;border-radius:8px;border:1px solid var(--line);\n  background:var(--panel2);color:var(--fg);font:600 15px/1.15 var(--body);text-transform:none;letter-spacing:0;\n  overflow-wrap:normal;word-break:normal;white-space:normal}\n.rb.sm{font-size:13px}\n.rb.em{font-size:34px;line-height:1}\n/* the English word under a picture: a picture never stands alone */\n.rb small{display:block;margin-top:2px;font:600 13px/1.1 var(--body)} .rb.sm small{font-size:11px}\n.rb.ok{background:#2f4a22;border-color:var(--ok)} .rb.no{background:#4a2420;border-color:var(--red)}\n#rgot{min-height:44px;width:100%}\n/* The memory card (SPEC 2.8, A-B3): row 2 \"tr \u00b7 meaning\" 14 px, row 3 the hook 13 px with its hot parts bold amber,\n   row 4 Got it (44 px, full width) with a 2 px drain bar. The panel grows upward (SPEC 3.3). */\n#radio .rcard{display:flex;flex-direction:column}\n#radio .rtm{margin:2px 0 0;font:500 14px/18px var(--body)}\n#radio .rhook{margin:2px 0 4px;font:400 13px/16px var(--body);color:var(--muted)}\n#radio .rhook .hot{font-weight:700;color:var(--amber)}\n#rgot{padding:4px 14px;font-size:18px}\n#radio .rgbar{height:2px;margin-top:2px;background:var(--line);border-radius:1px;overflow:hidden}\n#radio .rgbar i{display:block;height:100%;background:var(--amber)}\n/* Answer labels sit in an inner block span, so the fit rule (SPEC 3.4) can count their lines (height / font size). */\n.rb>span{display:block}\n/* The voice-dead card (SPEC 2.11): the status line, the Hebrew, \"tr \u00b7 meaning\", Got it (about 130 px, SPEC 3.3). */\n#radio .rdead .rs{margin:0 0 2px}\n#radio .rdead .rh{min-height:40px}\n/* The briefing's radio block (SPEC 1.5, 3.5): p.sub.small lines; the one offer is a .ghost (46 px), full width. */\n.rbrief{display:flex;flex-direction:column;gap:6px}\n.rbrief .ghost{width:100%}\n/* The result's radio block (SPEC 6.4, 3.5): its lines, then the practice chips (min 44 px tall; Hebrew 20 px, the\n   meaning 14 px and a speaker glyph), two per row at 360 px; the box scrolls inside #ov. */\n#ov .rres{display:flex;flex-direction:column;gap:6px}\n#ov .rres .rline{font-size:15px;line-height:1.3}\n.rchips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}\n/* A chip is a 2-column grid: the Hebrew over the meaning, the speaker beside both (A-B4 fix C1). Its flex basis is\n   its one-line width (auto = max-content), at least half the row and at most all of it: two short chips share a row;\n   a chip whose Hebrew or meaning does not fit on one line in half the row takes the full row, so nothing is squeezed\n   or broken inside a word. Measured over the app's 2,500 words: no chip taller than 68 px at 320x568, no Hebrew\n   outside its chip (no single word is wider than a full row). */\n.rchip{flex:1 1 auto;min-width:calc(50% - 3px);max-width:100%;min-height:44px;display:grid;grid-template-columns:1fr auto;\n  align-items:center;justify-items:center;column-gap:6px;row-gap:0;text-align:center;\n  padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--fg);text-transform:none;letter-spacing:0}\n.rchip .rche{grid-column:1;grid-row:1;max-width:100%;font-family:var(--he,\"Frank Ruhl Libre\",serif);font-weight:700;font-size:20px;line-height:1.2;direction:rtl;white-space:normal;overflow-wrap:break-word}\n.rchip .rcm{grid-column:1;grid-row:2;max-width:100%;font:500 14px/1.2 var(--body);white-space:normal;overflow-wrap:break-word}\n/* the speaker sign with its word \"hear\" under it: one narrow column, so the Hebrew and the meaning keep their room */\n.rchip .rcs{grid-column:2;grid-row:1 / span 2;font-size:14px;line-height:1.1;display:flex;flex-direction:column;align-items:center;gap:1px}\n.rchip .rcs small{font:600 11px/1.1 var(--body)}\n@media (prefers-reduced-motion:reduce){#radio{animation:none}}\n@media (orientation:portrait) and (max-height:640px){#radio .rh{min-height:44px} #radio .rhe{font-size:22px} .rb.em{font-size:26px;padding:2px 6px} .rb.em small{margin-top:1px}}\n\n/* The fun layer's styles (notes/battle/SPEC-FUN.md 15.3, patch H15): the order's 3 points (#hqmk .mk), the combo chip\n   (#combo), the HQ meter ring around the commander portrait (#top .pw), the order lines in the radio panel, the daily\n   block and medal pips on Battle home, the capped order card and the result's sticky buttons. A new file with no TD\n   original: joined after 40-radio.css by name order. Step A-F-B5 (the first build that shows the daily block) added\n   its place at the top of the list and its pressed look. */\n#hqmk{position:absolute;inset:0;z-index:15;pointer-events:none}\n#hqmk[hidden],#combo[hidden]{display:none}\n.mk{position:absolute;width:44px;height:44px;margin:0;padding:0;border-radius:50%;border:2px solid var(--amber);\n  background:rgba(11,13,9,.78);color:var(--fg);font-size:26px;line-height:40px;text-align:center;pointer-events:auto;\n  box-shadow:0 0 0 3px rgba(11,13,9,.35);animation:mkp 1.2s ease-in-out infinite}\n@keyframes mkp{50%{box-shadow:0 0 0 7px rgba(232,177,74,.25)}}\n.mk.ok{border-color:var(--ok);background:#2f4a22;animation:none} .mk.no{border-color:var(--red);background:#4a2420;animation:none}\n.mk:disabled{opacity:1}\n.mk span{white-space:nowrap} .mk .two{font-size:15px;letter-spacing:-.5px}\n/* the word of the picture (hqWords in 61-hq.js says where it stands): a dark plate, part of the button, so a tap on the word counts too */\n.mk small{position:absolute;left:0;top:-19px;white-space:nowrap;padding:0 6px;border-radius:8px;background:rgba(11,13,9,.88);color:var(--fg);font:700 14px/17px var(--display);letter-spacing:.02em}\n.mk.ok small{background:#2f4a22} .mk.no small{background:#4a2420}\n.mk small::after{content:\"\";position:absolute;left:var(--lx,0);top:var(--ly,0);width:var(--lw,0);height:var(--lh,0);background:var(--amber)}   /* the line from a word that stands off to its own point */\n.mk.ok small::after{background:var(--ok)} .mk.no small::after{background:var(--red)}\n#stage.ord #banner,#stage.ord #tip,#stage.ord #combo{visibility:hidden}\n#combo{position:absolute;top:8px;right:8px;z-index:11;pointer-events:none;min-width:44px;height:26px;box-sizing:border-box;\n  padding:0 8px;border-radius:13px;border:1.5px solid var(--line);background:#101309d9;color:var(--fg);\n  font:700 18px/23px var(--display);text-align:center}\n#combo small{margin-left:4px;font:600 13px/1 var(--display)}\n#combo.hot{border-color:var(--amber);color:var(--amber)}\n#combo.bump{animation:cbump .16s ease-out}\n@keyframes cbump{50%{transform:scale(1.15)}}\n/* On phones up to 389 px wide the chip (up to 57 px, 8 px from the edge) lies over the end of a long banner (\"Heavy vehicle\n   stopped\" by 25 px at 320, T97, T97b). While it shows, the banner is centred in the room left of it (X69, A-F-B6). */\n@media (max-width:389px){#stage:has(#combo:not([hidden])) #banner{left:calc(50% - 32px)} #combo{padding:0 6px} #combo small{margin-left:3px}}\n/* A phone on its side (20-battle.css) draws the map 210 to 270 px wide: no room beside the chip for most banners. While it\n   shows, the banner stands below it (X75), and a tip below the banner. */\n@media (orientation:landscape) and (max-height:540px){#stage:has(#combo:not([hidden])) #banner{left:50%;top:40px} #stage:has(#combo:not([hidden])) #tip{top:78px}}\n#top .pw{position:relative;display:flex;flex:none;width:30px;height:30px} /* display:flex: the portrait inside (an <i>, sized as a flex item by 20-battle.css) keeps its 30 px box */\n#top .pwr{position:absolute;left:0;top:0;width:30px;height:30px;overflow:visible;pointer-events:none} /* the 38 px ring is painted 4 px outside the portrait's box, but its box is the portrait's own: nothing scrolls sideways (A-F-B4) */\n#top .pwr .seg{fill:none;stroke:var(--line);stroke-width:3;stroke-linecap:round}\n#top .pwr .seg.on{stroke:var(--amber)}\n#top .pw.full .pwr{animation:pwp 1s ease-in-out infinite}\n@keyframes pwp{50%{opacity:.55}}\n#top .pw.off .pwr{display:none}\n/* up to 340 px there is no room for the commander, but the tips speak of the meter around them: both stand there small as long as the meter counts (X78) */\n@media (max-width:340px){#top .pw.off{display:none} #top .mid{gap:6px} #top .wave{font-size:18px}\n  #top .pw,#top .pwr,#top .pw .post{width:18px;height:18px} #top .pw .post{display:block;border-width:1px} #top .pwr .seg{stroke-width:4}}\n#radio .rord{margin:0;align-self:center;font:600 15px/18px var(--body);color:var(--fg)}\n#radio .rhe.hq{font-size:22px;white-space:normal}\n#radio .rnote{margin:2px 0 0;font:500 13px/16px var(--body);color:var(--muted)}\n/* the daily block (\u00a71.2): the TD's .mis look (30-screens.css:18-21), amber border; not a .mis, so the TD's .mis loop never binds it (CR2) */\n.dly{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;text-align:left;background:var(--panel);color:var(--fg);\n  border:1.5px solid var(--amber);border-radius:9px;padding:10px 12px;min-height:56px}\n.dly b{font-family:var(--display);font-size:19px;font-weight:700;letter-spacing:.02em;text-transform:uppercase}\n.dly i{font-style:normal;font-family:var(--display);font-weight:600;color:var(--amber);align-self:center;text-transform:uppercase;letter-spacing:.04em}\n.dly span{grid-column:1/-1;color:var(--muted);font-size:13.5px}\n/* The daily block stays in view at the top of the mission list (X66). Battle home scrolls the next mission into the middle\n   (SPEC 1.4), which carried the block, the first thing in the list, out of view for every player with 3 to 11 missions won.\n   It sticks only where the list is tall enough to show it and the next mission clear of each other: not at 320x568, not on\n   a phone on its side. The band of the page's colour under it is the list's own 10 px gap, so no row touches it.\n   A mission reached with the keyboard is scrolled clear of the block, not under it (X68): scroll-padding-top is the tallest\n   block (86 px), its band (10 px) and the focus ring (4 px, 00-base.css), and 2 px more. */\n@media (min-height:600px){.dly{position:sticky;top:0;z-index:2;box-shadow:0 10px 0 var(--bg)} #camp .scroll{scroll-padding-top:102px}}\n/* pressed, it answers as a mission row does (50-look.css gives .mis this and has no rule for .dly); a repaint, no box changes */\n.dly{transition:transform .06s,filter .12s}\n.dly:active{transform:translateY(1px);filter:brightness(1.12)}\n.mis i .md{display:inline-flex;flex-direction:column;align-items:center;gap:1px;margin-left:6px;font-style:normal;line-height:1;vertical-align:middle}\n.mis i .md small{font:600 12px/1 var(--display);letter-spacing:.02em;color:var(--fg)}\n/* the order card under its cap (\u00a72.9, \u00a715.2): it scrolls inside #radio (SPEC's overflow-y:auto); Got it and its drain bar\n   stay on screen. The button's shadow fades the text that scrolls under it, so the last row keeps 10 px clear of it: the\n   half-strength line (AFB4-C7) and, on a right answer, the meaning. Its second shadow covers the panel's 6 px below the\n   button, where the scrolled text showed again: 14 px deep, so that its round corners (8 px) end below the panel. The\n   drain bar sticks 2 px under the button, above that shadow. The panel's bottom corners are square (40-radio.css). */\n#radio.hqc #rgot{position:sticky;bottom:0;z-index:1;margin-top:10px;box-shadow:0 -6px 6px var(--panel),0 14px 0 #20261e}\n#radio.hqc .rgbar{position:sticky;bottom:-4px;z-index:2}\n/* the result's buttons stay in view (\u00a71.5, P11): #ov scrolls (30-screens.css:48), the buttons stick to its bottom: to the\n   screen's own edge, past #ov's bottom padding, where a cut line of the result showed below the last button. Their bar is\n   opaque, so none shows through it either, and has the round corners of the box's inside: 12 px less its 1.5 px border (X69) */\n#ov .res .btns{position:sticky;bottom:calc(-16px - var(--sab));z-index:1;margin:4px -16px -18px;padding:10px 16px calc(var(--sab) + 18px);\n  background:#191d17;border-top:1px solid var(--line);border-radius:0 0 10.5px 10.5px}\n/* on a low screen (a small phone, a phone on its side) the quiet buttons stand side by side under the amber one: four rows of\n   them hid the medal, the rank and the stars (X78) */\n@media (max-height:760px){#ov .res .btns{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding-top:8px}\n  #ov .res .btns .go{grid-column:1/-1} #ov .res .btns .ghost{min-width:0;padding:4px 2px;font-size:13px;letter-spacing:0}}\n/* on its side there is width and no height: the buttons are a column of their own at the right, the result reads beside them (X78) */\n@media (orientation:landscape) and (max-height:540px){#ov .box.res{width:min(100%,640px);display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:0 14px;align-content:start}\n  #ov .box.res>*{grid-column:1;margin-top:7px} #ov .box.res>h2{margin-top:0}\n  #ov .box.res>.btns{grid-column:2;grid-row:1/span 14;align-self:start;display:flex;gap:8px;position:sticky;top:0;bottom:auto;margin:0;padding:0;background:none;border:0;border-radius:0}\n  #ov .res .btns .ghost{padding:8px 14px;font-size:inherit}}\n.hqhe{font-family:var(--he,\"Frank Ruhl Libre\",serif);font-weight:700}\n.meet.rv{border-style:dashed}\n@media (prefers-reduced-motion:reduce){.mk,#combo.bump,#top .pw.full .pwr{animation:none} .dly{transition:none} .dly:active{transform:none}}\n\n/* The look layer's styles (step G4, notes/battle/SPEC-LOOK.md): depth, light and press feedback for the screens and\n   buttons. This sheet is joined last and only repaints. No rule here gives a box another size or place: no padding,\n   border width, margin, font size or line height (battle/tests/layout.js measures the boxes). A pressed button moves\n   1 px by a transform, which changes no layout. */\n\n/* ---- buttons */\n.go{background:linear-gradient(180deg,#f4cb62 0%,#e6b545 46%,#cc992c 100%);box-shadow:inset 0 1px 0 #fff3c4b3,inset 0 -2px 0 #8d6a1acc,0 4px 12px #0008;text-shadow:0 1px 0 #ffe7a180;transition:transform .06s,filter .12s}\n.go:active{transform:translateY(1px);filter:brightness(.93)}\n.go:disabled,#go.busy{box-shadow:inset 0 1px 0 #ffffff0d;text-shadow:none;filter:none;transform:none}\n.ghost{background:linear-gradient(180deg,#2d3429,#21271f);box-shadow:inset 0 1px 0 #ffffff14,0 3px 10px #0006;transition:transform .06s,filter .12s}\n.ghost:active{transform:translateY(1px);filter:brightness(1.18)}\n.ghost.amber{background:linear-gradient(180deg,#3a3524,#2a291e);box-shadow:inset 0 1px 0 #ffe7a11f,0 0 14px #e6b54526,0 3px 10px #0006}\n.ghost:disabled{box-shadow:none;transform:none;filter:none}\n.ib{background:linear-gradient(180deg,#2d3429,#21271f);box-shadow:inset 0 1px 0 #ffffff14,0 2px 8px #0006;transition:transform .06s,filter .12s}\n.ib:active{transform:translateY(1px);filter:brightness(1.18)}\n.ib.on{box-shadow:inset 0 1px 0 #ffe7a11f,0 0 12px #e6b54533,0 2px 8px #0006}\n\n/* ---- the mission list and the briefing */\n.mis{background:linear-gradient(180deg,#293127,#1f251d);box-shadow:inset 0 1px 0 #ffffff0f,0 3px 10px #0005;transition:transform .06s,filter .12s}\n.mis:active{transform:translateY(1px);filter:brightness(1.12)}\n.mis.done{background:linear-gradient(180deg,#273526,#1e281d)}\n.mis.next{box-shadow:0 0 0 1px var(--amber) inset,0 0 18px #e6b54538,0 3px 10px #0005}\n.mis:disabled{box-shadow:none;transform:none;filter:none}\n.stars{text-shadow:0 0 8px #e6b54566}\n.stars s{text-shadow:none}\n.cmdr{background:linear-gradient(180deg,#293127,#1f251d);box-shadow:inset 0 1px 0 #ffffff0f,0 3px 10px #0005}\n.cmdr .face{box-shadow:0 0 0 2px #0b0d09,0 0 12px #5b9bf066}\n.meet{box-shadow:inset 0 1px 0 #ffffff0d,0 3px 10px #0005}\n.card{background:linear-gradient(180deg,#293127,#20261e);box-shadow:inset 0 1px 0 #ffffff12,0 2px 8px #0006}\n.card.sel{box-shadow:0 0 0 1.5px var(--amber) inset,0 0 14px #e6b54547,0 6px 14px #000a}\n.pick .card.on{background:linear-gradient(180deg,#27405f,#1f3049);box-shadow:inset 0 1px 0 #ffffff1c,0 0 12px #5b9bf04d,0 2px 8px #0006}\n.card .cost{box-shadow:0 1px 4px #0009}\n\n/* ---- the battle screen */\ncanvas#cv{box-shadow:0 0 0 1px #000a,0 0 0 3px #2b3227,0 0 0 4px #000a,0 12px 28px #000b}\n#top .pts em{text-shadow:0 0 10px #8fc46a55}\n#top .pts em.mid{text-shadow:0 0 10px #e6b54566}\n#top .pts em.low{text-shadow:0 0 12px #e0604f88}\n#banner{background:linear-gradient(180deg,#333b2ef2,#252b21f2);box-shadow:inset 0 1px 0 #ffffff17,0 6px 18px #000a}\n#banner.bad{background:linear-gradient(180deg,#bd4334f2,#93301ff2);box-shadow:inset 0 1px 0 #ffffff2e,0 0 18px #e0604f66,0 6px 18px #000a}\n#banner.good{background:linear-gradient(180deg,#467c3af2,#33602af2);box-shadow:inset 0 1px 0 #ffffff2e,0 0 18px #8fc46a59,0 6px 18px #000a}\n.sp{box-shadow:inset 0 1px 0 #ffffff12,0 2px 8px #0006}\n.sp.none{box-shadow:none}\n.sp.ready{box-shadow:inset 0 1px 0 #ffffff12,0 0 12px #8fc46a59,0 2px 8px #0006}\n.sp.armed{box-shadow:0 0 0 1.5px var(--amber) inset,0 0 14px #e6b54566,0 2px 8px #0006}\n#supply .pips b{background:linear-gradient(180deg,#f6d27a,#e6b545 55%,#c9962b)}\n#insp .ia{box-shadow:inset 0 1px 0 #ffffff12,0 2px 8px #0006}\n#insp .ia.up{background:linear-gradient(180deg,#f4cb62,#e6b545 46%,#cc992c);box-shadow:inset 0 1px 0 #fff3c4b3,inset 0 -2px 0 #8d6a1acc,0 3px 10px #0008}\n#insp .ia:disabled{box-shadow:none}\n\n/* ---- the radio: the panel and its answers (the buttons a player presses most) */\n#radio{background:linear-gradient(180deg,#2b3227,#20261e);box-shadow:0 -2px 0 var(--line),inset 0 1px 0 #ffffff12,0 -12px 28px #000a}\n.rb{background:linear-gradient(180deg,#384133,#2a3126);box-shadow:inset 0 1px 0 #ffffff1a,0 2px 0 #11150e,0 5px 12px #0008;transition:transform .06s,filter .12s}\n.rb:active{transform:translateY(1px);filter:brightness(1.15)}\n.rb.ok{background:linear-gradient(180deg,#3d5e2c,#2b4520);box-shadow:inset 0 1px 0 #ffffff24,0 0 16px #8fc46a73,0 2px 0 #11150e}\n.rb.no{background:linear-gradient(180deg,#60302a,#43211d);box-shadow:inset 0 1px 0 #ffffff1c,0 0 14px #e0604f66,0 2px 0 #11150e}\n#radio .rbar i{background:linear-gradient(90deg,#c9962b,#f6d27a);box-shadow:0 0 8px #e6b54580}\n#radio .rbar.red i{background:linear-gradient(90deg,#b8402f,#f07a68);box-shadow:0 0 8px #e0604f80}\n.rchip{background:linear-gradient(180deg,#343c2f,#2a3126);box-shadow:inset 0 1px 0 #ffffff14,0 2px 8px #0006}\n\n/* ---- the result and the other boxes over the game */\n#ov .box{background:linear-gradient(180deg,#20251df2,#171b15f2);box-shadow:inset 0 1px 0 #ffffff12,0 18px 50px #000c;animation:lookin .22s ease-out}\n@keyframes lookin{from{opacity:0}}\n#ov.win .box{border-color:#4d6b3c;box-shadow:inset 0 1px 0 #ffffff12,0 0 36px #8fc46a33,0 18px 50px #000c}\n#ov.loss .box{border-color:#6b3a33;box-shadow:inset 0 1px 0 #ffffff12,0 0 36px #e0604f33,0 18px 50px #000c}\n#ov h2.ok{text-shadow:0 0 18px #8fc46a80}\n#ov h2.bad{text-shadow:0 0 18px #e0604f80}\n#ov h2.amb{text-shadow:0 0 18px #e6b54580}\n#ov .res .stars{text-shadow:0 0 14px #e6b545a6}\n\n@media (prefers-reduced-motion:reduce){\n  #ov .box{animation:none}\n  .go,.ghost,.ib,.mis,.rb{transition:none}\n  .go:active,.ghost:active,.ib:active,.mis:active,.rb:active{transform:none}\n}\n", TD_BODY = "<div id=\"app\">\n  <section id=\"load\">\n    <h1>Southern <span>Front</span></h1>\n    <p class=\"sub\">Hold the Line</p>\n    <div class=\"bar-wrap\"><i id=\"loadbar\"></i></div>\n    <button class=\"ghost\" id=\"lclose\" style=\"margin-top:14px;min-width:160px\">Close</button> <!-- HB H10: leave while the art loads -->\n  </section>\n  <section id=\"title\" hidden></section>\n  <section id=\"camp\" hidden></section>\n  <section id=\"brief\" hidden></section>\n  <section id=\"battle\" hidden>\n    <div id=\"top\"></div>\n    <div id=\"stage\">\n      <canvas id=\"cv\"></canvas>\n      <div id=\"banner\" hidden></div>\n      <div id=\"tip\" hidden></div>\n      <div id=\"rveil\" hidden></div> <!-- HB H10: the radio veil over the map -->\n      <div id=\"hqmk\" hidden></div><div id=\"combo\" hidden role=\"img\"></div> <!-- HB H18: the 3 points of an HQ order and the combo chip (SPEC-FUN 2.3, 4) -->\n    </div>\n    <div id=\"tray\"></div>\n  </section>\n  <div id=\"ov\" hidden></div>\n</div>\n";
 /* === 00-core.js === */
 // Core: the world's size and small helpers shared by every module.
 // The battlefield is a 360 x 520 world (the painted map is 1080 x 1560, so 3 image px per world unit).
@@ -32,37 +32,107 @@ function segNear(px, py, ax, ay, bx, by) {
   const x = ax + dx * t, y = ay + dy * t;
   return {t, x, y, d: Math.sqrt(d2(px, py, x, y))};
 }
+/* === 00-fun.js === */
+// The fun layer's constants and strings (notes/battle/SPEC-FUN.md 9, patch H13). A new file with no TD original:
+// battle/make_src.py never writes it and battle/SOURCE.txt lists it under [new]. The build joins battle/src/*.js in name
+// order, so this runs after 00-core.js (funRng uses its mkRng) and before 06-data.js (FOES.hvy reads FUN.HVY and
+// FUN_TXT, S20). The code that uses them is 61-hq.js (H14) and the S20-S30 lines in the copied files.
+/* ---------- SPEC-FUN: every number and string of the fun layer ---------- */
+let FUN_OFF = false, HQ_OFF = false, FUN_TRIES = 0;   // FUN_OFF: SPEC's battle exactly; HQ_OFF: no meter, orders or priority call. Tests only (hook).
+const fmix = h => { h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return h >>> 0; };
+const funRng = x => mkRng(fmix(x >>> 0));
+const FUN = Object.freeze({
+  FROM: 2,                                   // mission index from which orders come (Mission 3)
+  FILL: 3, X2_AT: 5,                         // meter bars (4 in SPEC-FUN 9; 3 since the bot gates' ladder, battle/tests/BALANCE.txt); from combo 5 a right answer fills 2
+  TYPES: Object.freeze(['smoke', 'repair', 'air']),
+  UNLOCK: Object.freeze({smoke: 1, repair: 3, air: 5}),   // mission index whose star opens the type
+  REPAIR_AT: .7, AIR_AT: 1,                  // HQ's choice (\u00a72.2). AIR_AT, enemies in the open: 2 in SPEC-FUN 9; 1 since bot gate B11 (X70), because with 3 bars an order opens at the first one
+  R: Object.freeze({smoke: 44, air: 40}),    // effect radius; a live point has an enemy in the open inside it (\u00a72.3)
+  HALF: .5,                                  // wrong or time-up
+  SMOKE_T: 10, SMOKE_PIN: .25, SMOKE_PUFF: .25,
+  SMOKE_S: 80, SMOKE_D: 3.2, SMOKE_AL: .9, SMOKE_FIRST: 5, SMOKE_TURN: 2.4, SMOKE_IN: .6,   // the screen's picture (X64): the TD's debris cloud, its width, life and strength; clouds at once when it lands; each next cloud 2.4 rad round, within .6 of the radius
+  AIR_DMG: 360, AIR_DELAY: 1.2, AIR_HOME: 10,
+  TAP: 44, SEP: 50, GRID: 6, PATH: 36, NEAR: 110, DECOY: 70, CLEAR: 16, M_PAD: 4, GATE_CLEAR: 26, GATE_NEAR: 70, GATE_FAR: 135,
+  FENCE_UP: 4, FENCE_DOWN: 22, OUTPOST: 50, PROP: 20, UNIT: 24, SHAFT: 20,   // \u00a72.3; TAP and SEP in CSS px, the rest in world units. GATE_FAR: how far off a gate its place for engineers may be where none within GATE_NEAR is free (small phones: the 44 px marker is larger on the map)
+  SMALL: .8, SEP_S: 46, DECOY_K: 1.1,        // \u00a72.3 (X73): a map drawn smaller than .8 px a unit has its points 46 px apart; and a decoy may always stand 1.1 of that distance from an enemy, else the 3 points do not fit
+  EARLY: 7, TRY_MS: 1000, LIVE: 2,           // \u00a72.1: an order may open up to 7 s of wave time early (10 while a call came every 20 s, X78); tries and funReady once a second. LIVE: an early smoke or air order waits for this many live points, so the map alone does not give the word away (X73)
+  ORD_MS: 10000, ORD_TEXT_MS: 12000, ORD_CAP_MS: 25000, ORD_CARD_OK_MS: 3000,
+  PRIO: Object.freeze({P: .5, MIN: 3, MAX: 6, PAY: 4, BARS: 2}),
+  MEDAL_MIN: 4, MEDAL: Object.freeze([.5, .75, .9]), RANK: Object.freeze([0, 6, 15, 24, 33]),
+  HVY: Object.freeze({FROM: 4, SWAP: 2, T: 6, WARN: 3, GAP_MS: 300, HP: 1000, SPD: 15, RAM: 300, FIRE: Object.freeze([78, 6, .15]),
+    BOUNTY: 4, LEAK: 4, SC: 1.35, PTS: 2, BAR: Object.freeze([40, 4]), MARK: Object.freeze([90, 42])}),   // HP: 1200 in SPEC-FUN 9, 1000 since the same ladder. MARK: how far down its street the warning's arrow stands: a street from the top edge, one from a side (X64)
+  DAILY: Object.freeze({FROM: 2}),           // mission index that opens it, and the first one it can pick
+  MODS: Object.freeze(['pay3', 'hq3', 'tough', 'dry']), PAY3: 3, HQ3: 2, TOUGH: 1.2, DRY: 7,   // HQ3: Fast HQ's bars, one fewer than FILL; the key hq3 is saved with the day's pick, so it keeps its name
+});
+const FUN_TXT = Object.freeze({
+  TYPE: {smoke: 'Smoke', repair: 'Engineers', air: 'Air support'},
+  HEAD: 'HQ order: {t}', LINE: 'Listen for the code word. Tap that point on the map.',
+  FIRST_LINE: 'HQ will name one of the 3 points on the map. Listen, then tap that point.',
+  TEXT_LINE: "HQ order: {t}. Tap the point with this word's picture.", POINT: 'Point {n}: {e}',
+  OK: 'Copy that. {t} on the way.', MEAN: '{t} to point \u201c{m}\u201d.',
+  HALF_TAP: 'Half strength, where you tapped.', HALF_TIME: 'Half strength, at the point HQ named.',
+  PAY: 'Copy that. +{n} supply', PRIO: '\u26a1 Priority call. A right answer sends +4 supply.',
+  METER: 'HQ meter {b} of {n}', COMBO: '{n}', COMBO_WORD: 'right', COMBO_ARIA: '{n} right in a row', REPAIRED: 'Repaired',
+  HVY_BANNER: 'Heavy vehicle', HVY_DOWN: 'Heavy vehicle stopped', HVY_LINE: 'Heavy armour. Rams the gate. Spike stops it.',
+  MEET_HVY: ['tec', 'Heavy vehicle', 'Comes in the last wave. Rams the gates. Stopping it wins back up to 2 lost points.'],
+  FIRST: {hvy: 'Heavy vehicle. Spike missiles stop it. Stopping it wins back up to 2 lost points.',
+    hqmeter: 'Right answers fill the HQ meter. When it is full, HQ sends an order.',
+    combohq: '5 right in a row: each right answer fills 2 HQ bars.',
+    combo: 'Answers in a row: every third one speeds up your specials.'},
+  MEDAL: ['', '\ud83e\udd49 Bronze radio medal', '\ud83e\udd48 Silver radio medal', '\ud83e\udd47 Gold radio medal'],
+  MEDAL_ARIA: ['', 'Bronze radio medal', 'Silver radio medal', 'Gold radio medal'], PIP: ['', '\ud83e\udd49', '\ud83e\udd48', '\ud83e\udd47'], PIP_WORD: ['', 'Bronze', 'Silver', 'Gold'],
+  NEW_BEST: ' \u00b7 New best', HINT: 'Half right earns a radio medal.',
+  RULES: 'Bronze: half right. Silver: 3 in 4. Gold: 9 in 10 and no missed order.',
+  RANKS: [['Private', '\u05d8\u05d5\u05bc\u05e8\u05b7\u05d0\u05d9', 'tu-RAI'], ['Corporal', '\u05e8\u05b7\u05d1\u05be\u05d8\u05d5\u05bc\u05e8\u05b7\u05d0\u05d9', 'rav-tu-RAI'], ['Sergeant', '\u05e1\u05b7\u05de\u05b8\u05bc\u05dc', 'sa-MAL'],
+    ['Staff sergeant', '\u05e1\u05b7\u05de\u05b8\u05bc\u05dc \u05e8\u05b4\u05d0\u05e9\u05c1\u05d5\u05b9\u05df', 'sa-MAL ri-SHON'], ['Sergeant first class', '\u05e8\u05b7\u05d1\u05be\u05e1\u05b7\u05de\u05b8\u05bc\u05dc', 'rav-sa-MAL']],
+  RANK: '\ud83c\udf96\ufe0f Rank: {r} \u00b7 {he} ({tr})', RANK_UP: '\ud83c\udf96\ufe0f New rank: {r} \u00b7 {he} ({tr})',
+  POINTS: 'Medal points: {p} of 36. Next rank at {q}.', POINTS_TOP: 'Medal points: {p} of 36. Top rank.',
+  DAILY: '\ud83d\udcc5 Mission of the day', DAILY_STARS: '+{s} stars', DAILY_DONE: 'Done', DAILY_SPAN: 'Mission {n}: {name} \u00b7 {mod}',
+  DAILY_RUN: ' \u00b7 In a row: {run}', DAILY_H1: 'Mission of the day', DAILY_TODAY: 'Today: {mod}',
+  DAILY_WIN: ' Win it for +{s} stars, once a day.', DAILY_AGAIN: ' Done today. Play it again for fun.',
+  DAILY_RES: '\ud83d\udcc5 Mission of the day: +{s} stars', ROW: 'In a row: {run}',
+  MODS: {pay3: ['Rich supply', 'Right answers send +3 supply.'], hq3: ['Fast HQ', 'The HQ meter is full after 2 right answers.'],
+    tough: ['Tough enemies', 'Enemies have 20% more health.'], dry: ['Short supply', 'Supply refills every 7 seconds.']},
+  RV: {rvorder: ['New: HQ orders', 'Right answers fill the HQ meter around the commander. When it is full, HQ names a point on the map in Hebrew. Tap that point: smoke lands there.'],
+    rvrepair: ['New: HQ engineers', 'An HQ order can now fix a gate. Its 3 points sit at the 3 gates.'],
+    rvair: ['New: HQ air support', 'An HQ order can now send an air strike to a point.']},
+  REW: {1: 'HQ orders (smoke)', 2: 'Mission of the day', 3: 'HQ engineers', 5: 'HQ air support'},   // first win of mission index i
+});
 /* === 01-save.js === */
 // Saved progress, kept in localStorage under one key. Every read and write is guarded: private browsing or a full disk must not break play.
 let SAVE_KEY = 'two-words-hebrew-v1-battle';   /* HB H1: settings and checkpoint on this device; stars, bests, lessons and tips are the app's S.bt */
 let SAVE = null;
-function defaultSave() { return {v: 1, stars: {}, best: {}, snd: true, fast: false, tut: {}, seen: {}}; }
+function defaultSave() { return {v: 1, stars: {}, best: {}, snd: true, fast: false, tut: {}, seen: {}, md: {}}; }   /* HB S30: md = radio medals per mission (SPEC-FUN 11.2) */
 function loadSave() {
   if (API && API.key) SAVE_KEY = API.key() || SAVE_KEY;   /* HB H1: every player of the app has their own; an app without players has none to give */
   let s = null;
   try { s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { s = null; }
   { const o = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {}, dv = o(s), b = o(API ? API.bt() : null);   /* HB H1: device: snd, fast, tray, sp, ck */
-    s = {v: 1, snd: typeof dv.snd === 'boolean' ? dv.snd : API ? API.sfxOn() !== false : true, fast: dv.fast, tray: dv.tray, sp: dv.sp, ck: dv.ck,   /* HB H1: first TD Sound = the app's (C10) */
-      stars: Object.assign({}, o(b.st)), best: Object.assign({}, o(b.best)), tut: o(b.tut).m1 ? {m1: 1} : {}, seen: Object.assign({}, o(b.seen))}; }   /* HB H1: records from API.bt(); the checks below run unchanged */
+    s = {v: 1, snd: typeof dv.snd === 'boolean' ? dv.snd : API ? API.sfxOn() !== false : true, fast: dv.fast, tray: dv.tray, sp: dv.sp, ck: dv.ck, dly: dv.dly, dck: dv.dck,   /* HB H1 S30: first TD Sound = the app's (C10); the daily's pick and its checkpoint are this device's too */
+      stars: Object.assign({}, o(b.st)), best: Object.assign({}, o(b.best)), tut: o(b.tut).m1 ? {m1: 1} : {}, seen: Object.assign({}, o(b.seen)), md: Object.assign({}, o(b.md))}; }   /* HB H1 S30: records from API.bt(), medals too; the checks below run unchanged */
   const d = defaultSave();
   // Whatever the game would not have written is reset: a save that is not an object; a field that is missing, null, an array or of the
   // wrong type; stars outside 1-3 (they would break the star rows) or a best that is not a whole number; a checkpoint of the wrong shape.
   if (!s || typeof s !== 'object' || Array.isArray(s)) s = d;
   for (const k in d) if (s[k] == null || typeof s[k] !== typeof d[k] || Array.isArray(s[k])) s[k] = d[k];
   const ints = (o, hi) => { for (const k in o) { const n = Math.floor(o[k]); if (n >= 1 && n <= hi) o[k] = n; else delete o[k]; } };
-  ints(s.stars, 3); ints(s.best, 1e6);
+  ints(s.stars, 3); ints(s.best, 1e6); ints(s.md, 3);   /* HB S30: medals 1-3, as stars */
   const c = s.ck, rows = a => Array.isArray(a) && a.every(Array.isArray);
   if (!(c && typeof c === 'object' && Number.isInteger(c.w) && c.w >= 0 && Number.isFinite(c.sup) && Number.isFinite(c.pts) &&
     Array.isArray(c.cd) && rows(c.pos) && rows(c.gates)) ||
     (c.m != null && !(MISSIONS[c.m] && c.w < MISSIONS[c.m].waves.length))) delete s.ck;   // a mission checkpoint must name a real mission and wave
+  { const day = n => Number.isInteger(n) && n >= 1 && n <= 1e6, y = s.dly, k = s.dck;   /* HB S30: the daily's pick {d, mi, mod} and its checkpoint (a TD checkpoint plus d and mod): anything else is deleted (SPEC-FUN 11.2) */
+    if (!(y && typeof y === 'object' && !Array.isArray(y) && day(y.d) && Number.isInteger(y.mi) && y.mi >= FUN.DAILY.FROM && y.mi < MISSIONS.length && FUN.MODS.includes(y.mod))) delete s.dly;   /* HB S30: mi 2-11 */
+    if (!(k && typeof k === 'object' && !Array.isArray(k) && Number.isInteger(k.w) && k.w >= 0 && Number.isFinite(k.sup) && Number.isFinite(k.pts) && Array.isArray(k.cd) && rows(k.pos) && rows(k.gates) &&   /* HB S30: the TD's checkpoint checks, as above */
+      Number.isInteger(k.m) && MISSIONS[k.m] && k.w < MISSIONS[k.m].waves.length && day(k.d) && FUN.MODS.includes(k.mod))) delete s.dck; }   /* HB S30: and a real mission and wave, a day and a modifier */
   SAVE = s; SND.on = s.snd !== false;
   return s;
 }
 function storeSave() {   /* HB H1: settings and checkpoint to this device, records to the app (max-merged into S.bt) */
   let o = null; try { o = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) {}   /* HB H1: the fields this build does not write (a later build's) are kept */
   if (!o || typeof o !== 'object' || Array.isArray(o)) o = {};   /* HB H1 */
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(Object.assign(o, {v: 1, snd: SAVE.snd, fast: SAVE.fast, tray: SAVE.tray, sp: SAVE.sp, ck: SAVE.ck}))); } catch (e) {}   /* HB H1 */
-  if (API) API.btPut({st: SAVE.stars, best: SAVE.best, tut: SAVE.tut, seen: SAVE.seen});   /* HB H1 */
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(Object.assign(o, {v: 1, snd: SAVE.snd, fast: SAVE.fast, tray: SAVE.tray, sp: SAVE.sp, ck: SAVE.ck, dly: SAVE.dly, dck: SAVE.dck}))); } catch (e) {}   /* HB H1 S30: dly and dck always named, so a deleted one is dropped, not kept from the old value */
+  if (API) API.btPut({st: SAVE.stars, best: SAVE.best, tut: SAVE.tut, seen: SAVE.seen, md: SAVE.md});   /* HB H1 S30: medals go to the app (S.bt.md); dly and dck never leave the device */
 }   /* HB H1 */
 /* === 02-audio.js === */
 // Sound: everything is synthesised with WebAudio, as in Southern Front. No sound files.
@@ -486,6 +556,8 @@ const FOES = {
     line: 'Shells your positions from the strip.'},
   tec: {id: 'tec', name: 'Pickup', hp: 360, spd: 23, cls: 'veh', spr: 'tec', gate: 0, ram: 200, fire: [78, 4, .15], bounty: 2, leak: 3, n: 1,
     line: 'Armoured. Rams the gate. Spike stops it.'},
+  hvy: {id: 'hvy', name: FUN_TXT.HVY_BANNER, hp: FUN.HVY.HP, spd: FUN.HVY.SPD, cls: 'veh', spr: 'tec', sc: FUN.HVY.SC, gate: 0, ram: FUN.HVY.RAM,   /* HB S20: the heavy vehicle (SPEC-FUN 8.1): the pickup's sprite drawn larger; FUN and FUN_TXT are 00-fun.js */
+    fire: FUN.HVY.FIRE, bounty: FUN.HVY.BOUNTY, leak: FUN.HVY.LEAK, n: 1, big: 1, line: FUN_TXT.HVY_LINE},   /* HB S20: never in ENDLESS_JOIN, so never in Hold the Line */
   mtr: {id: 'mtr', name: 'Raiders', hp: 80, spd: 40, cls: 'inf', spr: 'mtr', gate: 8, bounty: .3, leak: 1, n: 3, bike: 1,
     line: 'Fast. Race for any gap in the fence.'},
   qdc: {id: 'qdc', name: 'Quadcopter', hp: 90, spd: 22, cls: 'air', spr: 'qdc', air: 1, alt: 18, drop: [70, 18, 2.2], ammo: 6, bounty: .5, leak: 0, n: 1,
@@ -595,7 +667,7 @@ const MISSIONS = [
   {name: 'Breach', map: 1, hp: 1.1, sup: 10, cards: ['inf', 'mg', 'snp', 'dome'], sp: ['arty'], meet: ['nkb', 'mtr'],
     brief: 'Tap a gate to reinforce it. Artillery is yours: drag it onto a group in the open.',
     waves: ['8F 1N @C', '8F 2B @WE', '6F 2N 1R', '10F 3B r6', '8F 2N 2B 1M', '12F 2N 2R r8', '14F 3N 3B 1M'], add: 'atgm'},
-  {name: 'Steel on the Road', map: 1, hp: 1.15, sup: 10, cards: ['inf', 'mg', 'snp', 'dome', 'atgm'], sp: ['arty'], meet: ['tec'],
+  {name: 'Steel on the Road', map: 1, hp: 1.15, sup: 10, cards: ['inf', 'mg', 'snp', 'dome', 'atgm'], sp: ['arty'], meet: ['tec', 'hvy'],   /* HB S21: Mission 5's briefing also meets the heavy vehicle (SPEC-FUN 8.1) */
     brief: 'Rifles and MGs barely scratch vehicles. Spike missiles stop them.',
     waves: ['8F 1T @C', '8F 1T 1R', '10F 2T r6', '8F 2N 1T 1M', '12F 2T 2B', '10F 3T 2R r8', '14F 3T 2N 1M r8'], add: 'mort'},
   {name: 'Underground', map: 1, hp: 1.2, sup: 10, cards: ['inf', 'mg', 'snp', 'dome', 'atgm', 'mort'], sp: ['arty'], meet: ['tunnel'],
@@ -725,6 +797,7 @@ function stepBattle(dt) {
   if (G.inWave && !G.result) stepWave(dt);
   else if (G.countdown != null) { G.countdown -= dt; if (G.countdown <= 0) startWave(false); }
   for (const s of G.specials) if (s.cd > 0) { s.cd = Math.max(0, s.cd - dt); if (s.cd === 0) s.ready = true; }
+  funStep(dt);   /* HB S23: HQ's smoke, right before the enemies move (SPEC-FUN 3.1) */
   stepFoes(dt); stepUnits(dt); stepDogs(dt); stepEngineers(dt); stepBase(dt);
   stepShots(dt); stepRockets(dt); stepStrikes(dt); stepHelis(dt); stepSites(dt);
   stepFx(dt);
@@ -789,6 +862,12 @@ function buildQueue(w) {
   air.forEach((g, i) => q.push({t: 4 + (i + .5) * (D / Math.max(1, air.length)), kind: 'air', id: g.id, x: 30 + R() * 300}));
   for (const r of w.rockets) { q.push({t: Math.max(0, r.t - 3), kind: 'siren'}); q.push({t: r.t, kind: 'salvo', n: r.n}); }
   for (const s of w.shafts) q.push({t: s.t, kind: 'dig', spot: s.spot, quota: s.quota});
+  if (!FUN_OFF && G.M && G.opt.mission >= FUN.HVY.FROM && G.wave === G.nWaves - 1) {   /* HB S22: the last wave of Missions 5-12 brings the heavy vehicle (SPEC-FUN 8.2) */
+    const ts = q.filter(e => e.kind === 'foe' && e.id === 'tec').slice(0, FUN.HVY.SWAP);   /* HB S22: it takes the place of the first 2 pickups */
+    const t0 = ts.length ? ts[0].t : FUN.HVY.T, route = ts.length ? ts[0].route : G.opt.mission % 3;   /* HB S22 */
+    for (const e of ts) q.splice(q.indexOf(e), 1);   /* HB S22 */
+    q.push({t: t0, kind: 'foe', id: 'hvy', n: 1, route}, {t: Math.max(0, t0 - FUN.HVY.WARN), kind: 'hvywarn', route});   /* HB S22: the warning 3 s ahead; no draw from G.rng */
+  }   /* HB S22 */
   return q.sort((a, b) => a.t - b.t);
 }
 function stepWave(dt) {
@@ -800,6 +879,7 @@ function stepWave(dt) {
     else if (e.kind === 'siren') { sfx('siren'); banner('Rockets', 'bad', 2.6); for (let i = 0; i < 4; i++) warnEdge(40 + G.rng() * 280, 3); ev('rockets'); }
     else if (e.kind === 'salvo') fireSalvo(e.n);
     else if (e.kind === 'dig') startDig(e.spot, e.quota);
+    else if (e.kind === 'hvywarn') funHeavyWarn(e.route);   /* HB S22 */
   }
   const busy = G.queue.length || G.foes.length || G.digs.length || G.timers.length || G.rockets.length || G.sites.some(s => s.active);
   if (!busy) waveCleared();
@@ -841,11 +921,12 @@ function finishBattle() {
     G.firstWin = r === 'win' && !(SAVE.stars[i] > 0);
     if (s > (SAVE.stars[i] || 0)) SAVE.stars[i] = s;
     // winning mission 1 ends its lessons, even if one was never finished
-    if (r === 'win') { if (SAVE.ck && SAVE.ck.m === i) delete SAVE.ck; if (i === 0) { SAVE.tut.m1 = 1; TUT.on = false; } }   // only this mission's checkpoint
+    if (r === 'win') { if (G.opt.daily) delete SAVE.dck; else if (SAVE.ck && SAVE.ck.m === i) delete SAVE.ck; if (i === 0) { SAVE.tut.m1 = 1; TUT.on = false; } }   // only this mission's checkpoint   /* HB S24: a daily win drops the daily's own checkpoint, never the campaign's (SPEC-FUN 7.2) */
   } else {
     const k = G.map.id, best = SAVE.best[k] || 0;
     if (G.wave > best) SAVE.best[k] = G.wave;
   }
+  funFinish(r);   /* HB S24: radio medal, rank and the daily's reward, right before the save (SPEC-FUN 5.1) */
   storeSave();
   if (typeof showResult === 'function') showResult();
 }
@@ -854,10 +935,11 @@ function finishBattle() {
 // A repair still under way is saved as done: it is paid for, and in the battle it ends during the countdown.
 function saveCheckpoint() {
   const fix = new Set((G.teams || []).filter(t => t.job && t.job.state !== 'back').map(t => t.job.tgt));
-  SAVE.ck = {m: G.M ? G.opt.mission : null, e: G.endless ? G.mi : null, w: G.wave, sup: Math.round(G.sup * 10) / 10, pts: G.pts,
+  const ck = {m: G.M ? G.opt.mission : null, e: G.endless ? G.mi : null, w: G.wave, sup: Math.round(G.sup * 10) / 10, pts: G.pts,   /* HB S24: built first, then stored in the slot it belongs to */
     cd: G.specials.map(s => Math.round(s.cd)), tray: G.tray, sp: G.specials.map(s => s.id), seed: G.seed,
     pos: G.units.filter(u => !u.dead).map(u => [u.spot.i, u.id, u.lvl, Math.round(fix.has(u) ? u.st.hp : u.hp)]),
     gates: G.gates.map(g => fix.has(g) ? [g.max, g.lvl, 0] : [Math.round(g.hp), g.lvl, g.open ? 1 : 0])};
+  if (G.opt.daily) SAVE.dck = Object.assign(ck, {d: G.opt.d, mod: G.opt.mod}); else SAVE.ck = ck;   /* HB S24: a daily keeps its own checkpoint and never touches SAVE.ck (SPEC-FUN 7.2) */
   // endless: waves held count as soon as they are held, so leaving mid-run keeps the record
   if (G.endless && G.wave > (SAVE.best[G.map.id] || 0)) SAVE.best[G.map.id] = G.wave;
   storeSave();
@@ -895,7 +977,7 @@ function spawnGroup(id, n, routeIdx) {
   G.spawned += n;
 }
 function mkFoe(id, d) {
-  const hp = Math.round(d.hp * (G.M ? G.M.hp : 1 + .06 * G.wave));
+  const hp = Math.round(Math.round(d.hp * (G.M ? G.M.hp : 1 + .06 * G.wave)) * (G.opt.mod === 'tough' ? FUN.TOUGH : 1));   /* HB S25: the daily's Tough enemies, rounded twice as measured (SPEC-FUN 7.1) */
   return {k: 'foe', uid: G.ids++, id, d, cls: d.cls, air: !!d.air, hp, max: hp, x: 0, y: 0, s: 0, a: Math.PI / 2, ph: G.rng() * 6,
     vw: 'f', fl: 0, cd: .5 + G.rng(), pin: 0, flash: 0, ft: 0, tgt: null, dead: false, aim: false, rc: 0, ram: 0, lo: 0, shots: 0};
 }
@@ -1060,11 +1142,11 @@ function foeFire(f, t) {
     sfx(d.missile ? 'missile' : 'rocket', f.x, .7);
     fxAdd({k: 'q', key: 'B', x: f.x, y: f.y - 10, s: 18, d: .3});
   } else {
-    const m = muzzle(f.id === 'tec' ? 'fgt' : f.id, f.vw, f.fl);
-    const mx = f.x + (f.id === 'tec' ? 0 : m[0]), my = f.y + (f.id === 'tec' ? -8 : m[1]);
+    const m = muzzle(f.d.spr === 'tec' ? 'fgt' : f.id, f.vw, f.fl);   /* HB S25: by sprite, so the heavy vehicle fires like the pickup (SPEC-FUN 8.3) */
+    const mx = f.x + (f.d.spr === 'tec' ? 0 : m[0]), my = f.y + (f.d.spr === 'tec' ? -8 : m[1]);   /* HB S25 */
     tracer(mx, my, t.x + (G.rng() - .5) * 6, t.y - 8 + (G.rng() - .5) * 6, '#ffcf8a');
     hurtUnit(t, dmg, 'small', f);
-    sfx(f.id === 'tec' ? 'mg' : 'shot', f.x, .35);
+    sfx(f.d.spr === 'tec' ? 'mg' : 'shot', f.x, .35);   /* HB S25 */
   }
 }
 function shootAtGate(f, g) {
@@ -1130,7 +1212,9 @@ function killFoe(f, src, noBounty) {
   if (f.dead) return;
   f.dead = true; f.dieT = 0; f.hp = 0;
   G.stats.kills++;
+  const s0 = Math.floor(G.sup);   /* HB S25: the supply the player sees before the bounty */
   if (!noBounty) { addSup(f.d.bounty); }
+  if (f.d.big) funHeavyDown(f, Math.floor(G.sup) - s0);   /* HB S25: the heavy vehicle is stopped (SPEC-FUN 8.4); a leak never comes here */
   if (f.cls === 'veh') { blast(f.x, f.y, 40, true); sfx('boom', f.x, 1); decal(1, f.x, f.y, 34, rnd(0, 6), .7); }
   else if (f.air) { blast(f.x, f.y - (f.alt || 0) * .5, 22, false); sfx('pop', f.x); }
   else if (f.d.bike) { puff(f.x, f.y - 4, 22); sfx('hit', f.x, .6); }
@@ -1959,10 +2043,11 @@ function drawFoe(f, now) {
   if (f.cls === 'veh') {
     ctx.save(); ctx.globalAlpha = fade;
     const back = f.bk ? -2 : 0;
-    drawVeh(d.spr, f.x + Math.cos(f.a) * back, f.y + Math.sin(f.a) * back, f.a, 0, f.dead, 0);
+    drawVeh(d.spr, f.x + Math.cos(f.a) * back, f.y + Math.sin(f.a) * back, f.a, 0, f.dead, 0, d.sc);   /* HB S26: the heavy vehicle is the pickup drawn 1.35x; sc is undefined for the others (SPEC-FUN 8.3) */
     ctx.restore();
     if (f.dead && Math.random() < .25) fxAdd({k: 'q', key: 'S', x: f.x, y: f.y - 4, s: 22, d: 1.6, al: .5});
-    if (bar) hpBar(f.x, f.y - 18, 18, f.hp / f.max, '#e0604f');
+    if (d.big) { if (!f.dead) bigBar(f.x, f.y - 24, f.hp / f.max); }   /* HB S26: its big bar, always shown while it lives, in place of the small one */
+    else if (bar) hpBar(f.x, f.y - 18, 18, f.hp / f.max, '#e0604f');   /* HB S26 */
     return;
   }
   if (d.bike) {
@@ -2069,6 +2154,7 @@ function drawAirLayer(now) {
 function drawOver(now) {
   for (const w of G.warn) {
     const on = Math.floor(now * 6) % 2 === 0; if (!on) continue;
+    if (w.fun) { funMark(w); continue; }   /* HB S31: the heavy vehicle's arrow on its street, not the edge triangle (SPEC-FUN 8.2, X64) */
     ctx.fillStyle = '#e0604f'; ctx.beginPath(); ctx.moveTo(w.x - 6, 2); ctx.lineTo(w.x + 6, 2); ctx.lineTo(w.x, 11); ctx.closePath(); ctx.fill();
   }
   const P = G.place;
@@ -2104,7 +2190,7 @@ const HUD = {};
 function buildHud() {
   $('top').innerHTML =
     '<button class="ib" id="bpause" aria-label="Pause"><svg viewBox="0 0 20 20"><rect x="4" y="3" width="4.4" height="14" rx="1"/><rect x="11.6" y="3" width="4.4" height="14" rx="1"/></svg></button>' +
-    '<div class="mid"><i class="post" aria-hidden="true"></i><div class="pts"><em id="pts">20</em><small>points</small></div><div class="wave" id="wv"></div></div>' +
+    '<div class="mid">' + hudMeterHtml() + '<div class="pts"><em id="pts">20</em><small>points</small></div><div class="wave" id="wv"></div></div>' +   /* HB S27: the commander portrait inside the HQ meter ring (hudMeterHtml, 61-hq.js; SPEC-FUN 3.3) */
     '<button class="ib" id="bspeed" aria-label="Game speed">1\u00d7</button>';
   const T = G.tray, sp = G.specials;
   $('tray').innerHTML =
@@ -2140,6 +2226,7 @@ function setText(el, key, v) { if (HUD.last[key] !== v) { HUD.last[key] = v; el.
 function setClass(el, key, v) { if (HUD.last[key] !== v) { HUD.last[key] = v; const hl = el.classList.contains('tuthl'); el.className = v; if (hl) el.classList.add('tuthl'); } }   // keeps the tutorial's highlight
 function hudBattle() {
   if (!G || !HUD.cards) return;
+  hudMeter(); hudCombo();   /* HB S27: the meter ring and the combo chip; each writes only what changed (SPEC-FUN 3.3, 4) */
   // status strip
   setText($('pts'), 'pts', String(G.pts));
   setClass($('pts'), 'ptsc', G.pts <= 6 ? 'low' : G.pts <= 12 ? 'mid' : '');
@@ -2461,6 +2548,7 @@ const MEET = {
   tunnel: ['tun', 'Tunnels', 'Open behind the fence and send fighters up.'], qdc: ['qdc', 'Quadcopter', 'Flies over the fence and drops grenades.'],
   shb: ['shb', 'One-way drone', 'Dives at the outpost.'], krn: ['krn', 'Kornet team', 'Fires long-range missiles from the strip.'],
   ditch: [null, 'The ditch', 'One crossing: everything that gets through comes that way.'], zou: ['shb', 'Glider drone', 'Goes for your Iron Dome first.'],
+  hvy: FUN_TXT.MEET_HVY,   /* HB S28: the heavy vehicle's briefing block, drawn with the pickup's card art (SPEC-FUN 8.1) */
 };
 const REWARD = {snp: 'Sniper Team', dome: 'Iron Dome', arty: 'Artillery', atgm: 'Spike Missile Team', mort: '120mm Mortar', k9: 'Oketz K9', uav: 'Drone strike',
   mrk: 'Merkava Mk 4', apa: 'Apache', eng2: 'A second engineer team', air: 'Air strike', end: 'Hold the Line on every map'};
@@ -2471,15 +2559,16 @@ function openTitle() {
 function starsHtml(n, of) { return '<span class="stars">' + '\u2605'.repeat(n) + '<s>' + '\u2605'.repeat((of || 3) - n) + '</s></span>'; }
 function wavesTxt(n) { return n + ' wave' + (n === 1 ? '' : 's'); }
 function openCamp() {
+  funGrown();   /* HB S28: with what another device won since Battle was opened: its news may have come behind a briefing, or while the pictures loaded (X78) */
   const total = MISSIONS.reduce((a, m, i) => a + (SAVE.stars[i] || 0), 0);
   let next = MISSIONS.findIndex((m, i) => missionOpen(i) && !(SAVE.stars[i] > 0));
   let h = '<div class="mh"><h1>Battle</h1><p class="sub">Stars ' + total + ' of 36</p></div>' +   /* HB H7: Battle home (SPEC 1.4) */
-    '<p class="sub small">\ud83d\udcfb The radio tests your Hebrew words. Right answers send +2 supply.</p><div class="scroll">';   /* HB H7 */
+    '<p class="sub small">\ud83d\udcfb The radio tests your Hebrew words. Right answers send +2 supply.</p>' + funRankHtml() + '<div class="scroll">' + funDailyHtml();   /* HB H7 S28: the rank lines, then the daily block first in the list (SPEC-FUN 1.2) */
   MISSIONS.forEach((m, i) => {
     if (i % 3 === 0) h += '<h2 class="ch">' + CHAPTERS[i / 3] + '</h2>';
     const op = missionOpen(i), st = SAVE.stars[i] || 0;
     h += '<button class="mis' + (i === next ? ' next' : '') + (st ? ' done' : '') + '" data-i="' + i + '"' + (op ? '' : ' disabled') + '>' +
-      '<b>' + (i + 1) + '. ' + esc(m.name) + '</b><i>' + (op ? (st ? starsHtml(st) : i === next ? 'Next' : '') : 'Locked') + '</i>' +
+      '<b>' + (i + 1) + '. ' + esc(m.name) + '</b><i>' + (op ? (st ? starsHtml(st) + funPipHtml(i) : i === next ? 'Next' : '') : 'Locked') + '</i>' +   /* HB S28: the mission's radio medal after its stars */
       '<span>' + esc(op ? m.brief : 'Win mission ' + i + ' to open this one.') + '</span></button>';
   });
   const open = [0, 1, 2, 3].some(endlessOpen);   /* HB H7: Hold the Line moves here from the title */
@@ -2487,6 +2576,7 @@ function openCamp() {
     '<button class="ghost amber" id="tend"' + (open ? '' : ' disabled') + '>Hold the Line' + (open ? '' : '<small>After mission 6</small>') + '</button></div>';   /* HB H7 */
   $('camp').innerHTML = h; show('camp');
   $('camp').querySelectorAll('.mis').forEach(b => b.onclick = () => { sfx('ui'); openBrief(+b.dataset.i); });
+  if ($('bdaily')) $('bdaily').onclick = () => { sfx('ui'); const c = funDaily(); if (c) openBrief(c.mi, null, {mod: c.mod, d: c.d}); };   /* HB S28: the daily block is not a .mis, so its handler is set after that loop (CR2) */
   $('cclose').onclick = () => { sfx('ui'); if (API) API.close(); };   /* HB H7: the only way out of Battle home */
   $('tend').onclick = () => { audioInit(); sfx('ui'); openEndless(); };   /* HB H7 */
   const nx = $('camp').querySelector('.mis.next'), sc = $('camp').querySelector('.scroll');   /* HB H7: scroll the list only (scrollIntoView can scroll the app) */
@@ -2506,11 +2596,12 @@ function openEndless() {
 }
 
 // ---------- briefing: the commander's line, the new threat, your tray and specials ----------
-function openBrief(mi, endlessMap) {
+function openBrief(mi, endlessMap, dly) {   /* HB S28: dly = {mod, d} opens this mission as the mission of the day (SPEC-FUN 1.3) */
   const M = mi != null ? MISSIONS[mi] : null, map = MAPS[M ? M.map : endlessMap], opt = {mission: mi, endless: M ? null : endlessMap};
+  if (!M) dly = null; if (dly) Object.assign(opt, {daily: 1, mod: dly.mod, d: dly.d});   /* HB S28: only a mission can be the daily; begin() passes these on */
   const fixed = !!(M && M.cards), fixS = !!(M && M.sp), allC = unlockedCards(), allS = unlockedSpecials();
   // With a checkpoint the pickers open on its picks (t0, s0) and Resume always uses them; Start over uses what is picked.
-  const ck = ownCk(opt) ? SAVE.ck : null, pc = ck ? ck.tray : SAVE.tray, ps = ck ? ck.sp : SAVE.sp;
+  const ck = dly ? funDck(mi, dly) : ownCk(opt) ? SAVE.ck : null, pc = ck ? ck.tray : SAVE.tray, ps = ck ? ck.sp : SAVE.sp;   /* HB S28: a daily reads only its own checkpoint, SAVE.dck (SPEC-FUN 7.2) */
   let tray = fixed ? M.cards.slice() : (Array.isArray(pc) ? pc.filter(id => allC.includes(id)) : []);
   if (!fixed && !tray.length) tray = suggestTray(allC);
   let sp = fixS ? M.sp.slice() : (Array.isArray(ps) ? ps.filter(id => allS.includes(id)) : allS.slice(-2));
@@ -2518,11 +2609,14 @@ function openBrief(mi, endlessMap) {
   const t0 = tray.slice(), s0 = sp.slice(), same = (a, b) => a.length === b.length && a.every(id => b.includes(id));
   const meet = M && M.meet ? M.meet.map(k => MEET[k]).filter(Boolean) : [];
   const BR = API ? API.deck() : null;   /* HB H7: the radio deck, read once per briefing (SPEC 1.5) */
+  const RV = funRvKeys(mi);   /* HB S28: the reveal blocks this briefing shows, at most 2, chosen once (SPEC-FUN 1.1) */
   const draw = () => {
-    let h = '<div class="mh"><h1>' + (M ? 'Mission ' + (mi + 1) + ' <span>' + esc(M.name) + '</span>' : 'Hold the Line <span>' + esc(map.name) + '</span>') + '</h1></div><div class="scroll">';
+    let h = '<div class="mh"><h1>' + (M ? (dly ? esc(FUN_TXT.DAILY_H1) : 'Mission ' + (mi + 1)) + ' <span>' + esc(M.name) + '</span>' : 'Hold the Line <span>' + esc(map.name) + '</span>') + '</h1></div><div class="scroll">';   /* HB S28: "Mission of the day" */
     h += '<div class="cmdr"><i class="face" aria-hidden="true"></i><p>' + esc(M ? M.brief : 'Waves keep coming, each one stronger. Every card you have won is yours to use.') + '</p></div>';
+    h += funTodayHtml(dly);   /* HB S28: on a daily, today's modifier right after the commander */
     h += radioBriefHtml(BR);   /* HB H7: the radio block, with at most one offer (#bcheck or #blearn), right after the commander */
     for (const m of meet) h += '<div class="meet">' + (m[0] ? '<span class="art"><span class="ai" style="' + artStyle(m[0]) + '"></span></span>' : '') + '<p><b>New: ' + esc(m[1]) + '</b><br>' + esc(m[2]) + '</p></div>';
+    h += funRvHtml(RV);   /* HB S28: the reveal blocks, after the TD's meet blocks */
     h += '<h2 class="ch">Your cards <small>' + (fixed ? 'set for this mission' : tray.length + ' of 6') + '</small></h2><div class="pick">';
     for (const id of fixed ? tray : allC) {
       const c = CARDS[id], on = tray.includes(id);
@@ -2554,9 +2648,9 @@ function openBrief(mi, endlessMap) {
       sfx('ui'); keep(); draw();
     });
     $('bback').onclick = () => { sfx('ui'); M ? (Object.keys(SAVE.stars).length ? openCamp() : openTitle()) : openEndless(); };
-    const go = (t, s, c) => { audioInit(); sfx('ui'); begin(Object.assign({tray: t, sp: s, ck: c}, opt)); };
+    const go = (t, s, c) => { if (dly && funStale(dly)) { sfx('ui'); funToday(); return; } if (RV.length) { for (const k of RV) SAVE.seen[k] = 1; storeSave(); } audioInit(); sfx('ui'); begin(Object.assign({tray: t, sp: s, ck: c}, opt)); };   /* HB S28: Deploy (not Back) marks the reveal blocks shown; a daily that pays no more gives way to today's (X78) */
     $('bgo').onclick = () => ck ? go(t0, s0, ck) : go(tray, sp);
-    if ($('bnew')) $('bnew').onclick = () => { delete SAVE.ck; storeSave(); go(tray, sp); };
+    if ($('bnew')) $('bnew').onclick = () => { if (dly) delete SAVE.dck; else delete SAVE.ck; storeSave(); go(tray, sp); };   /* HB S28: Start over on a daily drops SAVE.dck only */
     const offer = (id, next) => { const b = $(id); if (b) b.onclick = () => { sfx('ui'); if (API) API.close({next, mission: mi, endless: endlessMap}); }; };   /* HB H7 */
     offer('bcheck', 'rescue'); offer('blearn', 'learn');   /* HB H7: "Check my words first", "Learn today's ... first" */
   };
@@ -2570,7 +2664,7 @@ function suggestTray(all) { return ['inf', 'mg', 'snp', 'dome', 'atgm', 'mort', 
 function begin(opt) {
   if (API) API.unlock();   /* HB H7: every battle start is a click: unlock the app's audio (SPEC 7.7) */
   closeOv();
-  newBattle({mission: opt.mission, endless: opt.endless, tray: opt.tray, sp: opt.sp, engTeams: engTeams(), ck: opt.ck, seed: opt.seed});
+  newBattle({mission: opt.mission, endless: opt.endless, tray: opt.tray, sp: opt.sp, engTeams: engTeams(), ck: opt.ck, seed: opt.seed, daily: opt.daily, mod: opt.mod, d: opt.d});   /* HB S28: G.opt carries the daily, its modifier and its day */
   radioStart();   /* HB H7: the radio for this battle (SPEC 4.2) */
   bakeGround(G.map); bakeTracks();
   show('battle'); buildHud(); fit();
@@ -2578,7 +2672,7 @@ function begin(opt) {
   ambient(1);
   startLoop();
   if (opt.ck) banner('Wave ' + (G.wave + 1) + (G.endless ? '' : ' of ' + G.nWaves), 'info', 2.2);
-  else banner(G.endless ? 'Hold the Line' : 'Mission ' + (G.opt.mission + 1), 'info', 2);
+  else banner(G.endless ? 'Hold the Line' : G.opt.daily ? FUN_TXT.DAILY_H1 : 'Mission ' + (G.opt.mission + 1), 'info', 2);   /* HB S28: "Mission of the day" */
   if (typeof tutStart === 'function') tutStart();
 }
 // Worn tracks along every route on your side, so the paths read on the photo.
@@ -2591,8 +2685,8 @@ function bakeTracks() {
 }
 // There is one checkpoint slot: a restart clears it only when it belongs to this mission or map.
 function ownCk(o) { const c = SAVE.ck; return !!c && (o.mission != null ? c.m === o.mission : c.e === o.endless); }
-function dropCk(o) { if (ownCk(o)) { delete SAVE.ck; storeSave(); } }
-function restartBattle() { radioCancel(); if (!G) return; const o = G.opt; dropCk(o); begin({mission: o.mission, endless: o.endless, tray: G.tray, sp: G.specials.map(s => s.id)}); }   /* HB H7: an open call is cancelled first */
+function dropCk(o) { if (o.daily) { if (SAVE.dck) { delete SAVE.dck; storeSave(); } } else if (ownCk(o)) { delete SAVE.ck; storeSave(); } }   /* HB S28: on a daily only SAVE.dck, never the campaign's checkpoint */
+function restartBattle() { radioCancel(); if (!G) return; const o = G.opt; dropCk(o); begin({mission: o.mission, endless: o.endless, tray: G.tray, sp: G.specials.map(s => s.id), daily: o.daily, mod: o.mod, d: o.d}); }   /* HB H7 S28: an open call is cancelled first; a daily restarts as the same daily */
 
 // ---------- overlays ----------
 function openOv(html, cls) { const o = $('ov'); o.className = cls || ''; o.innerHTML = html; o.hidden = false; }
@@ -2618,21 +2712,22 @@ function showResult() {
   else line = (win ? 'Wave ' + G.nWaves + ' of ' + G.nWaves : 'Wave ' + (G.wave + 1) + ' of ' + G.nWaves) + ' \u00b7 ' + G.pts + ' point' + (G.pts === 1 ? '' : 's') + ' left';
   // the unlock is news only on the first win (finishBattle sets G.firstWin)
   const rew = win && M && M.add && REWARD[M.add] && G.firstWin ? M.add : null;
-  const nextOpen = win && M && mi + 1 < MISSIONS.length;
-  const ckOk = !win && ownCk(o);
+  const nextOpen = win && M && mi + 1 < MISSIONS.length && !o.daily;   /* HB S28: no Next mission on a daily */
+  const ckOk = !win && (o.daily ? !!funDck(mi, o) : ownCk(o)), rck = o.daily ? SAVE.dck : SAVE.ck;   /* HB S28: a lost daily retries from its own checkpoint */
   let h = '<div class="box res"><h2 class="' + (win ? 'ok' : G.endless ? 'amb' : 'bad') + '">' + (G.endless ? 'Overrun' : win ? 'Outpost held' : 'Outpost lost') + '</h2>' +
     (M && win ? starsHtml(st) : '') + '<p>' + esc(line) + '</p>';
   if (rew) h += '<div class="meet rew">' + (A_CARDS[rew] ? '<span class="art"><span class="ai" style="' + artStyle(rew) + '"></span></span>' : '') + '<p><b>New:</b> ' + esc(REWARD[rew]) + '</p></div>';
+  h += funRewHtml();   /* HB S28: FUN's first-win reward blocks, after the TD's own */
   if (win && M && st < 3) h += '<p class="sub small">' + (st === 1 ? '12 points left earns two stars, 18 earns three.' : '18 points left earns three stars.') + '</p>';
   h += radioResult();   /* HB H7: the radio block before the buttons (SPEC 6.4) */
-  h += '<div class="btns">' + (nextOpen ? '<button class="go" id="rnext">Next mission</button>' : '') + (ckOk ? '<button class="go" id="rretry">Retry wave ' + (SAVE.ck.w + 1) + '</button>' : '') +
+  h += '<div class="btns">' + (nextOpen ? '<button class="go" id="rnext">Next mission</button>' : '') + (ckOk ? '<button class="go" id="rretry">Retry wave ' + (rck.w + 1) + '</button>' : '') +   /* HB S28 */
     '<button class="ghost" id="rre">' + (G.endless ? 'Try again' : 'Restart') + '</button><button class="ghost" id="rmenu">' + (G.endless ? 'Maps' : 'Missions') + '</button>' +   /* HB H7 */
     '<button class="ghost" id="rleave">Leave Battle</button></div></div>';   /* HB H7: the last button (SPEC 1.8) */
   openOv(h, win ? 'win' : 'loss');
   const tray = G.tray, sp = G.specials.map(s => s.id);
   if ($('rnext')) $('rnext').onclick = () => { sfx('ui'); G = null; openBrief(mi + 1); };
-  if ($('rretry')) $('rretry').onclick = () => { audioInit(); sfx('ui'); begin({mission: o.mission, endless: o.endless, tray, sp, ck: SAVE.ck}); };
-  $('rre').onclick = () => { audioInit(); sfx('ui'); dropCk(o); begin({mission: o.mission, endless: o.endless, tray, sp}); };
+  if ($('rretry')) $('rretry').onclick = () => { audioInit(); sfx('ui'); begin({mission: o.mission, endless: o.endless, tray, sp, daily: o.daily, mod: o.mod, d: o.d, ck: o.daily ? SAVE.dck : SAVE.ck}); };   /* HB S28: Retry and Restart keep the daily */
+  $('rre').onclick = () => { audioInit(); sfx('ui'); dropCk(o); begin({mission: o.mission, endless: o.endless, tray, sp, daily: o.daily, mod: o.mod, d: o.d}); };   /* HB S28 */
   $('rmenu').onclick = () => { sfx('ui'); G = null; mi == null ? openEndless() : openCamp(); };
   $('rleave').onclick = () => { sfx('ui'); if (API) API.close(); };   /* HB H7 */
   $('ov').querySelectorAll('.rchip[data-id]').forEach(b => b.onclick = () => { if (API) API.say(b.dataset.id, false); });   /* HB H7: "Practice these" chips play their word */
@@ -2648,6 +2743,7 @@ const FIRST = {
   rockets: 'Rockets. Iron Dome shoots them down.', dig: 'Digging. A shaft will open here. Tap it to collapse it.', repair: 'Tap a damaged position to repair it.',
   gate: 'A gate is down. Tap it, then Repair.', special: 'Your special is ready. Tap it, then tap the enemies.', reinforce: 'Tap a gate to reinforce it.',
   dome2: 'Upgrade the Dome twice and it stops one-way drones.', ditch: 'One crossing over the ditch. Everyone comes through it.',
+  hvy: FUN_TXT.FIRST.hvy, hqmeter: FUN_TXT.FIRST.hqmeter, combohq: FUN_TXT.FIRST.combohq, combo: FUN_TXT.FIRST.combo,   /* HB S29: FUN's four first-time tips (SPEC-FUN 1.1) */
 };
 function tutStart() {
   TUT.q = []; TUT.cur = null; TUT.t = 0; TUT.mark = null; TUT.wait = null; TUT.held = []; TUT.after = 0; TUT.step = 0; TUT.spawned = {};
@@ -2774,11 +2870,13 @@ function drawTutMarks(now) {
    - radioCancel() and radioHide() run at any moment: G may be null, RAD may be null, and after unmount $() is null;
    - frame-driven only: no timers (the build fails on them). Every call time is on the radio clock (RAD.clock).
    ============================================================================================================ */
-const RC = {FIRST: 10, EVERY: 20, OVERDUE: 15, QUIET_MS: 8000, IDLE_MS: 1000, WT_MIN: 3, HIT_GAP: 4, LAST_FOES: 5,
+// A call every 14 s of wave time, the first after 8 (SPEC 2.17 says 20 and 10): the owner asked for more Hebrew, and that is a third more
+// questions. The refill is slower for it (SUP_RADIO 6 in SPEC, 5.75 since X56), so the battle stays as hard: more supply comes from answers (X78).
+const RC = {FIRST: 8, EVERY: 14, OVERDUE: 15, QUIET_MS: 8000, IDLE_MS: 1000, WT_MIN: 3, HIT_GAP: 4, LAST_FOES: 5,
   SLIDE_MS: 120, GUARD_MS: 400, SQUELCH_MS: 150, DUCK: .12, DUCK_TC: .04, BACK: .55, BACK_TC: .15, DUCK_PAD: 150,
   MS_FALLBACK: 1200, RED: .35, FRAME_MAX: 100, HEAR_MS: 8000, READ_MS: 10000, CAP_MS: 20000, FLASH_MS: 900,
   RIGHT_MIN: 900, RIGHT_MAX: 2500, CARD_MS: 8000, DEAD_MS: 4000, MAXASK: 3, PRELOAD: 12, PRELOAD_STEP: 2, PAY: 2,
-  RUN: 3, RUN_CD: 10, OVER_CD: 4, SUP_RADIO: 5.75, SUP_BASE: 5, SLOW_TAP_MS: 4000, REASK: [3, 4, 6], LESSON_FIRST: 3};
+  RUN: 3, RUN_CD: 10, OVER_CD: 4, SUP_RADIO: 6.5, SUP_BASE: 5, SLOW_TAP_MS: 4000, REASK: [3, 4, 6], LESSON_FIRST: 3};
 let RAD = null;          // this battle's radio (radioStart); null outside a battle and after unmount
 let RADIO_OFF = false;   // tests only (through the hook)
 let SUP_FORCE = 0;       // tests only (through the hook)
@@ -2790,21 +2888,23 @@ const R_TESTS = '\ud83d\udcfb The radio tests your Hebrew words. Right answers s
 const R_REP = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5h3.2L11 3.6v12.8L6.2 12.5H3z"/><path d="M13.4 6.6a4.6 4.6 0 0 1 0 6.8l-1.1-1.1a3 3 0 0 0 0-4.6zM15.6 4.4a7.7 7.7 0 0 1 0 11.2l-1.1-1.1a6.1 6.1 0 0 0 0-9z"/></svg>';
 
 // Supply refill period in seconds (SPEC 2.14). With the radio off, quiet or idle this is RC.SUP_BASE (5).
-function supEvery() { return SUP_FORCE || (RAD && RAD.live && G && G.opt.mission !== 0 ? RC.SUP_RADIO : RC.SUP_BASE); }
+function supEvery() { return SUP_FORCE || (G && G.opt.mod === 'dry' ? FUN.DRY : RAD && RAD.live && G && G.opt.mission !== 0 ? RC.SUP_RADIO : RC.SUP_BASE); }   /* HB H16: Short supply (SPEC-FUN 7.2) */
 
 // Battle start (SPEC 4.2), called by begin() right after newBattle.
 function radioStart() {
   const d = API ? API.deck() : null, ok = d && typeof d === 'object' && Array.isArray(d.items);
   RAD = {live: false, deck: [], n: 0, cidSeq: RAD ? RAD.cidSeq : 0, next: RC.FIRST, call: null, lastId: null, front: null,
-    quiet: 0, lastNow: null, clock: 0, lastPtr: -1e9, right: 0, asked: 0, run: 0, ups: 0, missed: [], voiceDead: false,
+    quiet: 0, lastNow: null, clock: 0, lastPtr: -1e9, right: 0, asked: 0, pay: RC.PAY, combo: 0, ups: 0,   /* HB H16: pay, combo (SPEC-FUN 3.3, 4) */
+    missed: [], voiceDead: false,
     alt: 0, intro: false, quietDue: false, rng: mkRng(((G ? G.seed : 0) ^ 0x5a17) >>> 0)};
-  if (!ok) return;   // no API (or a broken deck): the radio stays off, the battle plays as the TD
+  if (!ok) { funStart(); return; }   // no API (or a broken deck): the radio stays off, the battle plays as the TD. HB H16: funStart on every begin (X64)
   RAD.deck = d.items.map((x, i) => Object.assign({}, x, {ord: i, asks: 0, stage: 'first', at: null, lastKind: null, lastN: -99, must: [], gone: false}));
   RAD.live = !RADIO_OFF && !d.quiet && RAD.deck.length >= 3;
   RAD.quietDue = !!d.quiet && d.due > 0;
   const b = API.bt();
   RAD.intro = !(b && b.tut && b.tut.radio);
   if (RAD.live) { const pre = RAD.deck.slice(0, RC.PRELOAD); pre.forEach(x => { x.pre = true; }); API.preload(pre.map(x => x.id)); }
+  funStart();   /* HB H16: the fun layer's battle state (SPEC-FUN 3.3) */
 }
 // Lesson 10 waits for a radio call (SPEC 2.15; the lesson itself is H9, A-B4).
 function radioLesson() { return !!(TUT.on && TUT.step === 10 && TUT.wait === 'rans'); }
@@ -2821,7 +2921,7 @@ function radioLastFew() {
 // Overdue (SPEC 2.1): a due call waiting 15 s of wave time is forced (rules 10 and 11 skipped).
 function radioOverdue() { return !!(RAD && G && G.inWave && G.wt - RAD.next >= RC.OVERDUE); }
 // The safe moment (SPEC 2.2): every rule holds. Rules 10 and 11 are skipped when the call is overdue.
-function radioSafe() {
+function radioSafe(early) {   /* HB H16: early = the rules other than 12 (the early order, SPEC-FUN 2.1) */
   if (!RAD || !RAD.live || RAD.call) return false;                                     // 1 (and no call open)
   if (!G || G.over || G.result || G.paused || G.hold) return false;                    // 2
   if (document.hidden) return false;                                                    // 3
@@ -2831,8 +2931,9 @@ function radioSafe() {
   if (TUT.on && !radioLesson()) return false;                                           // 7
   const ov = $('ov'); if (!ov || !ov.hidden) return false;                              // 8
   if (RAD.quiet < RC.QUIET_MS) return false;                                            // 9
-  if (G.wt < RAD.next) return false;                                                    // 12: due
-  if (radioOverdue()) return true;                                                      // forced: 10, 11 skipped
+  if (FUNS && RAD.clock < FUNS.warnEnd) return false;                                   // 13: HQ's heavy warning (SPEC-FUN 8.2) HB H16
+  if (!early && G.wt < RAD.next) return false;                                          // 12: due
+  if (!early && radioOverdue()) return true;                                                      // forced: 10, 11 skipped
   if (IN.drag || IN.sp || IN.f || G.aim || G.place || G.sel) return false;              // 10
   return RAD.clock - RAD.lastPtr >= RC.IDLE_MS;                                         // 11
 }
@@ -2844,31 +2945,42 @@ function radioFrame(now) {
   const d = RAD.lastNow == null ? 0 : Math.min(RC.FRAME_MAX, Math.max(0, now - RAD.lastNow));
   RAD.lastNow = now; RAD.clock += d;
   if (G && !G.paused && !G.hold && !document.hidden) RAD.quiet += d;
-  if (RAD.call) { radioTick(RAD.call); return; }
+  if (RAD.call) { const c = RAD.call; if (c.ord) hqFrame(c); radioTick(c); if (RAD) funReady(); return; }   /* HB H16: the points follow the canvas, the held duck */
   // SPEC 2.15: lesson 10 never waits for a call that cannot come (the radio idle or off, or the last few enemies)
   if (G && radioLesson() && (!RAD.live || radioLastFew())) { tutNext(); return; }
+  if (G && radioEarly()) return;   /* HB H16: an early order (SPEC-FUN 2.1) */
+  funReady();   /* HB H16: SPEC-FUN 3.3 */
   if (G && radioSafe()) radioOpen(radioOverdue());
+}
+// HB H16 (SPEC-FUN 2.1): while the meter is full, an order may open once a second from FUN.EARLY s of wave time before
+// the call is due, at a frame where every other safe rule holds. A failed try changes nothing but the next try's time.
+function radioEarly() {
+  if (!(FUNS && FUNS.on && FUNS.bars >= FUNS.fill && G.wt < RAD.next && G.wt >= RAD.next - FUN.EARLY && RAD.clock >= FUNS.tryAt)) return false;
+  if (!radioSafe(true) || RAD.intro || (RAD.front && !RAD.front.order)) return false;
+  FUNS.tryAt = RAD.clock + FUN.TRY_MS;
+  return orderOpen(true);
 }
 // An open call, each frame: the opening clip 150 ms after opening (SPEC 2.3 step 5); then, unanswered, the time limit,
 // ticks and bar (2.7); answered, the end of the feedback flash and of the memory card (2.8).
 function radioTick(c) {
-  if (c.clipAt != null && RAD.clock - c.t0 >= c.clipAt) { c.clipAt = null; radioClip(c); }
+  if (c.clipAt != null && RAD.clock - c.t0 >= c.clipAt) { c.clipAt = null; if (c.ord) hqOpenLine(c); else radioClip(c); }   /* HB H16 */
   if (!RAD || RAD.call !== c) return;
   if (!c.answered) { radioTimer(c); return; }
   if (c.closeAt != null && RAD.clock >= c.closeAt) {
     c.closeAt = null;
-    if (c.next === 'card') radioCard(c);
+    if (c.next === 'card') { if (c.ord) hqCard(c); else radioCard(c); }   /* HB H16 */
     else if (c.next === 'away') { radioFinish(c); if (G) openPause(R_AWAY); }   // SPEC 2.10: no card, the pause box
     else radioFinish(c);
     return;
   }
-  if (c.phase === 'card') { const b = $('radio') && $('radio').querySelector('.rgbar i'); if (b) b.style.width = radioPct((c.cardEnd - RAD.clock) / RC.CARD_MS); }
+  if (c.phase === 'card') { const b = $('radio') && $('radio').querySelector('.rgbar i'); if (b) b.style.width = radioPct((c.cardEnd - RAD.clock) / (c.cardMs || RC.CARD_MS)); }   /* HB H16: an order's own card length */
 }
 const radioPct = f => (100 * Math.max(0, Math.min(1, f))).toFixed(2) + '%';
 // The deadline of an unanswered call on the radio clock (SPEC 2.7): hear and pic 8 s after the clip ends, read and say
 // 10 s after the answers go live; each replay adds its clip's ms; never more than CAP_MS after opening. The first call
 // ever has none (null).
 function radioDeadline(c) {
+  if (c.ord) return hqDeadline(c);   /* HB H16 (SPEC-FUN 2.8) */
   if (c.intro) return null;
   const base = c.clipEnd != null ? c.clipEnd + RC.HEAR_MS : c.live + RC.READ_MS;
   return Math.min(c.t0 + RC.CAP_MS, base + c.rep);
@@ -2892,7 +3004,7 @@ function radioTimer(c) {
 // number RAD.n+1. Returns null only after setting RAD.live = false: the radio is never live with nothing to ask (2.9).
 function radioPick() {
   const last = RAD.lastId, ok = it => !it.gone && it.asks < RC.MAXASK && it.id !== last;              // askable
-  if (RAD.front) { const f = RAD.front; RAD.front = null; if (ok(f.it)) return f; }                     // 1. cancelled word
+  if (RAD.front) { const f = RAD.front; RAD.front = null; if (ok(f.it)) return f.order ? {it: f.it, kinds: kindsFor(f.it, f.it.stage), must: f.must} : f; }   // 1. cancelled word (HB H16: an order that could not open again is asked as a normal call)
   const sched = RAD.deck.filter(it => it.at != null && ok(it)).sort((a, b) => a.at - b.at || a.ord - b.ord);
   const re = it => ({it, kinds: kindsFor(it, it.stage), must: it.stage === 're1' ? it.must : []});
   if (sched.length && sched[0].at <= RAD.n + 1) return re(sched[0]);                                    // 2. due re-ask or confirm
@@ -2910,7 +3022,8 @@ function kindsFor(it, stage) {
   const S = !!it.snd && !RAD.voiceDead, hr = S ? ['hear', 'read'] : ['read'];
   const alt = () => { RAD.alt ^= 1; return RAD.alt ? ['say', 'read'] : S ? ['hear', 'read'] : ['read', 'say']; };
   if (stage === 'first') return it.tier <= 3 ? (S ? (it.pic ? ['pic', 'hear', 'read'] : ['hear', 'read']) : ['read']) : it.tier === 4 ? hr : alt();
-  if (stage === 're1') { const k = it.lastKind; return !k || k === 'read' || ((k === 'hear' || k === 'pic') && !S) ? ['read'] : [k, 'read']; }
+  if (stage === 're1') { const k = it.lastKind; if (k === 'mark') return S ? ['pic', 'read'] : ['read'];   /* HB H16 (SPEC-FUN 2.11) */
+    return !k || k === 'read' || ((k === 'hear' || k === 'pic') && !S) ? ['read'] : [k, 'read']; }
   if (stage === 're2') return it.pic && S && it.lastKind !== 'pic' ? ['pic', 'read'] : ['read'];
   if (stage === 'confirm') return it.lastKind === 'say' ? hr : ['say', 'read'];
   return alt();   // recycle
@@ -2919,16 +3032,18 @@ function kindsFor(it, stage) {
 // Opening a call (SPEC 2.3), in one frame. forced: the call is overdue (2.2).
 function radioOpen(forced) {
   if (!RAD || !G || !API) return false;
+  if (FUNS && FUNS.on && FUNS.bars >= FUNS.fill && !RAD.intro && !(RAD.front && !RAD.front.order) && orderOpen()) return true;   /* HB H16 (SPEC-FUN 2.1) */
   for (let k = 0; k < 2; k++) {
     const p = radioPick(); if (!p) return false;                                 // 1. the radio has just gone idle
     const q = radioFit(p, API.ask(p.it.id, p.kinds, p.must, []));               // 1. ask; 2. render and fit
     if (!q) { p.it.gone = true; continue; }                                      // dropped for this mission: pick again
     RAD.n++;                                                                     // 3. commit
+    const prio = !!FUNS && RAD.n === FUNS.prioN && !RAD.intro; if (FUNS && RAD.n === FUNS.prioN && RAD.intro) FUNS.prioN++;   /* HB H16: the priority call (SPEC-FUN 6.2) */
     const t0 = RAD.clock, clip = q.kind !== 'say', ms = q.ms > 0 ? q.ms : RC.MS_FALLBACK;
     const c = RAD.call = {it: p.it, kinds: p.kinds, must: p.must, q, kind: q.kind, n: RAD.n, cid: ++RAD.cidSeq, t0, live: t0 + RC.SLIDE_MS,
       saySeq: 0, answered: false, outcome: null, pick: null, dead: false, intro: RAD.intro, forced: !!forced,
       clipAt: clip ? RC.SQUELCH_MS : null, clipEnd: q.kind === 'hear' || q.kind === 'pic' ? t0 + RC.SQUELCH_MS + ms : null, lastRep: -1e9,
-      curEnd: null, rep: 0, tk: 0, phase: 'ask', closeAt: null, next: null, cardEnd: null};
+      curEnd: null, rep: 0, tk: 0, phase: 'ask', closeAt: null, next: null, cardEnd: null, prio};
     G.hold = true; simAcc = 0;
     if (forced) { IN.drag = IN.sp = IN.f = null; G.aim = G.place = G.sel = null; hideGhost(); slowWhileAiming(false); }
     const v = $('rveil'); if (v) v.hidden = false;
@@ -2988,7 +3103,9 @@ function radioRender(p, q) {
   else if (k === 'say') head = '<div>' + R_HEAD.say + '</div><div class="rmean">' + (q.emoji ? esc(q.emoji) + ' ' : '') + esc(q.mean) + '</div>';
   else head = R_HEAD[k] || '';
   pn.setAttribute('role', 'dialog'); pn.setAttribute('aria-label', 'Radio call'); pn.dataset.w = p.it.id;
-  pn.innerHTML = (RAD.intro ? '<p class="rintro">' + esc(R_INTRO) + '</p>' : '') +
+  const prio = !RAD.intro && !!FUNS && RAD.n + 1 === FUNS.prioN;   /* HB H16: the call about to open is the priority call */
+  pn.classList.remove('hqc'); pn.style.maxHeight = '';
+  pn.innerHTML = (RAD.intro ? '<p class="rintro">' + esc(R_INTRO) + '</p>' : prio ? '<p class="rintro">' + esc(FUN_TXT.PRIO) + '</p>' : '') +
     '<div class="rh"><div class="rq">' + head + '</div><button class="ib" id="rrep" aria-label="Hear it again"' + (k === 'say' ? ' hidden' : '') + '>' + R_REP + '</button></div>' +
     '<div class="rt">' + (RAD.intro ? '' : '<div class="rbar"><i style="width:100%"></i></div>') + '</div>' +
     '<div class="ra">' + q.opts.map((o, i) => '<button class="rb' + (k === 'pic' ? ' em' : '') + '" data-i="' + i + '" data-id="' + esc(o.id) + '"><span>' + esc(o.label) + '</span>' + (o.word ? '<small>' + esc(o.word) + '</small>' : '') + '</button>').join('') + '</div>';   // word: the English under a picture
@@ -3065,27 +3182,29 @@ function radioAnswer(i) {
   if (!c || !G || c.answered || c.phase !== 'ask') return false;
   if (RAD.clock < c.live + RC.GUARD_MS) return false;                            // slide-in and tap guard
   const o = c.q.opts[i]; if (!o) return false;
+  if (c.ord) return hqAnswer(c, i, o);   /* HB H16: an order's point (SPEC-FUN 2.9) */
   // F6: the say clip is the first thing the click does (API.say plays on the shared studio element, no await before)
   const r = o.right && c.kind === 'say' ? radioSay(c, false, false) : null;
   c.answered = true; c.phase = 'flash'; RAD.asked++; RAD.ups = 0;
   if (o.right) {
     c.outcome = 'right'; RAD.right++;
-    const before = G.sup, full = before >= SUP_MAX;
-    addSup(RC.PAY);
+    const pay = c.prio ? FUN.PRIO.PAY : RAD.pay, before = G.sup, full = before >= SUP_MAX;   /* HB H16: RAD.pay, the priority pay */
+    addSup(pay);
     let sooner = false;
-    const over = before + RC.PAY - SUP_MAX;                                       // C16: points over the cap
+    const over = before + pay - SUP_MAX;                                          // C16: points over the cap
     if (over > 0 && radioBoost(RC.OVER_CD * over)) sooner = true;
-    if (radioRun(true)) sooner = true;                                            // C15: 3 right in a row
+    if (funCombo(true)) sooner = true;                                            // C15 as the combo (SPEC-FUN 4) HB H16
+    funBar(c.prio);                                                               // the HQ meter (SPEC-FUN 2.1) HB H16
     radioMark(c, i);
     if (c.kind === 'hear' || c.kind === 'pic') { const rq = radioEl('.rq'); if (rq) rq.innerHTML = radioHe(c.q); }   // the word revealed
     if (r) { const rep = $('rrep'); if (rep) rep.hidden = false; duck(r.ms, 0); }
-    radioStatus((full ? 'Copy that. Supply full' : 'Copy that. +' + RC.PAY + ' supply') + (sooner ? ' \u00b7 Specials sooner' : ''));
+    radioStatus((full ? 'Copy that. Supply full' : FUN_TXT.PAY.replace('{n}', pay)) + (sooner ? ' \u00b7 Specials sooner' : ''));
     sfx('coin');
     c.closeAt = RAD.clock + (r ? Math.min(RC.RIGHT_MAX, Math.max(RC.RIGHT_MIN, r.ms + 300)) : RC.FLASH_MS); c.next = 'close';
     if (API) API.right(c.cid, c.it.id);
   } else {
     c.outcome = 'wrong'; c.pick = o.id;
-    radioRun(false); radioMissed(c);
+    funCombo(false); radioMissed(c);   /* HB H16 */
     radioMark(c, i);
     radioStatus('Not quite.');
     c.closeAt = RAD.clock + RC.FLASH_MS; c.next = 'card';
@@ -3101,8 +3220,8 @@ function radioTimeUp(c) {
   if (!c || !RAD || RAD.call !== c || c.answered) return;
   c.answered = true; c.phase = 'flash'; c.outcome = 'time'; c.pick = null;
   RAD.asked++; RAD.ups++;
-  radioRun(false); radioMissed(c);
-  radioMark(c, -1);
+  funCombo(false); radioMissed(c);   /* HB H16 */
+  if (c.ord) { FUNS.ordMiss++; FUNS.lastType = c.ord.type; hqMark(c, -1); } else radioMark(c, -1);
   radioStatus('Time\'s up.');
   c.closeAt = RAD.clock + RC.FLASH_MS; c.next = RAD.ups >= 2 ? 'away' : 'card';
   if (API) API.miss(c.cid, c.it.id);
@@ -3131,15 +3250,7 @@ function radioBoost(n) {
   for (const s of G.specials) if (s.cd > 0) { s.cd = Math.max(0, s.cd - n); if (s.cd === 0) s.ready = true; ch = true; }
   return ch;
 }
-// C15, the 3-in-a-row counter (SPEC 2.14): a right adds 1, and at RC.RUN the specials get RUN_CD sooner and the
-// counter goes back to 0; a wrong or a time-up resets it (cancel and voice-dead do not call this). True when a
-// special changed.
-function radioRun(ok) {
-  if (!ok) { RAD.run = 0; return false; }
-  if (++RAD.run < RC.RUN) return false;
-  RAD.run = 0;
-  return radioBoost(RC.RUN_CD);
-}
+// C15, SPEC's 3-in-a-row counter, is RAD.combo now: funCombo in 61-hq.js (SPEC-FUN 4) HB H16.
 // This mission's missed words, most recent first, no repeats (the result's "Practice these", SPEC 6.4).
 function radioMissed(c) {
   const id = c.it.id; RAD.missed = [id].concat(RAD.missed.filter(x => x !== id));
@@ -3161,6 +3272,7 @@ function radioMark(c, i) {
 function radioFinish(c) {
   if (!RAD || !c) return;
   if (RAD.call === c) RAD.call = null;
+  if (c.ord) { hqClear(); hqLand(c); if (c.ord.first && c.outcome && API) API.btPut({tut: {order: 1}}); }   /* HB H16: the order's close and landing (SPEC-FUN 2.8, 2.9) */
   radioHide(); unduck(); RAD.quiet = 0;
   if (G) G.hold = false;
   RAD.lastId = c.it.id;
@@ -3176,16 +3288,18 @@ function radioHide() {
   if (p) { p.hidden = true; p.innerHTML = ''; delete p.dataset.w; }
   if (v) v.hidden = true;
   if (t) t.classList.remove('rad');
+  if (p) { p.classList.remove('hqc'); p.style.maxHeight = ''; }   /* HB H16 */
 }
-// SPEC 2.12, verbatim.
+// SPEC 2.12. The voice stops for an answered call too (X78): on the card of a missed order HQ's word began after the page was hidden.
 function radioCancel() {
   if (!RAD) return;
   const c = RAD.call;
   if (c) {
     RAD.call = null;
+    if (API) API.stop();
     if (!c.answered) {
-      if (API) API.stop();
       RAD.n--; RAD.front = {it: c.it, kinds: c.kinds, must: c.must};
+      if (c.ord) { RAD.front.order = true; if (FUNS) FUNS.bars = FUNS.fill; hqClear(); }   /* HB H16 (SPEC-FUN 2.11) */
       if (G) RAD.next = G.wt;
     } else radioFinish(c);
     radioHide(); unduck(); RAD.quiet = 0;
@@ -3253,20 +3367,1126 @@ function radioResult() {
   const L = [];
   if (RAD.asked > 0) L.push('\ud83d\udcfb Radio: ' + RAD.right + ' of ' + RAD.asked + ' right');
   else if (RAD.quietDue) L.push('\ud83d\udcfb Radio was quiet: your words were due for a check.');
+  const F = G && G.fun, H = [];   /* HB H16: medal, rules, rank (SPEC-FUN 1.5); these hold HTML of their own */
+  if (F) {
+    if (F.m) L.push(FUN_TXT.MEDAL[F.m] + (F.best ? FUN_TXT.NEW_BEST : '')); else if (F.hint) L.push(FUN_TXT.HINT);
+    if (F.first) L.push(FUN_TXT.RULES);
+    if (F.up >= 1) H.push(L.length);
+  }
   if (RAD.right > 0) L.push('\u2b50 +' + 3 * RAD.right + ' stars');
+  if (F && F.daily && F.daily.stars > 0) { L.push(FUN_TXT.DAILY_RES.replace('{s}', F.daily.stars)); if (F.daily.run >= 2) L.push(FUN_TXT.ROW.replace('{run}', F.daily.run)); }
   if (bk.stamp) L.push('\u2705 Play stamp earned.');
   for (const x of Array.isArray(bk.badges) ? bk.badges : []) if (x && x.name) L.push((x.e ? x.e + ' ' : '') + 'New badge: ' + x.name);
   const ch = RAD.missed.slice(0, 3).map(id => [id, RAD.mq && RAD.mq[id]]).filter(x => x[1]);
   if (!L.length && !ch.length) return '';
-  let h = '<div class="rres">' + L.map(t => '<p class="rline">' + esc(t) + '</p>').join('');
+  let h = '<div class="rres">' + L.map((t, j) => (H.includes(j) ? '<p class="rline">' + funRankLine(FUN_TXT.RANK_UP, F.up) + '</p>' : '') + '<p class="rline">' + esc(t) + '</p>').join('') +
+    (H.includes(L.length) ? '<p class="rline">' + funRankLine(FUN_TXT.RANK_UP, F.up) + '</p>' : '');
   if (ch.length) h += '<p class="rline">Practice these:</p><div class="rchips">' + ch.map(([id, w]) =>
     '<button class="rchip" data-id="' + esc(id) + '"><span class="rche" dir="rtl" lang="he">' + esc(w.he) + '</span><span class="rcm">' + esc(w.mean) + '</span><span class="rcs"><span aria-hidden="true">\ud83d\udd0a</span><small>hear</small></span></button>').join('') + '</div>';   // the speaker sign with its word under it, in the same chip (no sign stands alone)
   return h + '</div>';
 }
+/* === 61-hq.js === */
+/* ============================================================================================================
+   The fun layer (notes/battle/SPEC-FUN.md 13, H14): HQ orders and their 3 points, the HQ meter, the combo, radio
+   medals and ranks, the priority call, the mission of the day and the heavy vehicle. A new file with no TD
+   original: battle/make_src.py never writes it and battle/SOURCE.txt lists it under [new]. Its numbers and strings
+   are FUN and FUN_TXT (00-fun.js, H13); its styles are css/41-hq.css (H15).
+
+   Built in steps:
+   - A-F-B1 (this skeleton): every name the S20-S30 lines in the copied TD files call, as a no-op with its final
+     signature, so the patched copies build and run. With these bodies nothing of the fun layer shows or pays yet:
+     no daily is offered, no medal is given, the meter ring and the combo chip stay hidden. The heavy vehicle
+     itself is data and wave code in the copies (S20-S22, S25, S26), so it already drives in the last wave of
+     Missions 5-12; its warning, its big bar and its reward came with A-F-B3.
+   - A-F-B2 (built): the meter (funStart, funReady, hudMeterHtml, hudMeter), the combo (funComboOn, funCombo, funBar,
+     hudCombo), medals and ranks (funFinish, funPoints, funRank, funRankHtml, funPipHtml), the priority call
+     (funPrio), the unlocks (funUnlocked). Nothing calls funStart, funReady, funCombo or funBar yet: the radio's hooks
+     (H16 in 60-radio.js) are A-F-B4's, so in the game FUNS stays null and nothing of this shows or pays until then.
+   - A-F-B3 (built): the power-ups' effects (funLand, funStep) and the heavy vehicle (funHeavyWarn, funHeavyDown,
+     bigBar). The heavy vehicle's banner, big bar and reward show in the game from this step on. Nothing calls
+     funLand yet (radioFinish, H16, A-F-B4), and rule 13 of radioSafe, which reads FUNS.warnEnd, is A-F-B4's too.
+   - A-F-B4 (built): HQ orders (funSpots, funPickType, orderOpen, radioPickMark, hqRender, hqVoice, hqSay, hqPlace,
+     hqAnswer, hqCard, hqCardFit, hqClear, hqLand) and the radio hooks in 60-radio.js (H16). From this step the meter,
+     the combo chip, the priority call, the orders and the result's medal lines show in the game.
+   - A-F-B5 (built): the mission of the day (funDay, funDaily, funDck, funDailyHtml, funTodayHtml, funLeft, funBack) and
+     the reveal and reward blocks (funRvKeys, funRvHtml, funRewHtml). From this step Battle home shows the daily block, a
+     briefing its reveal blocks and a first win its "New:" blocks. The API is v:2 from this step too (H17, in 95-mount.js).
+
+   Rules for every body written here: frame-driven only, no timers (the build's guards); every random draw through
+   funRng (00-fun.js), never G.rng, so the battle's own sequence is the same with or without the fun layer
+   (SPEC-FUN 6.1, gate B12, T102); no localStorage outside 01-save.js.
+   ============================================================================================================ */
+let FUNS = null;   // this battle's fun state (funStart; SPEC-FUN 3.3); null outside a battle and with FUN_OFF
+
+/* ---------- battle state and the HQ meter (SPEC-FUN 3.3) ---------- */
+const funUnlocked = t => SAVE.stars[FUN.UNLOCK[t]] > 0;   // won Mission 2, 4, 6 (SPEC-FUN 2.2, 6.3)
+// The last line of radioStart (H16, A-F-B4). RAD.pay is what a right answer to a normal call sends this battle.
+function funStart() {
+  RAD.pay = G.opt.mod === 'pay3' ? FUN.PAY3 : RC.PAY;
+  if (FUN_OFF) { FUNS = null; hudMeter(); return; }
+  FUNS = {on: false, fill: G.opt.mod === 'hq3' ? FUN.HQ3 : FUN.FILL, bars: 0, lastType: null, ordMiss: 0, noSpot: 0,
+    smokes: [], warnEnd: 0, prioN: -1, tryAt: 0, ready: false, readyAt: 0, rng: funRng((G.seed ^ 0x51f3) >>> 0)};
+  FUNS.on = !HQ_OFF && RAD.live && (G.opt.mission == null || G.opt.mission >= FUN.FROM) && FUN.TYPES.some(funUnlocked) &&
+    RAD.deck.filter(it => it.mk).length >= 3;   // orders this battle (SPEC-FUN 2.1)
+  const un = FUN.TYPES.filter(funUnlocked);   // the turn starts at the newest unlocked type (SPEC-FUN 2.2, P5)
+  if (un.length) FUNS.lastType = FUN.TYPES[(FUN.TYPES.indexOf(un[un.length - 1]) + FUN.TYPES.length - 1) % FUN.TYPES.length];
+  if (!HQ_OFF && RAD.live) funPrio();   // SPEC-FUN 6.2 (none in Mission 1)
+  hudMeter();
+}
+// radioFrame (H16), after the early-order try: could an order open now? Asked once a second while the meter is full. It
+// looks for the points orderOpen would take (its type, else smoke; before the call is due 2 of them live, X73) and draws
+// nothing from FUNS.rng; the safe-moment rules are not asked.
+function funReady() {
+  if (!FUNS) return;
+  if (!FUNS.on || FUNS.bars < FUNS.fill || RAD.call) { FUNS.ready = false; return; }
+  if (RAD.clock < FUNS.readyAt) return;
+  FUNS.readyAt = RAD.clock + FUN.TRY_MS;
+  const s = cv.getBoundingClientRect().width / W, no = () => 0; let t = funPickType(), pts = funSpots(t, s, no);
+  if (pts.length < 3 && t !== 'smoke') pts = funSpots(t = 'smoke', s, no);
+  FUNS.ready = pts.length === 3 && (G.wt >= RAD.next || t === 'repair' || pts.filter(p => p.k).length >= FUN.LIVE) &&
+    RAD.deck.some(it => it.mk && !it.gone && it.asks < RC.MAXASK);
+}
+/* ---------- HQ's choice of power-up and the 3 points of an order (SPEC-FUN 2.2, 2.3; A-F-B4) ---------- */
+const funGroundFoes = () => G.foes.filter(f => !f.dead && !f.air && onOpenGround(f));   // enemies on open ground (11-foes.js:4)
+function funUseful(t) {
+  if (t === 'smoke') return true;
+  if (t === 'repair') return G.gates.some(g => g.open || g.hp < g.max * FUN.REPAIR_AT);
+  return funGroundFoes().length >= FUN.AIR_AT;                                          // enough of them in the open (1 since X70)
+}
+// HQ picks, the player never chooses (D11). A gate that is down brings engineers, unless the last order was engineers;
+// else the next useful unlocked type after the last one. FUNS.lastType moves on at an order's outcome, not at its opening.
+function funPickType() {
+  if (funUnlocked('repair') && G.gates.some(g => g.open) && FUNS.lastType !== 'repair') return 'repair';
+  const k = FUN.TYPES.indexOf(FUNS.lastType);
+  for (let j = 1; j <= FUN.TYPES.length; j++) { const t = FUN.TYPES[(k + j) % FUN.TYPES.length]; if (funUnlocked(t) && funUseful(t)) return t; }
+  return 'smoke';
+}
+const funNear = (x, y, P) => { for (let i = 0; i + 1 < P.length; i++) if (segNear(x, y, P[i].x, P[i].y, P[i + 1].x, P[i + 1].y).d < FUN.PATH) return true; return false; };
+// The static checks of a point (world units). r: clearance from homes, rg: from greenhouses (P12).
+function funGround(x, y, r, rg) {
+  if (y > FENCE.y - FENCE.h - FUN.FENCE_UP && y < FENCE.y + FUN.FENCE_DOWN) return false;     // fence, posts, gate blocks
+  if (G.gates.some(g => dist(x, y, g.x, FENCE.y - 7) < FUN.GATE_CLEAR)) return false;          // the gates
+  if (touchesHome(x, y, r)) return false;                                                       // homes
+  if ((G.map.noBuild || []).some(b => dist(x, y, clamp(x, b[0], b[0] + b[2]), clamp(y, b[1], b[1] + b[3])) < rg)) return false;   // greenhouses
+  if (dist(x, y, G.base.x, G.base.y) < FUN.OUTPOST) return false;                               // the outpost
+  if (G.props.some(p => /^[hbp]/.test(p.n) && dist(x, y, p.x, p.y) < FUN.PROP)) return false;   // houses, buildings, poles
+  return funNear(x, y, [{x: 0, y: G.map.laneY}, {x: W, y: G.map.laneY}]) || G.gates.some(g => funNear(x, y, G.south[g.id].P));   // the lane or a route on our side
+}
+const funFree = (x, y) => !G.units.some(u => !u.dead && dist(x, y, u.x, u.y) < FUN.UNIT)    // positions
+  && !G.sites.some(q => q.active && dist(x, y, q.x, q.y) < FUN.SHAFT);                      // tunnel shafts
+function funPick(list, first, sep) {   // greedy: 3 points at least sep apart, sorted left to right, or null
+  const out = first ? [first] : [];
+  for (const c of list) { if (out.length === 3) break; if (out.every(p => dist(p.x, p.y, c.x, c.y) >= sep)) out.push(c); }
+  return out.length === 3 ? out.sort((a, b) => a.x - b.x) : null;
+}
+// [] or 3 points, left to right, for type ty at s CSS px a unit. .named: the index HQ must name, or -1 (the question's
+// own right answer). rr: the draw for ties and the tier-2 name (FUNS.rng; funReady passes one that draws nothing).
+function funSpots(ty, s, rr = FUNS.rng) {
+  const m = FUN.TAP / 2 / s, sep = (s < FUN.SMALL ? FUN.SEP_S : FUN.SEP) / s, near = Math.max(FUN.DECOY, sep * FUN.DECOY_K);
+  const rg = Math.max(FUN.CLEAR, m + FUN.M_PAD, ty === 'air' ? FUN.R.air + FUN.AIR_HOME : 0);  // greenhouses: the marker, the strike
+  const r = Math.max(rg, ty === 'smoke' ? FUN.R.smoke : 0);                                   // homes: also the smoke cloud (P12)
+  if (ty === 'repair') {                                                                      // engineers: one point per gate (P2), each clear of the ones before it
+    const out = [];
+    for (const g of G.gates.slice().sort((a, b) => a.x - b.x)) {
+      let best = null;
+      for (let y = FENCE.y + FUN.FENCE_DOWN; y <= H - m; y += FUN.GRID) for (let x = Math.ceil(m); x <= W - m; x += FUN.GRID) {
+        const far = dist(x, y, g.x, FENCE.y - 7); if (far > FUN.GATE_FAR || !funGround(x, y, r, rg) || !funNear(x, y, G.south[g.id].P) || !funFree(x, y) || out.some(p => dist(x, y, p.x, p.y) < sep)) continue;
+        const d = dist(x, y, g.x, FENCE.y + FUN.FENCE_DOWN) + (far > FUN.GATE_NEAR ? 1e3 : 0);  // just south of the gate; farther down its route only where no place near it is free
+        if (!best || d < best.d) best = {x, y, d, g};
+      }
+      if (!best) return [];
+      out.push(best);
+    }
+    const need = g => g.open ? -1 : g.hp / g.max;                                             // an open gate first, else the lowest share
+    out.named = out.indexOf(out.slice().sort((a, b) => need(a.g) - need(b.g))[0]);
+    return out;
+  }
+  const foes = G.foes.filter(f => !f.dead && !f.air), open = funGroundFoes(), cand = [];
+  if (!open.length) return [];                                                                // nobody in the open: no smoke, no strike
+  for (let y = G.map.stripTop + 4; y <= H - m; y += FUN.GRID) for (let x = Math.ceil(m); x <= W - m; x += FUN.GRID) {
+    if (!funGround(x, y, r, rg) || !funFree(x, y)) continue;
+    let k = 0, kd = 0, k2 = 0;
+    for (const f of open) { const d = dist(x, y, f.x, f.y); if (d < FUN.R[ty]) k++; if (d < near) kd++; }   // live: k > 0
+    for (const f of foes) if (dist(x, y, f.x, f.y) < FUN.NEAR) k2++;                          // near enemies
+    if (k2) cand.push({x, y, k, kd, k2, j: rr()});
+  }
+  cand.sort((a, b) => b.k - a.k || b.k2 - a.k2 || a.j - b.j);
+  if (!cand.length || !cand[0].k) return [];
+  const t1 = funPick(cand.filter(c => c.k >= Math.max(1, Math.ceil(cand[0].k / 2))), null, sep);   // tier 1: 3 live points
+  if (t1) { t1.named = -1; return t1; }
+  const t2 = funPick(cand.filter(c => c !== cand[0] && c.kd), cand[0], sep);                  // tier 2: the best live point and 2 near an enemy in the open
+  if (!t2) return [];
+  const live = t2.map((p, i) => p.k ? i : -1).filter(i => i >= 0);
+  t2.named = live[Math.floor(rr() * live.length)];                                              // HQ names a live point
+  return t2;
+}
+
+/* ---------- an HQ order: opening, panel, points, voice, card (SPEC-FUN 2.5-2.11; A-F-B4) ---------- */
+// In radioOpen's first line (H16) when the meter is full, and from the early try in radioFrame. True when an order
+// opened; false leaves everything as it was (a normal call follows in the same frame). early: before the call is due; a smoke
+// or air order then waits until 2 of its points have an enemy (FUN.LIVE, X73), so that the word and not the map tells which.
+function orderOpen(early) {
+  if (!FUNS || !RAD || !G || !API) return false;
+  const s = cv.getBoundingClientRect().width / W;
+  if (!(s > 0)) return false;
+  let type = funPickType(), pts = funSpots(type, s);
+  if (pts.length < 3 && type !== 'smoke') { type = 'smoke'; pts = funSpots(type, s); }       // D4
+  if (pts.length < 3) { FUNS.noSpot++; return false; }
+  if (early && type !== 'repair' && pts.filter(p => p.k).length < FUN.LIVE) return false;
+  const p = radioPickMark(); if (!p) return false;
+  const q = API.ask(p.it.id, ['mark'], p.must, []);
+  if (!q || !Array.isArray(q.opts) || q.opts.length !== 3) {
+    p.it.mk = false; if (p.order) RAD.front = {it: p.it, kinds: kindsFor(p.it, p.it.stage), must: p.must}; return false; }
+  let named = q.opts.findIndex(o => o.right);
+  if (named < 0) { p.it.mk = false; if (p.order) RAD.front = {it: p.it, kinds: kindsFor(p.it, p.it.stage), must: p.must}; return false; }   // AFB4-C10: as a null ask
+  if (pts.named >= 0 && pts.named !== named) { [q.opts[named], q.opts[pts.named]] = [q.opts[pts.named], q.opts[named]]; named = pts.named; }   // 2.3
+  // commit as SPEC 2.3 step 3
+  RAD.n++;
+  const t0 = RAD.clock, first = !(API.bt() && API.bt().tut && API.bt().tut.order);
+  const ord = {type, pts, named, tap: null, text: false, first, live: false, lineEnd: null, sw: null, pos: '', duckEnd: 0};
+  const c = RAD.call = {it: p.it, kinds: ['mark'], must: p.must, q, kind: 'mark', n: RAD.n, cid: ++RAD.cidSeq, t0, live: t0 + RC.SLIDE_MS,
+    saySeq: 0, answered: false, outcome: null, pick: null, dead: false, intro: false, forced: false, prio: false,
+    clipAt: null, clipEnd: null, lastRep: -1e9, curEnd: null, rep: 0, tk: 0, phase: 'ask', closeAt: null, next: null, cardEnd: null, cardMs: RC.CARD_MS, ord};
+  G.hold = true; simAcc = 0;
+  IN.drag = IN.sp = IN.f = null; G.aim = G.place = G.sel = null; hideGhost(); slowWhileAiming(false);   // the map is the order's now
+  const v = $('rveil'); if (v) v.hidden = false;
+  const tr = $('tray'); if (tr) tr.classList.add('rad');
+  FUNS.bars = 0; FUNS.ready = false; const st = $('stage'); if (st) st.classList.add('ord');
+  if (RAD.n === FUNS.prioN) FUNS.prioN++;                                                      // 6.2: the next call takes it
+  hqRender(c);
+  sfx('squelch'); hqVoice(c);                                                                  // 2.7, 2.10
+  RAD.next = G.wt + RC.EVERY;
+  return true;
+}
+// radioPick (SPEC 4.3) restricted to words with it.mk, kind mark. Unlike radioPick it never sets RAD.live.
+function radioPickMark() {
+  const last = RAD.lastId, ok = it => it.mk && !it.gone && it.asks < RC.MAXASK && it.id !== last;
+  if (RAD.front && RAD.front.order) { const f = RAD.front; RAD.front = null; if (ok(f.it)) return f; }
+  const mark = it => ({it, kinds: ['mark'], must: it.stage === 're1' ? it.must : []});
+  const sched = RAD.deck.filter(it => it.at != null && ok(it)).sort((a, b) => a.at - b.at || a.ord - b.ord);
+  if (sched.length && sched[0].at <= RAD.n + 1) return mark(sched[0]);
+  const nx = RAD.deck.find(it => it.asks === 0 && ok(it)); if (nx) return mark(nx);
+  const rc = RAD.deck.filter(it => it.at == null && ok(it)).sort((a, b) => a.asks - b.asks || a.lastN - b.lastN);
+  if (rc.length) { rc[0].stage = 'recycle'; return mark(rc[0]); }
+  return sched.length ? mark(sched[0]) : null;
+}
+const hqType = c => FUN_TXT.TYPE[c.ord.type] || '';
+// The order's panel (SPEC-FUN 2.9) and its 3 points (2.3). The panel has SPEC's rows: head with replay, bar, and one
+// line instead of the 3 answers. A text order's head is the word itself (2.10, hqText).
+function hqRender(c) {
+  const pn = $('radio'), o = c.ord, q = c.q; if (!pn) return;
+  pn.setAttribute('role', 'dialog'); pn.setAttribute('aria-label', 'Radio call'); pn.dataset.w = c.it.id;
+  pn.classList.remove('hqc'); pn.style.maxHeight = '';
+  pn.innerHTML = '<div class="rh"><div class="rq">' + esc(FUN_TXT.HEAD.replace('{t}', hqType(c))) + '</div>' +
+    '<button class="ib" id="rrep" aria-label="Hear it again">' + R_REP + '</button></div>' +
+    '<div class="rt">' + (o.first ? '' : '<div class="rbar"><i style="width:100%"></i></div>') + '</div>' +
+    '<div class="ra"><p class="rord">' + esc(o.first ? FUN_TXT.FIRST_LINE : FUN_TXT.LINE) + '</p></div>';
+  pn.hidden = false;
+  const rep = $('rrep'); if (rep) rep.onclick = () => hqReplay();
+  const mk = $('hqmk');
+  if (mk) {
+    mk.innerHTML = o.pts.map((p, i) => { const op = q.opts[i] || {};
+      return '<button class="mk" data-i="' + i + '" data-id="' + esc(op.id) + '" aria-label="' + esc(FUN_TXT.POINT.replace('{n}', i + 1).replace('{e}', op.word || '')) + '"><span>' + esc(op.label || '') + '</span><small>' + esc(op.word || '') + '</small></button>'; }).join('');   // word: the English of the picture
+    mk.querySelectorAll('.mk').forEach((b, i) => { b.onclick = () => radioAnswer(i); });
+    mk.hidden = false;
+    mk.querySelectorAll('.mk span').forEach(s => { if (s.offsetWidth > 40) s.classList.add('two'); });   // a picture made of two (an apple and a pear: "difference") is drawn smaller, so that it stays inside its round point
+  }
+  hqPlace(c);
+}
+// A text order (SPEC-FUN 2.10): the head shows the Hebrew word with its transliteration, no replay, the text line.
+function hqTextHead(c) {
+  const pn = $('radio'); if (!pn) return;
+  const rq = pn.querySelector('.rq'); if (rq) rq.innerHTML = radioHe(c.q);
+  const rep = $('rrep'); if (rep) rep.hidden = true;
+  const ln = pn.querySelector('.rord'); if (ln) ln.textContent = FUN_TXT.TEXT_LINE.replace('{t}', hqType(c));
+}
+// Audio or text from the start (SPEC-FUN 2.10). An audio order plays HQ's line 150 ms after opening (radioTick); the
+// duck starts with the order and covers the whole estimated line.
+function hqVoice(c) {
+  const o = c.ord, t = API.hqText ? API.hqText(o.type) : null, hms = t && t.ms > 0 ? t.ms : 0;
+  if (c.it.snd && !RAD.voiceDead && hms > 0) {
+    const ms = hms + 100 + (c.q.ms > 0 ? c.q.ms : RC.MS_FALLBACK);
+    c.clipAt = RC.SQUELCH_MS; o.lineEnd = c.t0 + RC.SQUELCH_MS + ms;
+    duck(ms, RC.SQUELCH_MS); o.duckEnd = RAD.clock + RC.SQUELCH_MS + ms + RC.DUCK_PAD;
+  } else { o.text = true; hqTextHead(c); }
+}
+// HQ's line: the frame clip, then the word (API.hqSay). The token rule of SPEC 2.7: only the newest chain of the open,
+// unanswered order may move its line end or switch it to text. ms: what this chain adds.
+function hqSay(c, slow) {
+  if (!API || !API.hqSay) return null;
+  const o = c.ord, h = API.hqSay(o.type, c.q.id, !!slow) || {}, tok = {mid: MID, cid: c.cid, seq: ++c.saySeq};
+  const ms = Number.isFinite(h.ms) && h.ms > 0 ? h.ms : 0;
+  if (h.studio === true && h.done && typeof h.done.then === 'function') {
+    o.live = true;
+    const end = () => { if (RAD && RAD.call === c && c.saySeq === tok.seq) o.live = false; };
+    h.done.then(v => { end(); hqDone(tok, v); }, () => { end(); hqDone(tok, false); });
+    duck(ms, 0); o.duckEnd = RAD.clock + ms + RC.DUCK_PAD;
+  }
+  return {ms, studio: h.studio === true};
+}
+function hqDone(tok, v) {
+  if (!ROOT || tok.mid !== MID || !RAD || !RAD.call || RAD.call.cid !== tok.cid || tok.seq !== RAD.call.saySeq) return;
+  const c = RAD.call; if (!c.ord || c.answered) return;
+  try { if (v === true) c.ord.lineEnd = Math.max(c.ord.lineEnd || 0, RAD.clock); else hqToText(c); }
+  catch (e) { if (API) API.fail(e); }
+}
+// The opening line, 150 ms after opening (from radioTick). No studio chain: the order becomes a text order at once.
+function hqOpenLine(c) {
+  const r = hqSay(c, false);
+  if (!r || !r.studio) { hqToText(c); return; }
+  c.ord.lineEnd = RAD.clock + r.ms;
+}
+// A dead voice in the middle of an order (SPEC-FUN 2.10): it goes on as a text order; the markers stay.
+function hqToText(c) {
+  const o = c.ord; RAD.voiceDead = true;
+  if (o.text || c.answered) return;
+  o.text = true; o.sw = RAD.clock; o.live = false; c.clipAt = null;
+  hqTextHead(c);
+}
+// The deadline on the radio clock (SPEC-FUN 2.8), or null for the first order ever.
+function hqDeadline(c) {
+  const o = c.ord; if (o.first) return null;
+  const cap = c.t0 + FUN.ORD_CAP_MS;
+  if (o.sw != null) return Math.min(o.sw + FUN.ORD_TEXT_MS, cap);
+  if (o.text) return Math.min(c.live + FUN.ORD_TEXT_MS, cap);
+  return Math.min(cap, (o.lineEnd != null ? o.lineEnd : c.t0 + RC.SQUELCH_MS) + FUN.ORD_MS + c.rep);
+}
+// The replay button: HQ's whole line again (slow on a second tap within 4 s); on an unanswered order it adds its ms to
+// the deadline, still capped. A text order: the word alone on its card. API.hqSay runs inside the click (F6).
+function hqReplay() {
+  const c = RAD && RAD.call; if (!c || !c.ord || !G) return;
+  const slow = RAD.clock - c.lastRep < RC.SLOW_TAP_MS; c.lastRep = RAD.clock;
+  if (c.ord.text) { if (c.answered && API) { const r = API.say(c.q.id, slow) || {}; duck(r.ms > 0 ? r.ms : RC.MS_FALLBACK, 0); } return; }
+  const r = hqSay(c, slow); if (!r) return;
+  if (!c.answered) { if (!r.studio) { hqToText(c); return; } c.rep += r.ms; }
+}
+// Each frame while an order is open (radioFrame): the points follow the canvas; the duck is held while HQ's line plays.
+function hqFrame(c) {
+  hqPlace(c);
+  const o = c.ord;
+  if (o.live && RAD.clock > o.duckEnd - 300) { duck(600, 0); o.duckEnd = RAD.clock + 600 + RC.DUCK_PAD; }
+}
+// The phone was turned while an order stands, and the map is smaller now: points that were far enough apart would lie on
+// each other. Each goes aside by half of what is missing, along their line; where the edge of the stage is in the way, across it
+// (X78). The help still lands at the point itself. ps: [left, top] of the 44 px buttons, changed in place.
+function hqApart(ps, sr) {
+  const T = FUN.TAP, far = T + 1, end = [Math.max(0, sr.width - T), Math.max(0, sr.height - T)];
+  const go = (p, x, y) => { p[0] = clamp(p[0] + x, 0, end[0]); p[1] = clamp(p[1] + y, 0, end[1]); };
+  for (let n = 0, ok = false; n < 40 && !ok; n++) { ok = true;
+    for (let i = 1; i < ps.length; i++) for (let j = 0; j < i; j++) { const a = ps[i], b = ps[j];
+      let x = a[0] - b[0], y = a[1] - b[1], d = Math.hypot(x, y); if (d >= far - .1) continue;
+      ok = false; const m = (far - d) / 2, u = d ? [x / d, y / d] : [1, 0]; go(a, u[0] * m, u[1] * m); go(b, -u[0] * m, -u[1] * m);
+      d = (a[0] - b[0]) * u[0] + (a[1] - b[1]) * u[1]; if (n < 9 || d >= far - .5) continue;
+      const v = Math.sqrt(far * far - d * d) / 2, w = u[0] < 0 ? -1 : 1; go(a, -u[1] * w * v, u[0] * w * v); go(b, u[1] * w * v, -u[0] * w * v); } }
+  for (const p of ps) for (const k of [0, 1]) p[k] = Math.round(p[k] * 100) / 100;
+}
+// The markers' places (SPEC-FUN 2.3): world points to CSS px inside #stage, written only when they changed.
+function hqPlace(c) {
+  c = c || (RAD && RAD.call); if (!c || !c.ord) return;
+  const mk = $('hqmk'), cvv = cv, st = $('stage'); if (!mk || !cvv || !st) return;
+  const cr = cvv.getBoundingClientRect(), sr = st.getBoundingClientRect(), s = cr.width / W;
+  const ps = c.ord.pts.map(p => [Math.round((cr.left - sr.left + p.x * s - FUN.TAP / 2) * 100) / 100, Math.round((cr.top - sr.top + p.y * s - FUN.TAP / 2) * 100) / 100]);
+  hqApart(ps, sr);
+  const key = ps.join(';'); if (key === c.ord.pos) return;
+  c.ord.pos = key;
+  const bs = [...mk.querySelectorAll('.mk')]; bs.forEach((b, i) => { if (ps[i]) { b.style.left = ps[i][0] + 'px'; b.style.top = ps[i][1] + 'px'; } });
+  if (bs.length === 3 && ps.length === 3) hqWords(bs, ps, sr);
+  if (c.phase === 'card') hqCardFit();   // turned while the card stands: its cap follows the points (X78)
+}
+// The word of each point's picture (a picture never stands alone): above it, where no finger hides it; or below it, right or left of
+// it where it would lie on another point or word, under the panel or outside the stage. On each side it can slide along the point,
+// also a little past its ends, and stand a little farther off: the points of a small phone are only 46 px apart. Every arrangement
+// of the three words is tried, and the one with the least in the way counts; where all of them touch something (long words round
+// points that lie close together), once more in small steps, up to 28 px off, or 7 px over the edge of its own point (never over the
+// picture in it). A word that stands off has a short line to its own point (.mk small::after). bs: the buttons; ps: their places; sr: the stage's box.
+function hqWords(bs, ps, sr) {
+  const T = FUN.TAP, pn = $('radio'), pr = pn && !pn.hidden ? pn.getBoundingClientRect() : null, pan = pr ? [pr.left - sr.left, pr.top - sr.top, pr.width, pr.height] : [0, 0, 0, 0], low = Math.max(...ps.map(p => p[1]));
+  const over = (a, b) => Math.max(0, Math.min(a[0] + a[2], b[0] + b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[1] + a[3], b[1] + b[3]) - Math.max(a[1], b[1]));
+  const gap = (a, p) => Math.hypot(Math.max(0, p[0] + T / 2 - a[0] - a[2], a[0] - p[0] - T / 2), Math.max(0, p[1] + T / 2 - a[1] - a[3], a[1] - p[1] - T / 2)) - T / 2;   // from a word to a round point; less than 0: it lies on it
+  const size = bs.map(b => [Math.ceil(b.lastElementChild.getBoundingClientRect().width), b.lastElementChild.offsetHeight]);
+  const best = fine => {
+    const slide = (a, len, past) => fine ? [...Array(13).keys()].map(n => [a + past - len + (T - 2 * past + len) * n / 12, Math.abs(n - 6) * .025])   // [place, cost]
+      : [(T - len) / 2, 0, T - len, (T - len) / 4, (T - len) * .75, T - past, past - len].map((d, n) => [a + d, [0, .06, .06, .03, .03, .15, .15][n]]);   // the middle, the two ends, between, past the ends
+    const at = ps.map(([x, y], i) => { const [w, h] = size[i], l = [], X = slide(x, w, 16), Y = slide(y, h, 9);
+      for (let k = 0; k < 4; k++) for (const g of fine ? [1, 4, 7, 10, 13, 16, 19, 22, 25, 28, -7] : [1, 5, 9, 13, 17]) for (const [a, dear] of k < 2 ? X : Y) {   // k: above, below, right, left; g: how far off
+        const r = k < 2 ? [clamp(a, 1, Math.max(1, sr.width - w - 1)), k ? y + T + g : y - h - g, w, h] : [k === 2 ? x + T + g : x - w - g, a, w, h];
+        const lie = w * h - over(r, [0, 0, sr.width, sr.height]) + over(r, pan) + ps.reduce((n, p, j) => j === i ? n : n + Math.max(0, .5 - gap(r, p)) * 20, 0);   // how much of it lies where it must not
+        const own = Math.max(0, gap(r, ps[i])), far = ps.some((p, j) => j !== i && gap(r, p) < own);   // nearer to another point than to its own
+        l.push({k, r, lie, c: lie + [0, .2, .4, .4][k] + dear + (g < 0 ? .9 : g * .02) + (far ? .5 : 0) + (k === 1 && y === low ? .4 : 0)}); }   // a word below the lowest point would take room from the order's card
+      const free = l.filter(a => a.lie < .5); return (free.length ? free : l).sort((a, b) => a.c - b.c); });
+    let top = null;
+    for (const a of at[0]) { if (top && a.c >= top.c) break;
+      for (const b of at[1]) { if (top && a.c + b.c >= top.c) break; const ab = a.c + b.c + over(a.r, b.r); if (top && ab >= top.c) continue;
+        for (const d of at[2]) { if (top && ab + d.c >= top.c) break; const c = ab + d.c + over(a.r, d.r) + over(b.r, d.r); if (!top || c < top.c) top = {c, l: [a, b, d]}; } } }
+    return top; };
+  let t = best(false); if (t.c > 4) { const f = best(true); if (f.c < t.c) t = f; }   // more than 4: something lies on something
+  t.l.forEach(({k, r}, i) => { const s = bs[i].lastElementChild.style, set = (n, v) => s.setProperty(n, v.toFixed(1) + 'px'), a = ps[i], u = k < 2 ? 0 : 1;   // u 0: the line runs down or up from the word's side, 1: across
+    set('left', r[0] - a[0] - 2); set('top', r[1] - a[1] - 2);   // 2: the button's border
+    const from = Math.max(r[u], a[u] + 6), m = (from + Math.min(r[u] + r[u + 2], a[u] + T - 6)) / 2, e = Math.sqrt(Math.max(0, T * T / 4 - (m - a[u] - T / 2) ** 2)), v = 1 - u;   // m: where the line runs; e: how far the round point reaches there
+    const len = Math.max(0, k === 0 || k === 3 ? a[v] + T / 2 - e - r[v] - r[v + 2] : r[v] - a[v] - T / 2 - e), at = [m - r[u] - 1.5, k === 0 || k === 3 ? r[v + 2] : -len];
+    set('--lx', at[u]); set('--ly', at[v]); set('--lw', u ? len : 3); set('--lh', u ? 3 : len); });
+}
+// An order's answer (SPEC-FUN 2.9), from radioAnswer once the tap guard has passed: point i, option o. Right pays as a
+// right call (RAD.pay, C16 overflow and its boost) and adds 1 to the combo, but no bar and never " \u00b7 Specials sooner".
+function hqAnswer(c, i, o) {
+  const d = c.ord;
+  c.answered = true; c.phase = 'flash'; RAD.asked++; RAD.ups = 0; d.tap = i; d.live = false; c.clipAt = null;
+  FUNS.lastType = d.type;
+  if (o.right) {
+    c.outcome = 'right'; RAD.right++;
+    const before = G.sup; addSup(RAD.pay);
+    const over = before + RAD.pay - SUP_MAX; if (over > 0) radioBoost(RC.OVER_CD * over);
+    funCombo(true);
+    hqMark(c, i);
+    radioStatus(FUN_TXT.OK.replace('{t}', hqType(c)));
+    sfx('coin');
+    if (API) API.right(c.cid, c.it.id);
+  } else {
+    c.outcome = 'wrong'; c.pick = o.id; FUNS.ordMiss++;
+    funCombo(false); radioMissed(c);
+    hqMark(c, i);
+    radioStatus('Not quite.');
+    if (API) API.miss(c.cid, c.it.id);
+  }
+  unduck();
+  c.closeAt = RAD.clock + RC.FLASH_MS; c.next = 'card';
+  return true;
+}
+// The outcome on the points: the named one green; the tapped wrong one red. All disabled.
+function hqMark(c, i) {
+  const mk = $('hqmk'); if (!mk) return;
+  mk.querySelectorAll('.mk').forEach((b, j) => { b.disabled = true; if (j === c.ord.named) b.classList.add('ok'); else if (j === i) b.classList.add('no'); });
+}
+// The order card (SPEC-FUN 2.9), 900 ms after the outcome: HQ's whole line, its transliteration, what it meant; the
+// hook and the half-strength line after a miss; Got it with its drain bar. Capped so that it never covers a point.
+function hqCard(c) {
+  const pn = $('radio'); if (!pn) { radioFinish(c); return; }
+  const o = c.ord, q = c.q, L = (API && API.hqText ? API.hqText(o.type) : null) || {}, ok = c.outcome === 'right';
+  const hook = !ok && Array.isArray(q.hook) ? q.hook.filter(h => h && h.t) : [];
+  c.phase = 'card'; c.cardMs = ok ? FUN.ORD_CARD_OK_MS : RC.CARD_MS; c.cardEnd = RAD.clock + c.cardMs; c.closeAt = c.cardEnd; c.next = 'close';
+  pn.innerHTML = '<div class="rcard"><div class="rh"><div class="rq"><div class="rhe hq" dir="rtl" lang="he">' + esc((L.he ? L.he + ' ' : '') + q.he) + '</div></div>' +
+    '<button class="ib" id="rrep" aria-label="Hear it again">' + R_REP + '</button></div>' +
+    '<div class="rtr">' + esc((L.tr ? L.tr + ' ' : '') + q.tr) + '</div>' +
+    '<p class="rtm"><b>' + esc(FUN_TXT.MEAN.replace('{t}', hqType(c)).replace('{m}', q.mean)) + '</b></p>' +
+    (hook.length ? '<p class="rhook">' + hook.map(h => '<span' + (h.hot ? ' class="hot"' : '') + '>' + esc(h.t) + '</span>').join('') + '</p>' : '') +
+    (ok ? '' : '<p class="rnote">' + esc(c.outcome === 'wrong' ? FUN_TXT.HALF_TAP : FUN_TXT.HALF_TIME) + '</p>') +
+    '<button class="go" id="rgot">Got it</button><div class="rgbar"><i style="width:100%"></i></div></div>';
+  const rep = $('rrep'); if (rep) rep.onclick = () => hqReplay();
+  const got = $('rgot'); if (got) got.onclick = () => radioGotIt();
+  hqCardFit();
+  if (!ok) {   // a miss plays HQ's whole line again (a text order: the word)
+    if (o.text) { if (API) { const r = API.say(q.id, false) || {}; duck(r.ms > 0 ? r.ms : RC.MS_FALLBACK, 0); } }
+    else hqSay(c, false);
+  }
+}
+// The card's cap (SPEC-FUN 2.9, CR4): #radio never reaches up over the lowest point; above the cap it scrolls inside
+// and Got it sticks to its bottom (41-hq.css). Never lower than the tray's own height. Only points that lie over the panel's
+// own columns count: on a phone on its side the panel stands beside the map and may use the free column above it (X78).
+function hqCardFit() {
+  const pn = $('radio'), tr = $('tray'), mk = $('hqmk'); if (!pn || !tr) return;
+  pn.classList.add('hqc');
+  const pr = pn.getBoundingClientRect(), bs = mk ? [...mk.querySelectorAll('.mk,.mk small')].filter(b => { const r = b.getBoundingClientRect(); return r.right > pr.left && r.left < pr.right; }) : [];
+  if (!bs.length) { pn.style.maxHeight = ''; return; }
+  const tb = tr.getBoundingClientRect(), low = Math.max(...bs.map(b => b.getBoundingClientRect().bottom));
+  pn.style.maxHeight = Math.max(tb.height, tb.bottom - (low + 4)).toFixed(1) + 'px';
+}
+// The points and the order look away (an order's close or cancel).
+function hqClear() {
+  const mk = $('hqmk'); if (mk) { mk.hidden = true; mk.innerHTML = ''; }
+  const st = $('stage'); if (st) st.classList.remove('ord');
+  const pn = $('radio'); if (pn) { pn.classList.remove('hqc'); pn.style.maxHeight = ''; }
+}
+// From radioFinish: the power-up lands when the battle goes on (G set, no result). Right: the named point, full;
+// wrong: the tapped point, half; time's up: the named point, half.
+function hqLand(c) {
+  const o = c.ord; if (!G || G.result || !c.outcome) return;
+  const i = c.outcome === 'wrong' ? o.tap : o.named, p = o.pts[i];
+  if (p) funLand(o.type, p, c.outcome === 'right');
+}
+
+/* ---------- the combo (SPEC-FUN 4) ---------- */
+// The chip and its tips show only where the combo does something: with orders on, or with specials (P9).
+const funComboOn = () => !!FUNS && (FUNS.on || G.specials.length > 0);
+// In radioAnswer and radioTimeUp (H16, A-F-B4), in place of SPEC's 3-in-a-row counter. ok: a right answer. Never
+// reset at 3: every multiple of 3 gives each charging special RC.RUN_CD seconds. True when a special changed.
+function funCombo(ok) {
+  if (!ok) { RAD.combo = 0; return false; }
+  RAD.combo++; if (RAD.combo >= 2 && funComboOn()) tip(G.specials.length ? 'combo' : 'combohq');
+  return RAD.combo % RC.RUN === 0 && radioBoost(RC.RUN_CD);
+}
+// After funCombo, on a right answer to a normal call: 1 meter bar, 2 from 5 in a row, 2 for the priority call.
+function funBar(prio) {
+  if (!FUNS || !FUNS.on) return;
+  FUNS.bars = Math.min(FUNS.fill, FUNS.bars + (prio ? FUN.PRIO.BARS : RAD.combo >= FUN.X2_AT ? 2 : 1));
+  tip('hqmeter');
+}
+
+/* ---------- radio medals and ranks (SPEC-FUN 5) ---------- */
+const funPoints = () => Object.values(SAVE.md).reduce((a, b) => a + b, 0);   // medal points, 0 to 36
+const funRank = p => p > 0 ? FUN.RANK.reduce((r, t, j) => p >= t ? j : r, 0) : -1;   // index into FUN_TXT.RANKS; -1: no rank yet
+
+/* ---------- the priority call (SPEC-FUN 6.2) ---------- */
+// From funStart. The draw mixes the battle's seed, the day and the number of battle starts on this page, so a restart
+// can bring the surprise or take it away. FUNS.prioN: the number of the call that is the priority call, or -1.
+function funPrio() {
+  if (G.opt.mission === 0) return;   // never in Mission 1 (P9)
+  const r = funRng(G.seed ^ 0x51f3 ^ Math.imul(API.daily().d, 2654435761) ^ Math.imul(++FUN_TRIES, 40503));
+  FUNS.prioN = r() < FUN.PRIO.P ? FUN.PRIO.MIN + Math.floor(r() * (FUN.PRIO.MAX - FUN.PRIO.MIN + 1)) : -1;
+}
+
+/* ---------- the power-ups (SPEC-FUN 3.1) ---------- */
+// From radioFinish when an order closes (H16, A-F-B4). t: the type. p: the point it lands on, in world units: the
+// named point after a right answer or a time-up, the tapped point after a wrong one; for a repair p.g is the point's
+// gate. full: a right answer; else half strength. Each effect is a TD mechanic that exists already. What looks random
+// here uses rnd (Math.random), never G.rng (T102).
+function funLand(t, p, full) {
+  if (!FUNS || !p) return;
+  if (t !== 'repair' && !(Number.isFinite(p.x) && Number.isFinite(p.y))) return;   // a smoke screen or a strike needs a place: two numbers (X64)
+  if (t === 'smoke') { FUNS.smokes.push({x: p.x, y: p.y, r: FUN.R.smoke, t: FUN.SMOKE_T * (full ? 1 : FUN.HALF), e: FUN.SMOKE_PUFF, n: 0});
+    for (let i = 0; i < FUN.SMOKE_FIRST; i++) funPuff(FUNS.smokes[FUNS.smokes.length - 1]);   // the screen stands at once (X64)
+    sfx('pop', p.x); }
+  else if (t === 'repair') {
+    const g = p.g; if (!g) return;
+    if (full && jobOn(g)) { cancelJobsOn(g); addSup(JOB_COST); }                  // nothing left to fix: the TD's team turns back and is paid back (CR8)
+    if (g.open) { closeGate(g); if (!full) g.hp = Math.round(g.max * FUN.HALF); }  // the TD's banner "Gate X fixed"
+    else {
+      const hp0 = g.hp; g.hp = full ? g.max : Math.max(g.hp, Math.round(g.max * FUN.HALF));
+      if (g.hp > hp0) { floater(g.x, g.y - 22, FUN_TXT.REPAIRED, '#8fc46a'); sfx('upg', g.x); dustHit(g.x, g.y - 6, true); }   // only when its health rose
+    }
+  } else if (t === 'air') {                                                        // the TD's air strike, as 13-shots.js:142 makes it
+    if (funNearHome(p.x, p.y, FUN.R.air + FUN.AIR_HOME)) return;                    // never within 50 of a home or a greenhouse, whoever asks (F8, X64)
+    G.strikes.push({id: 'air', x: p.x, y: p.y, r: FUN.R.air, t: 0, d: FUN.AIR_DELAY, dmg: FUN.AIR_DMG * (full ? 1 : FUN.HALF), fly: 0}); sfx('jet');
+  } else return;
+  ev('hqland', t);
+}
+
+/* ---------- called from 10-battle.js ---------- */
+// A home or a greenhouse within r of the point (the TD's touchesHome, and the map's no-build boxes as in funGround).
+function funNearHome(x, y, r) {
+  return touchesHome(x, y, r) || (G.map.noBuild || []).some(b => dist(x, y, clamp(x, b[0], b[0] + b[2]), clamp(y, b[1], b[1] + b[3])) < r);
+}
+// One cloud of a smoke screen: the TD's grey debris cloud, wide and slow. Each next cloud stands 2.4 rad further round
+// the point (the turn that spreads them evenly), at a distance within .6 of the radius that follows a fixed row, so
+// the clouds cover the screen's ground and a little more, the same way every time (X64). The sprite hangs from a
+// point near its foot, so it is set lower.
+function funPuff(z) {
+  const n = z.n++, a = n * FUN.SMOKE_TURN;
+  let u = 0, f = .5;
+  for (let k = n; k; k >>= 1) { if (k & 1) u += f; f /= 2; }   // 0, 1/2, 1/4, 3/4, 1/8 ...: any few clouds in a row lie evenly between the middle and the rim, with no chance in it
+  const d = Math.sqrt(.04 + .96 * u) * z.r * FUN.SMOKE_IN;
+  fxAdd({k: 'q', key: 'C', x: z.x + Math.cos(a) * d, y: z.y + Math.sin(a) * d * SQ + FUN.SMOKE_S * .27, s: FUN.SMOKE_S, d: FUN.SMOKE_D, al: FUN.SMOKE_AL});
+}
+// S23, in stepBattle right before stepFoes: HQ's smoke screens. Each one pins every enemy on open ground inside it
+// (the TD's pin: slower, slower fire, slower gate cutting) and keeps its clouds coming (SPEC-FUN 3.1).
+function funStep(dt) {
+  if (!FUNS) return;
+  for (let i = FUNS.smokes.length - 1; i >= 0; i--) {
+    const z = FUNS.smokes[i]; z.t -= dt; if (z.t <= 0) { FUNS.smokes.splice(i, 1); continue; }
+    for (const f of G.foes) if (!f.dead && !f.air && onOpenGround(f) && dist(f.x, f.y, z.x, z.y) < z.r) f.pin = Math.max(f.pin || 0, FUN.SMOKE_PIN);
+    if ((z.e -= dt) <= 0) { z.e = FUN.SMOKE_PUFF; funPuff(z); }
+  }
+}
+// S24, in finishBattle right before storeSave: the radio medal, the rank and the daily's reward of this battle, left
+// in G.fun for the result (SPEC-FUN 5.1). r: 'win' or 'loss'. G.fun: {m: medal 0-3, best: it beats an earlier medal,
+// first: the first medal ever (the result then shows the rules), up: the rank reached past Private or -1,
+// hint: a win with 4 answers and no medal, daily: API.dailyWin's answer or null}.
+function funFinish(r) {
+  G.fun = null;
+  if (!FUNS || !G.M) return;   // FUN_OFF, Hold the Line: nothing
+  const i = G.opt.mission, a = RAD.asked, k = a ? RAD.right / a : 0, was = SAVE.md[i] || 0, p0 = funPoints();
+  let m = 0;
+  if (r === 'win' && a >= FUN.MEDAL_MIN) m = k >= FUN.MEDAL[2] && !FUNS.ordMiss ? 3 : k >= FUN.MEDAL[1] ? 2 : k >= FUN.MEDAL[0] ? 1 : 0;
+  if (m > was) SAVE.md[i] = m;
+  const first = m > 0 && !SAVE.seen.rvmedal; if (first) SAVE.seen.rvmedal = 1;
+  const p1 = funPoints(), up = funRank(p1) > Math.max(0, funRank(p0)) ? funRank(p1) : -1;
+  const daily = G.opt.daily && r === 'win' ? API.dailyWin(G.opt.d) : null;   // pays for the day it was picked (SPEC-FUN 7.3)
+  G.fun = {m, best: m > was && was > 0, first, up, hint: r === 'win' && a >= FUN.MEDAL_MIN && !m, daily};
+}
+// S22, from stepWave, 3 s before the heavy vehicle: the banner, the TD's edge marker where it will drive in, and HQ's
+// warning clip (SPEC-FUN 8.2). It draws no random number. FUNS.warnEnd is on the radio clock (real time), so safe-moment
+// rule 13 (radioSafe, H16) keeps calls away until 300 ms after the clip, at 2x too (CR6).
+function funHeavyWarn(route) {
+  banner(FUN_TXT.HVY_BANNER, 'bad', 3);
+  const r = G.north && G.north[route];
+  if (r) { const p = funMarkAt(r); G.warn.push({x: p.x, y: p.y, a: p.a, t: FUN.HVY.WARN, max: FUN.HVY.WARN, fun: 1}); }   // an arrow on its street, drawn by funMark (S31, X64)
+  let ms = 0;
+  if (API && API.hqSay) { const h = API.hqSay('heavy', null, false); if (h && h.studio) { ms = Number.isFinite(h.ms) && h.ms > 0 ? h.ms : 0; duck(ms, 0); } }
+  if (FUNS) FUNS.warnEnd = RAD.clock + ms + FUN.HVY.GAP_MS;
+  ev('hvywarn');
+}
+
+// Where the warning's arrow stands on a street: 90 units down a street that comes in over the top edge (78 below the
+// edge: under the banner on the smallest phone), 42 down one that comes in from a side (30 inside the edge: beside it).
+function funMarkAt(r) { const e = routeAt(r, 0); return routeAt(r, FUN.HVY.MARK[e.x < 0 || e.x > W ? 1 : 0]); }
+// S31, in drawOver's loop over G.warn: the heavy vehicle's arrow, on the street it will take, turned the way it will
+// drive, in the TD triangle's red with a dark edge so that it reads on sand and on road. It blinks with the TD's own
+// triangles (the loop skips the off half) and leaves with its entry in G.warn.
+function funMark(w) {
+  ctx.save(); ctx.translate(w.x, w.y); ctx.rotate(w.a);
+  ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(-7, -8); ctx.lineTo(-2.5, 0); ctx.lineTo(-7, 8); ctx.closePath();
+  ctx.fillStyle = '#e0604f'; ctx.fill(); ctx.lineWidth = 1.4; ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.stroke();
+  ctx.restore();
+}
+
+/* ---------- called from 11-foes.js and 31-draw-things.js ---------- */
+// S25, from killFoe when the heavy vehicle is stopped: up to 2 lost outpost points come back (SPEC-FUN 8.4).
+// sup: the supply the bounty really added, as the HUD shows it. Each "+n" shows only what really came (P8); the
+// banner shows every time. Never after the battle's result, never for a leak (leakFoe does not come here).
+function funHeavyDown(f, sup) {
+  if (G.result) return;
+  const g = Math.min(PTS, G.pts + FUN.HVY.PTS) - G.pts;                 // up to 2 lost outpost points back, never past 20
+  G.pts += g;
+  if (g > 0) floater(G.base.x, G.base.y - 34, '+' + g, '#8fc46a');
+  if (sup > 0) floater(f.x, f.y - 30, '+' + sup, AMBER);
+  banner(FUN_TXT.HVY_DOWN, 'good', 2.4);
+  ev('hvydown');
+}
+// S26, from drawFoe: the heavy vehicle's big health bar at world (x, y), k = hp / max (SPEC-FUN 8.3): a black backing
+// 42 by 6, a red fill 40 by 4, an amber frame 1 wide. Shown at full health too.
+function bigBar(x, y, k) {
+  const w = FUN.HVY.BAR[0], h = FUN.HVY.BAR[1];
+  ctx.fillStyle = '#000'; ctx.fillRect(x - w / 2 - 1, y - 1, w + 2, h + 2);
+  ctx.fillStyle = '#e0604f'; ctx.fillRect(x - w / 2, y, w * clamp(k, 0, 1), h);
+  ctx.strokeStyle = AMBER; ctx.lineWidth = 1; ctx.strokeRect(x - w / 2 - 1.5, y - 1.5, w + 3, h + 3);
+}
+
+/* ---------- called from 40-hud.js ---------- */
+// The ring's arcs (SPEC-FUN 3.3): n arcs on a circle of radius 17 around (19, 19), with 8 degree gaps, starting at
+// the top, clockwise. The first b are filled (.on).
+function funArcs(n, b) {
+  const pt = d => { const a = d * Math.PI / 180; return (19 + 17 * Math.cos(a)).toFixed(2) + ' ' + (19 + 17 * Math.sin(a)).toFixed(2); };
+  let h = '';
+  for (let i = 0; i < n; i++) { const a0 = -90 + 4 + i * 360 / n, a1 = -90 - 4 + (i + 1) * 360 / n;
+    h += '<path class="seg' + (i < b ? ' on' : '') + '" d="M' + pt(a0) + 'A17 17 0 0 1 ' + pt(a1) + '"/>'; }
+  return h;
+}
+const funMeterAria = (b, n) => FUN_TXT.METER.replace('{b}', b).replace('{n}', n);
+// S27, in buildHud: the commander portrait inside the HQ meter ring. The ring is built off (.pw.off hides it,
+// 41-hq.css); hudMeter turns it on when this battle has orders.
+function hudMeterHtml() {
+  const n = G && G.opt.mod === 'hq3' ? FUN.HQ3 : FUN.FILL;
+  return '<span class="pw off" id="hqm" role="img" aria-label="' + esc(funMeterAria(0, n)) + '">' +
+    '<i class="post" aria-hidden="true"></i><svg class="pwr" viewBox="4 4 30 30" aria-hidden="true">' + funArcs(n, 0) + '</svg></span>';
+}
+// S27, every frame from hudBattle (and from funStart): the ring's arcs, .full, .off and aria-label, written only when
+// bars, fill, on or ready changed. .full (the pulse) only while the meter is full and an order could open now (P6).
+function hudMeter() {
+  const el = $('hqm'); if (!el || !HUD.last) return;
+  const on = !!(FUNS && FUNS.on), n = FUNS ? FUNS.fill : G && G.opt.mod === 'hq3' ? FUN.HQ3 : FUN.FILL, b = on ? Math.min(n, FUNS.bars) : 0;
+  const full = on && b >= n && !!FUNS.ready, key = (on ? 1 : 0) + '|' + b + '|' + n + '|' + (full ? 1 : 0);
+  if (HUD.last.hqm === key) return;
+  HUD.last.hqm = key;
+  const segs = el.querySelectorAll('.seg');
+  if (segs.length !== n) el.querySelector('.pwr').innerHTML = funArcs(n, b);
+  else segs.forEach((g, i) => g.setAttribute('class', i < b ? 'seg on' : 'seg'));
+  el.className = 'pw' + (on ? '' : ' off') + (full ? ' full' : '');
+  el.setAttribute('aria-label', funMeterAria(b, n));
+}
+// S27, every frame from hudBattle: the "{n} right" chip #combo (H18), written only when the combo changed (SPEC-FUN 4).
+// Hidden below 2, where the combo does nothing (funComboOn) and on a result; .hot from 5; a bump each time it grows.
+// #combo is one element of body.html that outlives a battle, and buildHud empties HUD.last: the first frame of a
+// battle therefore always writes (HUD.last.combo is undefined), so a chip left by the battle before is hidden.
+function hudCombo() {
+  const el = $('combo'); if (!el || !HUD.last) return;
+  const n = RAD && RAD.combo >= 2 && funComboOn() && !G.result ? RAD.combo : 0, was = HUD.last.combo;
+  if (was === n) return;
+  HUD.last.combo = n;
+  el.hidden = !n; if (!n) { el.className = ''; return; }
+  el.innerHTML = esc(FUN_TXT.COMBO.replace('{n}', n)) + '<small>' + FUN_TXT.COMBO_WORD + '</small>';
+  el.setAttribute('aria-label', FUN_TXT.COMBO_ARIA.replace('{n}', n));
+  el.className = n >= FUN.X2_AT ? 'hot' : '';
+  if (n > (was || 0)) { void el.offsetWidth; el.classList.add('bump'); }   // the class is taken off and put back across a layout, so the 160 ms bump runs again on every growth
+}
+
+/* ---------- called from 50-screens.js ---------- */
+// What the app says about the daily today: {d, done, run, n, stars} (API.daily, SPEC-FUN 10.1), or null when there is
+// no day to play: no API, or a day that is not a whole number from 1 to 1,000,000 (the app's default answer has d 0).
+// These are the days loadSave keeps in SAVE.dly and SAVE.dck (S30), so a pick made here is never dropped at the next mount.
+function funDay() {
+  const y = API && API.daily ? API.daily() : null;
+  return y && Number.isInteger(y.d) && y.d >= 1 && y.d <= 1e6 ? y : null;
+}
+// Today's mission of the day: null, or {d, mi, mod, done, run, stars} (SPEC-FUN 7.1). Null: no daily block. It opens
+// with the first win of Mission 3 and picks among the won Missions 3-12 and the 4 modifiers, seeded by the day number
+// (funRng, never G.rng). The first pick of a day stays on this device (SAVE.dly), so it is the same all day, also when a
+// win adds a mission to the list; a pick for another day, of a mission not won or with an unknown modifier is replaced.
+// A checkpoint left by another day's daily is deleted here (SPEC-FUN 7.2).
+// Can the day's modifier m do anything in a battle begun now? Fast HQ needs orders (3 code words among the battle's words, as in
+// funStart), Rich supply needs the radio; else the briefing would promise something the battle does not have (SPEC-FUN 7.1, X74).
+function funModOk(m) {
+  if (m !== 'hq3' && m !== 'pay3') return true;
+  const d = API ? API.deck() : null, its = !RADIO_OFF && d && typeof d === 'object' && Array.isArray(d.items) && !d.quiet ? d.items : [];
+  return its.length >= 3 && (m === 'pay3' || !HQ_OFF && its.filter(x => x.mk).length >= 3);
+}
+function funDaily() {
+  const y = funDay(); if (FUN_OFF || !y || !(SAVE.stars[FUN.DAILY.FROM] > 0)) return null;
+  const won = []; for (let i = FUN.DAILY.FROM; i < MISSIONS.length; i++) if (SAVE.stars[i] > 0) won.push(i);
+  let c = SAVE.dly;
+  if (!(c && c.d === y.d && won.includes(c.mi) && FUN.MODS.includes(c.mod))) {
+    const r = funRng(Math.imul(y.d, 2654435761) ^ 0xd1e7), mi = won[Math.floor(r() * won.length)];
+    let mod = FUN.MODS[Math.floor(r() * FUN.MODS.length)];
+    if (!funModOk(mod)) { const can = FUN.MODS.filter(funModOk); mod = can[Math.floor(r() * can.length)]; }   // drawn again among those that work
+    c = SAVE.dly = {d: y.d, mi, mod};
+    storeSave();
+  }
+  if (SAVE.dck && SAVE.dck.d !== c.d) { delete SAVE.dck; storeSave(); }
+  return {d: c.d, mi: c.mi, mod: c.mod, done: y.done, run: y.run, stars: y.stars};
+}
+// The daily's own checkpoint (SAVE.dck) when it is for this day, mission and modifier, else null (SPEC-FUN 7.2).
+// o: {d, mod}, a briefing's dly or a battle's G.opt. It never reads the campaign's checkpoint, SAVE.ck.
+function funDck(mi, o) { const k = SAVE.dck; return k && o && k.d === o.d && k.m === mi && k.mod === o.mod ? k : null; }
+// Battle home, after SPEC's radio line: the two rank lines, or '' with no medal points (SPEC-FUN 1.2, 5.2). The
+// Hebrew is set in <bdi class="hqhe" dir="rtl"> with the app's Hebrew font.
+function funRankLine(tpl, j) {
+  const R = FUN_TXT.RANKS[j];
+  return esc(tpl).replace('{r}', esc(R[0])).replace('{he}', '<bdi class="hqhe" dir="rtl">' + esc(R[1]) + '</bdi>').replace('{tr}', esc(R[2]));
+}
+function funRankHtml() {
+  const p = funPoints(), j = funRank(p);
+  if (j < 0) return '';
+  const q = FUN.RANK[j + 1];
+  return '<p class="sub small">' + funRankLine(FUN_TXT.RANK, j) + '</p><p class="sub small">' +
+    esc((q ? FUN_TXT.POINTS : FUN_TXT.POINTS_TOP).replace('{p}', p).replace('{q}', q)) + '</p>';
+}
+// Battle home, first in the list: the daily block button.dly#bdaily, or '' when funDaily() is null (SPEC-FUN 1.2).
+// Not a .mis and with no data-i: the TD's loop over .mis never binds it (CR2); openCamp sets its handler (S28).
+// <b> the name, <i> "+10 stars" or "Done", <span> "Mission {n}: {name} \u00b7 {modifier}" and, from 2 in a row, the run (X1).
+let FUN_DREW = '';   // the block as it was made last, for funWake
+function funDailyHtml() { return FUN_DREW = funBlock(funDaily()); }
+function funBlock(c) {
+  if (!c) return '';
+  const T = FUN_TXT, line = T.DAILY_SPAN.replace('{n}', c.mi + 1).replace('{name}', MISSIONS[c.mi].name).replace('{mod}', T.MODS[c.mod][0]) +
+    (c.run >= 2 ? T.DAILY_RUN.replace('{run}', c.run) : '');
+  return '<button class="dly" id="bdaily"><b>' + esc(T.DAILY) + '</b><i>' + esc(c.done ? T.DAILY_DONE : T.DAILY_STARS.replace('{s}', c.stars)) + '</i>' +
+    '<span>' + esc(line) + '</span></button>';
+}
+// The page comes back (the phone was locked on Battle), or the app says that the learner's record grew (another device's came in from
+// the cloud, 17-battle.js btNews). Battle home is drawn again, at the same place of its list, when it would look different now: after a
+// night it went on saying "Done" for a mission of the day that was open again. A briefing of the daily that pays no more gives
+// way to today's; one whose daily was won on the other device meanwhile promises no more stars: its block "Today: ..." alone is
+// written again (X78). A battle, a result, any other briefing and the list of maps are left alone.
+function funWake() {
+  if (!ROOT || !API || document.hidden) return;
+  const c = $('camp'), b = $('brief');
+  if (c && !c.hidden && $('cclose')) {
+    const was = FUN_DREW, more = funGrown(); if (funDailyHtml() === was && !more) return;
+    const at = c.querySelector('.scroll'), y = at ? at.scrollTop : 0; openCamp();
+    const sc = c.querySelector('.scroll'); if (sc) sc.scrollTop = y;
+  } else if (b && !b.hidden && FUN_BRIEF) {
+    if (funStale(FUN_DLY)) { funToday(); return; }
+    const x = b.querySelector('.meet.rew'), t = document.createElement('div'); t.innerHTML = funTodayHtml(FUN_DLY);
+    if (x && t.firstChild && x.outerHTML !== t.innerHTML) x.replaceWith(t.firstChild);
+  }
+}
+ON(() => document, 'visibilitychange', funWake);
+// Takes in what the app's record has more than SAVE: stars, medals and best scores of another device. True when there was something.
+function funGrown() {
+  const r = API.bt(); let more = false;
+  for (const [a, o] of [[r.st, SAVE.stars], [r.md, SAVE.md], [r.best, SAVE.best]]) for (const k in a) if (a[k] > (o[k] || 0)) { o[k] = a[k]; more = true; }
+  return more;
+}
+// Does the app still pay a win of the pick o? Today's until it is won; yesterday's while neither it nor today's is won (btDailyWin).
+const funOpen = (o, y) => !!y && (o.d === y.d ? !y.done : o.d === y.d - 1 && !(y.run > 0));
+// A pick of an earlier day that pays no more: today's is worth more than playing that one again.
+const funStale = o => { const y = funDay(); return !!y && !!o && o.d < y.d && !funOpen(o, y); };
+// Today's briefing in place of a stale one, or Battle home where there is none.
+function funToday() { const c = funDaily(); if (c) openBrief(c.mi, null, {mod: c.mod, d: c.d}); else openCamp(); }
+// Battle home, after mission i's stars: its radio medal <em class="md" ...>, or '' with none (SPEC-FUN 1.2).
+function funPipHtml(i) {
+  const m = SAVE.md[i];
+  return m >= 1 && m <= 3 ? '<em class="md" role="img" aria-label="' + esc(FUN_TXT.MEDAL_ARIA[m]) + '">' + FUN_TXT.PIP[m] + '<small>' + FUN_TXT.PIP_WORD[m] + '</small></em>' : '';
+}
+// Briefing, right after the commander: the .meet.rew block "Today: {modifier}", or '' when dly is null (SPEC-FUN 1.3).
+// dly: {mod, d}, the pick of day d (the daily block's handler reads funDaily() at the tap). After the modifier's line:
+// "Win it for +10 stars, once a day." exactly while the app would pay a win of that pick, else "Done today. Play it again
+// for fun." (the app pays once a day, SPEC-FUN 7.3). A briefing left open over midnight still holds yesterday's pick, which
+// pays for its own day (CR7): that is so while neither yesterday's nor today's daily is won, and then the app's run is 0.
+function funTodayHtml(dly) {
+  FUN_BRIEF = dly ? dly.d : 0; FUN_DLY = dly || null;   // for funLeft and funWake: openBrief calls this at every draw of every briefing, the daily's or not
+  const m = dly ? FUN_TXT.MODS[dly.mod] : null; if (!m) return '';
+  const y = funDay(), open = funOpen(dly, y);
+  return '<div class="meet rew"><p><b>' + esc(FUN_TXT.DAILY_TODAY.replace('{mod}', m[0])) + '</b><br>' +
+    esc(m[1] + (open ? FUN_TXT.DAILY_WIN.replace('{s}', y.stars) : FUN_TXT.DAILY_AGAIN)) + '</p></div>';
+}
+// "Learn today's words first" and "Check my words first" close Battle from a briefing; "Back to Battle" opens it again on
+// that briefing (SPEC 1.9, X68), but the app sends the mission's number alone. So the page remembers here whether it was the
+// daily's. FUN_BRIEF: the day of the daily whose briefing was drawn last, 0 for any other briefing. FUN_LEFT: the same for
+// the briefing Battle was last closed from (funLeft, called by twUnmount). Battle closed from another screen changes
+// nothing: a look at another briefing between the round and "Back to Battle" neither loses the daily nor makes one.
+// FUN_DLY: the pick itself, {mod, d}, or null.
+let FUN_BRIEF = 0, FUN_LEFT = 0, FUN_DLY = null;
+function funLeft() { const b = $('brief'); if (b && !b.hidden) FUN_LEFT = FUN_BRIEF; }
+// twMount: what to open the briefing of mission mi with. {mod, d}, today's pick, when Battle was closed from its briefing
+// (the same day, this mission); else undefined, the campaign's briefing.
+function funBack(mi) {
+  const c = FUN_LEFT ? funDaily() : null;
+  return c && c.d === FUN_LEFT && c.mi === mi ? {mod: c.mod, d: c.d} : undefined;
+}
+// The reveal block of each power-up: shown at a briefing once its type is unlocked (SPEC-FUN 1.1, 1.3).
+const FUN_RV = Object.freeze({smoke: 'rvorder', repair: 'rvrepair', air: 'rvair'});
+// Briefing: the reveal keys to show for mission mi, at most 2 of rvorder, rvrepair, rvair, in that order, each for an
+// unlocked type and not yet in SAVE.seen (SPEC-FUN 1.1, 1.3); the rest wait for the next briefing. [] before Mission 3
+// (orders start there), for Hold the Line (mi null) and with FUN_OFF. openBrief marks them seen at Deploy, not at Back.
+// [] too while no order can come to this learner (fewer than 3 code words among their words, funModOk): the block would
+// explain a meter that never fills. It is not marked then, so it shows once the words are there (X78).
+function funRvKeys(mi) {
+  if (FUN_OFF || !(mi >= FUN.FROM) || !funModOk('hq3')) return [];
+  return FUN.TYPES.filter(funUnlocked).map(t => FUN_RV[t]).filter(k => !SAVE.seen[k]).slice(0, 2);
+}
+// Briefing, after the TD's meet blocks: one .meet.rv block per key, a title and a text, no art (SPEC-FUN 1.3).
+function funRvHtml(keys) {
+  return keys.map(k => FUN_TXT.RV[k]).filter(Boolean).map(t => '<div class="meet rv"><p><b>' + esc(t[0]) + '</b><br>' + esc(t[1]) + '</p></div>').join('');
+}
+// Result, after the TD's own reward block: FUN's first-win block for this battle, in the TD's own markup, or ''
+// (SPEC-FUN 1.5). Only on the first win of Mission 2, 3, 4 or 6 (G.firstWin, set by finishBattle): never on a second
+// win, a loss, a daily (always a mission already won), Hold the Line or with FUN_OFF. The three about HQ orders (all but the
+// mission of the day's) only for a learner to whom orders can come (X78).
+function funRewHtml() {
+  if (FUN_OFF || !G || !G.M || G.result !== 'win' || !G.firstWin) return '';
+  const t = G.opt.mission === FUN.DAILY.FROM || funModOk('hq3') ? FUN_TXT.REW[G.opt.mission] : '';
+  return t ? '<div class="meet rew"><p><b>New:</b> ' + esc(t) + '</p></div>' : '';
+}
+/* === 62-look.js === */
+// The look layer (step G4, notes/battle/SPEC-LOOK.md): more for the eye, nothing for the rules.
+// It never changes what the battle decides. It only reads the places it is handed, keeps its own particles in LOOK.p,
+// takes its chance from Math.random alone (never G.rng), and moves on the battle's own clock, so it stands still when
+// the battle is paused or held by a radio call. LOOK.on = false gives every frame as it was before this file.
+// The TD's own functions are not edited for it: this file wraps ten of them (blast, tracer, flash, dustHit, stepFx,
+// drawFx, drawMan, drawThing, bakeGround, renderBattle); each wrapper calls the original, with what it was given.
+// The layer watches what a frame takes and sheds its own cost before the TD has to lower its sharpness (the TD does
+// that at 22 ms a frame): LOOK.lvl 2 is everything; 1 is without cloud shadows and the lighter soldiers, with half the
+// particles; 0 is without particles too, and the next battle's ground is baked as the TD bakes it. A level, once
+// shed, stays shed until the game is opened again, unless shedding did not help (lookPace: a phone held at 30 a second).
+// Below level 0 there is one step more: the light (63-light.js, lightPace).
+const LOOK = {on: true, calm: false, lvl: 2, p: [], n: 0, shake: 0, off: '', spr: null, cl: null, last: 0, ft: 0, fn: 0, fq: 0, tt: 0, free: false, back: false, cut: false,
+  MAX: 220,      // particles at most at level 2 (half of it at level 1, none at level 0)
+  SLOW: .019,    // a mean frame longer than this (seconds) over FRAMES running frames sheds a level
+  FRAMES: 45,
+  CAP: .06,      // no frame counts for more (seconds)
+  LIFT: .16,     // how much lighter a soldier is drawn at level 2, so the figures read on the dark ground
+  MAN: 1.25,     // soldiers, dogs and engineers are drawn this much larger (the TD draws them at 80% of the map's scale)
+  VEH: 1.12,     // vehicles, the tank and drones
+  PPU: 3,        // ground pixels per world unit on sharp screens: the map art's own size (the TD bakes 2)
+  SHAKE: 3.2};   // the hardest shake, in world units
+function lookReset() { LOOK.p.length = 0; LOOK.n = 0; LOOK.shake = 0; LOOK.ft = 0; LOOK.fn = 0; LOOK.fq = 0; LOOK.tt = 0; LOOK.free = false; if (LOOK.off && cv) cv.style.transform = ''; LOOK.off = '';
+  LOOK.cl = [0, 1, 2].map(i => ({x: Math.random() * W, y: H * (.18 + i * .3) + (Math.random() - .5) * 60, r: 95 + Math.random() * 45, v: 2.5 + Math.random() * 2})); }   // three cloud shadows
+function lookCap() { return LOOK.lvl >= 2 ? LOOK.MAX : LOOK.lvl === 1 ? LOOK.MAX >> 1 : 0; }
+function lookAdd(o) { if (LOOK.p.length < lookCap()) { o.t = 0; LOOK.p.push(o); } return o; }
+// What a frame takes, from the times the frames are drawn at (seconds). A pause or a hidden tab says nothing (over 1 s), and
+// one stall says little: no frame counts for more than CAP. On a phone so slow that most frames take .2 s and more (they were
+// left out once, and it got no help at all) a count ends after 3 s, not after 45 frames, which would take 15 s there (X78).
+// 30 pictures a second, quite even, and not one quicker in this battle (LOOK.free: 5 of a count's 45 under 27 ms): either the
+// phone saves power and is held at 30 however quick it is, or each picture takes it a little too long. Drawing less tells: the
+// levels go one by one as on any slow phone, then the TD's sharpness on a screen that has more than 2 (LOOK.cut). When a picture
+// is quicker then, it stays so. When none is, they were not the reason: they come back, once (LOOK.back), and from then on an
+// even 30 is not slow. At level 0 the counts go to the light, by the same rule.
+function lookPace(now) {
+  const dt = now - LOOK.last; LOOK.last = now;
+  if (!LOOK.on || !G || G.paused || G.over || !(dt > 0) || dt > 1) return;
+  LOOK.ft += Math.min(dt, LOOK.CAP); LOOK.tt += dt; if (dt < .027) LOOK.fq++; if (++LOOK.fn < LOOK.FRAMES && LOOK.tt < 3) return;
+  if (LOOK.fq > 4) { LOOK.free = true; LOOK.cut = false; }
+  const mean = LOOK.ft / LOOK.fn, slow = mean > LOOK.SLOW, held = !LOOK.free && mean <= .037;
+  if (LOOK.lvl === 0) { lightPace(slow && !held);
+    if (slow && held && !LOOK.back) {
+      if (DPRCAP > 2 && (window.devicePixelRatio || 1) > 2) { LOOK.cut = true; DPRCAP = 2; fit(); }
+      else { LOOK.back = true; LOOK.lvl = 2; if (LOOK.cut) { LOOK.cut = false; DPRCAP = 3; fit(); } } } }
+  else if (slow && !(held && LOOK.back)) LOOK.lvl--;
+  LOOK.ft = 0; LOOK.fn = 0; LOOK.fq = 0; LOOK.tt = 0;
+}
+// A soft round light or cloud, made once per colour and stretched as needed.
+function lookSoft(rgb) {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, 'rgba(' + rgb + ',1)'); r.addColorStop(.35, 'rgba(' + rgb + ',.55)'); r.addColorStop(1, 'rgba(' + rgb + ',0)');
+  g.fillStyle = r; g.fillRect(0, 0, 64, 64); return c;
+}
+function lookSprites() { return LOOK.spr || (LOOK.spr = {w: lookSoft('255,240,205'), m: lookSoft('118,116,106'), d: lookSoft('196,176,138'), k: lookSoft('0,0,0')}); }
+// How sharp to bake the ground: the art's own 3 px per unit on a sharp screen, the TD's 2 elsewhere and at level 0.
+function lookPPU() { return LOOK.on && LOOK.lvl > 0 && (window.devicePixelRatio || 1) >= 1.5 ? LOOK.PPU : GROUND_PPU; }
+// A little warm light over the whole map and slightly darker corners: the colours gain depth, the middle stays clear.
+function lookGrade(g) {
+  g.save(); g.globalAlpha = 1;
+  g.globalCompositeOperation = 'soft-light'; g.fillStyle = 'rgba(255,220,160,.2)'; g.fillRect(0, 0, W, H);
+  g.globalCompositeOperation = 'multiply';
+  const v = g.createRadialGradient(W / 2, H / 2, H * .3, W / 2, H / 2, H * .74); v.addColorStop(0, '#fff'); v.addColorStop(1, '#b9b9b9');
+  g.fillStyle = v; g.fillRect(0, 0, W, H);
+  g.restore();
+}
+// ---- what happens on the field
+function lookBlast(x, y, size, big) {
+  const k = LOOK.lvl < 2 ? .5 : 1;
+  lookAdd({k: 'f', x, y: y - size * .1, r: size * (big ? 1.25 : .85), d: big ? .22 : .14, a: big ? .8 : .55});
+  if (!LOOK.calm) lookAdd({k: 'r', x, y, r0: size * .25, r1: size * (big ? 1.5 : 1.15), d: big ? .45 : .32});
+  const ns = Math.round(clamp(size / 3.2, 4, 16) * k), nc = Math.round(clamp(size / 9, 1, 6) * k);
+  for (let i = 0; i < ns; i++) { const a = Math.random() * TAU, v = (45 + Math.random() * 85) * (big ? 1.25 : 1); lookAdd({k: 's', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v * SQ - 18, d: .3 + Math.random() * .4, hot: i % 3 === 0}); }
+  for (let i = 0; i < nc; i++) { const a = Math.random() * TAU, v = 22 + Math.random() * 40; lookAdd({k: 'c', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v * SQ, z: 1, vz: 38 + Math.random() * 46, d: .6 + Math.random() * .5}); }
+  if (big || size >= 30) for (let i = 0; i < (LOOK.lvl < 2 ? 1 : 3); i++) lookAdd({k: 'm', x: x + (Math.random() - .5) * size * .5, y: y - Math.random() * size * .2, r: size * (.28 + Math.random() * .14), d: 1.1 + Math.random() * .7, vx: 0, vy: -(5 + Math.random() * 6)});
+  if (!LOOK.calm) LOOK.shake = Math.max(LOOK.shake, clamp(size / 60, .15, big ? 1 : .7));
+}
+function lookTracer(x0, y0, x1, y1, col) {
+  lookAdd({k: 'g', x: x0, y: y0, x1, y1, d: .08, col: col || '#ffe9a8'});
+  if (LOOK.n++ % (LOOK.lvl < 2 ? 4 : 2)) return;   // every second shot throws sparks where it lands (every fourth at level 1)
+  lookAdd({k: 'f', x: x1, y: y1, r: 5, d: .08, a: .5});
+  for (let i = 0; i < 2; i++) { const a = Math.random() * TAU, v = 30 + Math.random() * 40; lookAdd({k: 's', x: x1, y: y1, vx: Math.cos(a) * v, vy: Math.sin(a) * v * SQ - 10, d: .16 + Math.random() * .14, hot: false}); }
+}
+function lookMuzzle(x, y, size) { lookAdd({k: 'f', x, y: y + 2, r: (size || 10) * 1.5, d: .07, a: .4}); }
+function lookDust(x, y, hard) { for (let i = 0; i < (LOOK.lvl < 2 ? 1 : 2); i++) lookAdd({k: 'd', x: x + (Math.random() - .5) * 4, y, r: hard ? 5 : 4, d: .45 + Math.random() * .25, vx: (Math.random() - .5) * 12, vy: -(3 + Math.random() * 6)}); }
+// ---- the clock (the battle's own dt) and the picture
+function lookStep(dt) {
+  const p = LOOK.p; if (LOOK.lvl > 1 && DPRCAP < 3 && (window.devicePixelRatio || 1) > 2) LOOK.lvl = 1;   // the TD lowered its sharpness because frames were slow: go easy
+  for (let i = p.length - 1; i >= 0; i--) { const o = p[i]; o.t += dt; if (o.t >= o.d) { p[i] = p[p.length - 1]; p.pop(); continue; }
+    switch (o.k) {
+      case 's': o.x += o.vx * dt; o.y += o.vy * dt; o.vx *= 1 - 3.2 * dt; o.vy = o.vy * (1 - 3.2 * dt) + 60 * dt; break;
+      case 'c': o.x += o.vx * dt; o.y += o.vy * dt; o.z += o.vz * dt; o.vz -= 220 * dt; if (o.z < 0) { o.z = 0; o.vz *= -.35; o.vx *= .5; o.vy *= .5; } break;
+      case 'm': case 'd': o.x += o.vx * dt; o.y += o.vy * dt; break;
+    } }
+  if (LOOK.shake > 0) LOOK.shake = Math.max(0, LOOK.shake - dt * 3.2);
+  if (LOOK.cl && !LOOK.calm) for (const c of LOOK.cl) { c.x += c.v * dt; if (c.x - c.r * 1.4 > W) c.x = -c.r * 1.4; }   // the clouds drift east and come round again
+}
+function lookDraw() {
+  const p = LOOK.p, S = lookSprites(), g = ctx; g.save();
+  if (LOOK.cl && LOOK.lvl >= 2) { g.globalAlpha = .15; for (const c of LOOK.cl) g.drawImage(S.k, c.x - c.r * 1.4, c.y - c.r, c.r * 2.8, c.r * 2); g.globalAlpha = 1; }   // cloud shadows pass over the land
+  for (const o of p) { const k = o.t / o.d;   // first what covers: smoke, dust, flying bits
+    if (o.k === 'm' || o.k === 'd') { const r = o.r * (1 + k * (o.k === 'm' ? 1.1 : .8)); g.globalAlpha = (o.k === 'm' ? .34 : .4) * (1 - k); g.drawImage(o.k === 'm' ? S.m : S.d, o.x - r, o.y - r * .8, r * 2, r * 1.6); }
+    else if (o.k === 'c') { g.globalAlpha = Math.min(1, (1 - k) * 2); g.fillStyle = '#1c1a15'; g.fillRect(o.x - .7, o.y - o.z - .7, 1.4, 1.4); } }
+  g.globalCompositeOperation = 'lighter';
+  for (const o of p) { const k = o.t / o.d;   // then what shines: flashes, rings, sparks, the glow of a shot
+    if (o.k === 'f') { const r = o.r * (1 + k * .4); g.globalAlpha = o.a * (1 - k) * (1 - k); g.drawImage(S.w, o.x - r, o.y - r * .85, r * 2, r * 1.7); }
+    else if (o.k === 'r') { const r = lerp(o.r0, o.r1, 1 - (1 - k) * (1 - k)); g.globalAlpha = .3 * (1 - k); g.strokeStyle = '#ffe6b4'; g.lineWidth = lerp(1.3, .3, k); el(g, o.x, o.y, r, r * SQ); g.stroke(); }
+    else if (o.k === 's') { g.globalAlpha = 1 - k; g.strokeStyle = o.hot ? '#ffb060' : '#ffe6a0'; g.lineWidth = .9; g.beginPath(); g.moveTo(o.x, o.y); g.lineTo(o.x - o.vx * .04, o.y - o.vy * .04); g.stroke(); }
+    else if (o.k === 'g') { g.globalAlpha = .16 * (1 - k); g.strokeStyle = o.col; g.lineWidth = 2; g.beginPath(); g.moveTo(o.x, o.y); g.lineTo(o.x1, o.y1); g.stroke(); } }
+  g.restore();
+}
+// ---- the wrappers: each calls the TD's own function first, unchanged, and then adds to the picture
+{ const f = blast; blast = function (x, y, size, big) { const r = f(x, y, size, big); if (LOOK.on && G) lookBlast(x, y, size, big); return r; }; }
+{ const f = tracer; tracer = function (x0, y0, x1, y1, col) { const r = f(x0, y0, x1, y1, col); if (LOOK.on && G) lookTracer(x0, y0, x1, y1, col); return r; }; }
+{ const f = flash; flash = function (x, y, a, size) { const r = f(x, y, a, size); if (LOOK.on && G) lookMuzzle(x, y, size); return r; }; }
+{ const f = dustHit; dustHit = function (x, y, hard) { const r = f(x, y, hard); if (LOOK.on && G) lookDust(x, y, hard); return r; }; }
+{ const f = stepFx; stepFx = function (dt) { f(dt); if (LOOK.on) lookStep(dt); }; }
+{ const f = drawFx; drawFx = function () { f(); if (LOOK.on) lookDraw(); }; }
+// A soldier (or a dog) is drawn a little lighter at level 2: the same picture once more, added to itself. Never while it
+// fades away or falls.
+{ const f = drawMan; drawMan = function (id, view, x, y, flip, mode, ph, fr, sc, alpha, fl) {
+    return f(id, view, x, y, flip, mode, ph, fr, sc, alpha, LOOK.on && LOOK.lvl >= 2 && alpha === undefined && mode !== 'die' ? Math.max(fl || 0, LOOK.LIFT) : fl); }; }
+// Soldiers, dogs, vehicles and drones are drawn larger: very small figures are hard to read on a phone. Only the picture
+// grows. The whole thing is drawn through a scale around its own foot point, so its shadow, its bar and its marks grow
+// with it, a squad spreads a little, and nothing the battle knows (places, ranges, where a shot starts) moves.
+function lookScale(o) {
+  if (o.k === 'unit') return o.st.bunker || o.st.dome ? 1 : o.st.tank ? LOOK.VEH : LOOK.MAN;
+  if (o.k === 'foe') return o.cls === 'veh' || o.air ? LOOK.VEH : LOOK.MAN;
+  return o.k === 'dog' || o.k === 'eng' ? LOOK.MAN : 1;
+}
+{ const f = drawThing; drawThing = function (o, now) {
+    const m = LOOK.on ? lookScale(o) : 1;
+    if (m === 1) return f(o, now);
+    ctx.save(); ctx.translate(o.x, o.y); ctx.scale(m, m); ctx.translate(-o.x, -o.y); f(o, now); ctx.restore(); }; }
+// The ground: baked as the TD bakes it, then once more at the art's own sharpness where the screen can show it, then graded.
+{ const f = bakeGround; bakeGround = function (mapDef) {
+    f(mapDef); lookReset(); LOOK.calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (!LOOK.on || !GC) return;
+    const ppu = lookPPU();
+    if (ppu !== GROUND_PPU) { GC.width = W * ppu; GC.height = H * ppu; GG = GC.getContext('2d'); GG.setTransform(ppu, 0, 0, ppu, 0, 0);
+      const im = IMG[mapDef.img]; if (im) GG.drawImage(im, 0, 0, W, H); else { GG.fillStyle = '#4a4a38'; GG.fillRect(0, 0, W, H); }
+      for (const p of mapDef.props || []) propShadow(GG, p[0], p[1], p[2]); }
+    lookGrade(GG); }; }
+// The shake: the canvas itself is nudged (a style, so nothing in the picture or in the rules moves), only while the
+// battle runs, and never for a player who asked for less motion.
+{ const f = renderBattle; renderBattle = function (now) {
+    lookPace(now); f(now); if (!cv) return;
+    let off = '';
+    if (LOOK.on && !LOOK.calm && LOOK.shake > 0 && G && !G.paused && !G.hold && !G.over) { const a = LOOK.shake * LOOK.shake * LOOK.SHAKE * (VIEW.w / W);
+      off = 'translate(' + ((Math.random() * 2 - 1) * a).toFixed(1) + 'px,' + ((Math.random() * 2 - 1) * a * .7).toFixed(1) + 'px)'; }
+    if (off !== LOOK.off) { cv.style.transform = off; LOOK.off = off; } }; }
+/* === 63-light.js === */
+// The light layer (step G5, notes/battle/SPEC-LOOK.md 10): the hour and the weather of every battle, and light that
+// moves: lamps, the outpost's searchlight, flares, fires, blasts and shots light up the land around them.
+// The rule of the look layer below it (62-look.js) holds here too: for the eye only. It reads the places it is handed,
+// keeps its own state in LIGHT, takes its chance from Math.random alone (never G.rng) and moves on the battle's own
+// clock. LOOK.on = false switches it off as well.
+//
+// How the dark is made: a small canvas (a quarter of the map's units) is filled with the hour's own light, every lamp and
+// fire adds a soft round light to it, and then it is multiplied over the picture. Where the light is full the picture
+// is the daylight picture. The enemy always carries a little light of its own, so nobody has to look for it.
+
+// An hour or a weather. a, b: its light at the top and at the foot of the map; lamp: how far the lamps are on;
+// sun: how long a cast shadow is, which way it falls (radians on the screen) and how dark it is; rain, dust, mist: 0 to 1.
+const HOURS = {
+  day: {a: [255, 255, 255], b: [255, 255, 255], lamp: 0, sun: [9, .5, .3], rain: 0, dust: 0, mist: 0},
+  gold: {a: [255, 222, 168], b: [255, 206, 148], lamp: .2, sun: [22, .25, .34], rain: 0, dust: 0, mist: 0},
+  dusk: {a: [176, 138, 162], b: [212, 156, 134], lamp: .85, sun: [24, .12, .12], rain: 0, dust: 0, mist: 0},
+  night: {a: [82, 100, 148], b: [92, 108, 150], lamp: 1, sun: [0, .3, 0], rain: 0, dust: 0, mist: 0},
+  dawn: {a: [250, 206, 184], b: [198, 188, 212], lamp: .25, sun: [26, 2.75, .3], rain: 0, dust: 0, mist: 1},
+  dust: {a: [244, 212, 158], b: [238, 202, 146], lamp: .1, sun: [6, .5, .1], rain: 0, dust: 1, mist: 0},
+  rain: {a: [128, 144, 166], b: [122, 138, 160], lamp: .7, sun: [0, .3, 0], rain: 1, dust: 0, mist: 0},
+};
+// Each mission's hour at its first wave and at its last: the time passes while the waves come.
+const SKY = [['dawn', 'day'], ['day', 'gold'], ['gold', 'night'], ['night', 'dawn'], ['dust', 'gold'], ['rain', 'rain'],
+  ['day', 'dusk'], ['night', 'night'], ['gold', 'dusk'], ['rain', 'night'], ['dusk', 'night'], ['night', 'dawn']];
+const SKY_ENDLESS = ['day', 'gold', 'dusk', 'night', 'dawn'];   // endless: one hour every four waves, round and round
+const LIGHT = {on: true, cv: null, g: null, cur: null, fires: [], fl: [], tr: [], flares: [], at: null, wasWave: false,
+  seen: null, trT: 0, bolt: 0, boltIn: 9, spr: null, t: 0, sky: null, idle: 0,
+  slow: 0, out: false, outs: 0,   // the frame watch (lightPace): slow counts in a row, out for this battle, how often it had to go
+  ROWS: 3,       // slow counts in a row (of 45 frames each, at level 0) until the light goes
+  Q: 4,          // map units per pixel of the light canvas
+  FOE: .55,      // the light an enemy always carries when it is dark
+  bars: null,    // the health bars and range rings of a frame, held back until the dark is laid over the picture
+  MAXT: 150, MAXF: 90, FIRES: 7};
+
+const lightMix = (x, y, k) => ({a: x.a.map((v, i) => lerp(v, y.a[i], k)), b: x.b.map((v, i) => lerp(v, y.b[i], k)), sun: x.sun.map((v, i) => lerp(v, y.sun[i], k)),
+  lamp: lerp(x.lamp, y.lamp, k), rain: lerp(x.rain, y.rain, k), dust: lerp(x.dust, y.dust, k), mist: lerp(x.mist, y.mist, k)});
+// The hour this battle should have now.
+function lightGoal() {
+  if (LIGHT.out) return HOURS.day;
+  if (LIGHT.sky) return HOURS[LIGHT.sky];
+  if (G.result === 'win') return HOURS.dawn;
+  if (G.endless) { const n = SKY_ENDLESS.length, p = (G.wave / 4) % n, i = Math.floor(p); return lightMix(HOURS[SKY_ENDLESS[i]], HOURS[SKY_ENDLESS[(i + 1) % n]], clamp((p - i) * 2 - 1, 0, 1)); }
+  const s = SKY[((G.opt.mission || 0) + (G.opt.daily ? G.opt.d || 0 : 0)) % SKY.length];   // the mission of the day has another hour every day
+  return lightMix(HOURS[s[0]], HOURS[s[1]], G.nWaves > 1 ? clamp(G.wave / (G.nWaves - 1), 0, 1) : 0);
+}
+function lightReset() {
+  const L = LIGHT; L.fires.length = L.fl.length = L.tr.length = L.flares.length = 0; L.wasWave = false; L.seen = new WeakSet(); L.trT = 0; L.bolt = 0; L.boltIn = rnd(6, 14); L.t = 0;
+  L.at = null; L.idle = 0; L.slow = 0; L.out = L.outs > 1; L.cur = L.out ? null : lightMix(lightGoal(), HOURS.day, 0);
+}
+// The last step of the frame watch (lookPace in 62-look.js counts, at level 0): three slow counts in a row and the light goes. The
+// sky turns to day in about a second and nothing of this layer is drawn any more in this battle; quick frames do not bring it
+// back. The next battle has its light again, once: when it has to go a second time it stays out until the game is opened again.
+function lightPace(slow) { const L = LIGHT; L.slow = slow ? L.slow + 1 : 0; if (L.slow >= L.ROWS && L.on && !L.out) { L.out = true; L.outs++; } }
+function lightSprites() { return LIGHT.spr || (LIGHT.spr = {warm: lookSoft('255,222,164'), cold: lookSoft('232,240,255'), fire: lookSoft('255,150,64'), y: lookSoft('255,226,140'), o: lookSoft('255,132,36'), e: lookSoft('190,44,12'),
+  smoke: lookSoft('34,32,30'), trail: lookSoft('214,210,200'), dust: lookSoft('206,178,128'), mist: lookSoft('214,222,236')}); }
+
+// ---- what burns and what flies
+function lightFire(x, y, s, d) { const F = LIGHT.fires; if (F.length >= LIGHT.FIRES) F.shift(); F.push({x, y, s, d, t: 0, e: 0, m: 0}); }
+function lightFlare(x, y) { LIGHT.flares.push({x, y, z: 118, t: 0, d: 13, p: Math.random() * TAU, s: 0}); }
+function lightStep(dt) {
+  const L = LIGHT; if (!L.cur) { if (L.out) return; lightReset(); }
+  if (L.idle++ > 600) return;   // nobody is looking (a test that only counts steps): nothing to light
+  L.t += dt;
+  const goal = lightGoal(), k = 1 - Math.exp(-dt / (G.result || L.out ? .3 : 4)); L.cur = lightMix(L.cur, goal, k);
+  if (L.out && !lightDark()) { L.cur = null; LOOK.LIFT = .16; return; }   // it is day: the layer is out (see lightPace)
+  const half = LOOK.lvl < 2;
+  // a wave comes in the dark: two flares go up over its streets
+  if (G.inWave && !L.wasWave && goal.lamp >= .8 && LOOK.lvl > 0) { const gs = G.gates.slice().sort(() => Math.random() - .5); for (let i = 0; i < 2; i++) lightFlare(gs[i].x + rnd(-16, 16), rnd(150, 214)); }
+  L.wasWave = G.inWave; LOOK.LIFT = .16 + .2 * L.cur.lamp;
+  for (let i = L.flares.length - 1; i >= 0; i--) { const f = L.flares[i]; f.t += dt; f.z = Math.max(14, f.z - 8 * dt); f.x += Math.cos(f.p + f.t * 1.2) * 5 * dt; if (f.t >= f.d) L.flares.splice(i, 1);
+    else if ((f.s -= dt) <= 0) { f.s = .16; lightTrail(f.x, f.y - f.z - 3, 3.2, 1.5, 0, -5); } }
+  // a vehicle that was hit burns where it stands; so does the wreck of a tank
+  for (const f of G.foes) if (f.dead && f.cls === 'veh' && !L.seen.has(f)) { L.seen.add(f); lightFire(f.x, f.y - 4, 1, 7); }
+  for (const w of G.wrecks) if (!L.seen.has(w)) { L.seen.add(w); lightFire(w.x, w.y - 5, 1.2, 9); }
+  for (let i = L.fires.length - 1; i >= 0; i--) { const f = L.fires[i]; f.t += dt; if (f.t >= f.d) { L.fires.splice(i, 1); continue; }
+    if (LOOK.lvl < 1) continue;
+    const st = f.s * Math.min(1, (f.d - f.t) / (f.d * .4));
+    f.e -= dt; while (f.e <= 0) { f.e += half ? .1 : .05; if (L.fl.length < L.MAXF) L.fl.push({x: f.x + rnd(-5, 5) * st, y: f.y + rnd(-1.5, 1.5) * st, vx: rnd(-3, 3), vy: -rnd(16, 30) * (.5 + st * .5), r: rnd(3.4, 6.2) * st, t: 0, d: rnd(.35, .75)}); }
+    f.m -= dt; if (f.m <= 0) { f.m = half ? .5 : .24; lightTrail(f.x + rnd(-3, 3), f.y - 12 * st, 6 * st + 2, 2.4, rnd(3, 8), -16, true); } }
+  for (let i = L.fl.length - 1; i >= 0; i--) { const o = L.fl[i]; o.t += dt; if (o.t >= o.d) { L.fl[i] = L.fl[L.fl.length - 1]; L.fl.pop(); } else { o.x += o.vx * dt; o.y += o.vy * dt; } }
+  // what flies leaves a trail
+  L.trT += dt; const every = half ? .07 : .035;
+  if (L.trT >= every) { L.trT %= every;
+    for (const r of G.rockets) if (r.t > 0 && !r.dead) { const p = rocketPos(r); if (p.y > -8) lightTrail(p.x, p.y, 2.1, .8, 0, -2); }
+    for (const s of G.shots) if (s.k === 'spike' || s.k === 'rpg' || s.k === 'kornet' || s.k === 'icpt') lightTrail(s.x, s.y, s.k === 'icpt' ? 2.2 : 1.7, s.k === 'icpt' ? 1.1 : .6, 0, -2); }
+  for (let i = L.tr.length - 1; i >= 0; i--) { const o = L.tr[i]; o.t += dt; if (o.t >= o.d) { L.tr[i] = L.tr[L.tr.length - 1]; L.tr.pop(); } else { o.x += o.vx * dt; o.y += o.vy * dt; } }
+  // the searchlight looks for the enemy nearest to the outpost; with none in reach it sweeps the lane (less motion: it rests on the middle gate)
+  if (LOOK.calm) L.at = L.cur.lamp > .3 ? {x: 182, y: 240} : null;
+  else if (L.cur.lamp > .3) { let best = null, bd = 1e9; for (const f of G.foes) if (!f.dead && !f.air && f.y > 60) { const d = d2(f.x, f.y, G.base.x, G.base.y); if (d < bd) { bd = d; best = f; } }
+    const tx = best ? best.x : W / 2 + Math.sin(L.t * .5) * 130, ty = best ? best.y - 6 : 236 + Math.sin(L.t * .8) * 14;
+    if (!L.at) L.at = {x: tx, y: ty}; const q = 1 - Math.exp(-dt * 2.2); L.at.x += (tx - L.at.x) * q; L.at.y += (ty - L.at.y) * q; }
+  // far lightning in the rain, twice, a long time apart
+  if (L.cur.rain > .5 && !LOOK.calm) { if ((L.boltIn -= dt) <= 0) { L.boltIn = rnd(11, 22); L.bolt = 1; } }
+  if (L.bolt > 0) L.bolt = Math.max(0, L.bolt - dt * 2.4);
+}
+function lightTrail(x, y, r, d, vx, vy, dark) { if (LIGHT.tr.length < (LOOK.lvl < 2 ? LIGHT.MAXT >> 1 : LIGHT.MAXT)) LIGHT.tr.push({x, y, r, d, vx, vy, t: 0, dark: !!dark}); }
+
+// ---- the picture
+function lightAt(im, x, y, r, a) { const g = LIGHT.g, q = LIGHT.Q; if (a <= .01) return; g.globalAlpha = Math.min(1, a); g.drawImage(im, (x - r) / q, (y - r * .86) / q, r * 2 / q, r * 1.72 / q); }
+const lightRgb = (c, k) => 'rgb(' + c.map(v => Math.min(255, Math.round(v + k))).join(',') + ')';
+function lightMap(now) {
+  const L = LIGHT, c = L.cur, S = lightSprites(), q = L.Q;
+  if (!L.cv) { L.cv = document.createElement('canvas'); L.cv.width = Math.ceil(W / q); L.cv.height = Math.ceil(H / q); L.g = L.cv.getContext('2d'); }
+  const g = L.g, gr = g.createLinearGradient(0, 0, 0, L.cv.height), b = L.bolt > 0 ? (L.bolt > .7 || (L.bolt < .5 && L.bolt > .3) ? 90 : 90 * L.bolt * .4) : 0;
+  gr.addColorStop(0, lightRgb(c.a, b)); gr.addColorStop(1, lightRgb(c.b, b));
+  g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.fillStyle = gr; g.fillRect(0, 0, L.cv.width, L.cv.height);
+  g.globalCompositeOperation = 'lighter';
+  const m = c.lamp, fk = i => LOOK.calm ? .92 : .92 + .08 * Math.sin(now * 11 + i * 1.7) * Math.sin(now * 7.3 + i);
+  if (m > .02) {
+    lightAt(S.warm, G.base.x, G.base.y + 2, 62, .72 * m); lightAt(S.warm, G.base.x, G.base.y - 22, 26, .5 * m);
+    for (const h of G.map.homes) for (let i = 0; i < 6; i++) lightAt(S.warm, h[0] + h[2] * (.17 + .33 * (i % 3)), h[1] + h[3] * (i < 3 ? .3 : .74), 17, .62 * m);
+    for (const e of G.gates) if (!e.open) lightAt(S.cold, e.x, FENCE.y - 4, 34, .42 * m);
+    for (const u of G.units) if (!u.dead) lightAt(S.warm, u.x, u.y - 6, u.st.men ? 32 : 36, .74 * m);
+    for (const e of G.engs) if (!e.home && !e.dead) lightAt(S.warm, e.x, e.y - 6, 18, .5 * m);
+    for (const f of G.foes) if (!f.dead) lightAt(S.cold, f.x, f.y - (f.air ? f.alt : 7), f.cls === 'veh' ? 26 : 18, L.FOE * m);
+    // what the player has to look at is lit as well: a shaft (its countdown while it is dug), the dogs, a gate that is down, and between waves the heads of the streets the next one takes
+    for (const s of G.sites) if (s.active) { lightAt(S.cold, s.x, s.y, 30, .9 * m); if (!s.open) lightAt(S.cold, s.x, s.y - 18, 22, .9 * m); }
+    for (const d of G.dogs) if (!d.dead) lightAt(S.warm, d.x, d.y - 5, 20, .74 * m);
+    for (const e of G.gates) if (e.open) lightAt(S.cold, e.x, FENCE.y, 28, .85 * m);
+    const nx = !G.inWave && !G.result && G.wave < G.nWaves ? G.nextDef : null; if (nx) for (const e of G.gates) if (!nx.gates || nx.gates.includes(e.id)) lightAt(S.cold, e.x, 12, 26, .9 * m);
+    for (const h of G.helis) { lightAt(S.cold, h.x, h.y - 26, 24, .7 * m); lightAt(S.cold, h.x, h.y + 4, 40, .6 * m); }
+    if (G.place && G.place.card) for (const s of G.spots) if (!s.u) lightAt(S.cold, s.x, s.y, 24, .9 * m);
+    if (L.at && LOOK.lvl > 0) { const bx = G.base.x, by = G.base.y - 34, dx = L.at.x - bx, dy = L.at.y - by, n = Math.hypot(dx, dy) || 1, w = 9 + n * .05, nx = -dy / n, ny = dx / n;
+      const r = g.createLinearGradient(bx / q, by / q, L.at.x / q, L.at.y / q); r.addColorStop(0, 'rgba(255,246,222,.10)'); r.addColorStop(1, 'rgba(255,246,222,.42)');
+      g.globalAlpha = m; g.fillStyle = r; g.beginPath(); g.moveTo((bx - nx * 2) / q, (by - ny * 2) / q); g.lineTo((L.at.x - nx * w) / q, (L.at.y - ny * w) / q); g.lineTo((L.at.x + nx * w) / q, (L.at.y + ny * w) / q); g.lineTo((bx + nx * 2) / q, (by + ny * 2) / q); g.fill();
+      lightAt(S.cold, L.at.x, L.at.y, w * 2.1, .8 * m); }
+  }
+  for (const f of L.flares) lightAt(S.cold, f.x, f.y, 118, lightFlareA(f, now));
+  let i = 0; for (const f of L.fires) lightAt(S.fire, f.x, f.y, 46 * f.s, .85 * fk(i++) * Math.min(1, (f.d - f.t) / (f.d * .4)));
+  // muzzle flashes light a little; blasts light a lot, but many at once share one measure and each one swells for a moment: a salvo glows, it does not strobe
+  for (const o of LOOK.p) if (o.k === 'f' && o.r <= 20) lightAt(S.warm, o.x, o.y, o.r * 2.6, .7 * (1 - o.t / o.d));
+  let sum = 0; for (const o of G.fx) if (lightBoom(o)) sum += lightBoom(o);
+  const share = (LOOK.calm ? .5 : 1) * Math.min(1, 1.5 / Math.max(sum, .01)); if (sum) for (const o of G.fx) { const a = lightBoom(o); if (a) lightAt(S.fire, o.x, o.y, o.s * 2.3, a * share); }
+  for (const r of G.rockets) if (r.t > 0 && !r.dead) { const p = rocketPos(r); lightAt(S.fire, p.x, p.y, 20, .7); }
+  for (const s of G.shots) if (s.k !== 'shell' && s.k !== 'grenade') lightAt(S.fire, s.x, s.y, 18, .6);
+  return L.cv;
+}
+function lightFlareA(f, now) { return .86 * Math.min(1, f.t / .5) * Math.min(1, (f.d - f.t) / 2.5) * (LOOK.calm ? .94 : .94 + .06 * Math.sin(now * 23 + f.p)); }
+// The light of a blast (one of the TD's two explosion pictures): up in .07 s, gone in half a second.
+function lightBoom(o) { if (o.k !== 'b' || (o.key !== 'X' && o.key !== 'x')) return 0; const k = o.t / (o.d * .6); return k >= 1 ? 0 : (o.key === 'X' ? 1 : .85) * Math.min(1, o.t / .07) * (1 - k); }
+// Is the picture darker than by day right now? (By day the small canvas is not made at all.)
+function lightDark() { const c = LIGHT.cur; return !!c && Math.min(...c.a, ...c.b) < 252; }
+// Between the ground with all that stands on it and the effects: the trails and the smoke, the air, the dark.
+function lightUnder(now) {
+  const L = LIGHT, c = L.cur, S = lightSprites(), g = ctx; if (!c) return; g.save();
+  for (const o of L.tr) { const k = o.t / o.d, r = o.r * (1 + k * (o.dark ? 2.2 : 1.6)); g.globalAlpha = (o.dark ? .42 : .4) * (1 - k) * Math.min(1, o.t * 12); g.drawImage(o.dark ? S.smoke : S.trail, o.x - r, o.y - r, r * 2, r * 2); }
+  if (c.dust > .02) { g.globalAlpha = .13 * c.dust; g.fillStyle = '#c9a468'; g.fillRect(0, 0, W, H);
+    if (LOOK.lvl > 0) for (let i = 0; i < 6; i++) { const r = 90 + i * 14, x = ((i * 97 + (LOOK.calm ? 0 : L.t * (26 + i * 5))) % (W + r * 2)) - r, y = (i * 113) % H; g.globalAlpha = .2 * c.dust; g.drawImage(S.dust, x - r, y - r * .5, r * 2, r); } }
+  if (c.mist > .02 && LOOK.lvl > 0) for (let i = 0; i < 5; i++) { const r = 110 + i * 12, x = ((i * 131 + (LOOK.calm ? 0 : L.t * (4 + i))) % (W + r * 2)) - r, y = 90 + (i * 149) % (H - 90); g.globalAlpha = .2 * c.mist; g.drawImage(S.mist, x - r, y - r * .42, r * 2, r * .84); }
+  if (lightDark()) { const m = lightMap(now); g.globalAlpha = 1; g.globalCompositeOperation = 'multiply'; g.drawImage(m, 0, 0, W, H); }
+  g.restore();
+}
+// Health bars are told apart by their colour, and a range ring runs far from every lamp: in the dark both are held back while the figures are drawn and drawn on top of it.
+function lightBars() { const b = LIGHT.bars; LIGHT.bars = null; if (!b || !b.length) return; const m = ctx.getTransform(); for (const o of b) { ctx.setTransform(o.m); o.f(...o.a); } ctx.setTransform(m); }
+// Over the effects: flames, the flares themselves, the searchlight's beam, what glows in flight, the rain.
+function lightOver(now) {
+  const L = LIGHT, c = L.cur, S = lightSprites(), g = ctx; if (!c) return; g.save(); g.globalCompositeOperation = 'lighter';
+  for (const o of L.fl) { const k = o.t / o.d, r = o.r * (1 - k * .55); g.globalAlpha = .75 * (1 - k); const im = k < .3 ? S.y : k < .65 ? S.o : S.e; g.drawImage(im, o.x - r, o.y - r * 1.25, r * 2, r * 2.5); }
+  for (const r of G.rockets) if (r.t > 0 && !r.dead) { const p = rocketPos(r); g.globalAlpha = .8; g.drawImage(S.o, p.x - 6, p.y - 6, 12, 12); g.drawImage(S.y, p.x - 2.6, p.y - 2.6, 5.2, 5.2); }
+  for (const s of G.shots) if (s.k !== 'shell' && s.k !== 'grenade') { g.globalAlpha = .7; g.drawImage(s.k === 'icpt' ? S.cold : S.o, s.x - 5, s.y - 5, 10, 10); }
+  for (const f of L.flares) { const a = lightFlareA(f, now), y = f.y - f.z; g.globalAlpha = a * .5; g.drawImage(S.cold, f.x - 16, y - 16, 32, 32); g.globalAlpha = Math.min(1, a * 1.1); g.drawImage(S.cold, f.x - 4, y - 4, 8, 8); g.fillStyle = '#fff'; el(g, f.x, y, 1.2, 1.2); g.fill(); }
+  if (L.at && c.lamp > .3 && LOOK.lvl > 0) { const bx = G.base.x, by = G.base.y - 34, dx = L.at.x - bx, dy = L.at.y - by, n = Math.hypot(dx, dy) || 1, nx = -dy / n, ny = dx / n, r = g.createLinearGradient(bx, by, L.at.x, L.at.y);
+    r.addColorStop(0, 'rgba(255,248,226,.12)'); r.addColorStop(.55, 'rgba(255,248,226,.045)'); r.addColorStop(1, 'rgba(255,248,226,0)'); g.globalAlpha = c.lamp; g.fillStyle = r;
+    for (const q of [.4, .7, 1]) { const w = (9 + n * .05) * q, v = 1.6 * q; g.beginPath(); g.moveTo(bx - nx * v, by - ny * v); g.lineTo(L.at.x - nx * w, L.at.y - ny * w); g.lineTo(L.at.x + nx * w, L.at.y + ny * w); g.lineTo(bx + nx * v, by + ny * v); g.fill(); }
+    g.globalAlpha = .8 * c.lamp; g.drawImage(S.cold, bx - 5, by - 5, 10, 10); }
+  if (c.rain > .05 && !LOOK.calm) { const n = Math.round((LOOK.lvl > 1 ? 130 : 60) * c.rain); g.globalCompositeOperation = 'source-over'; g.globalAlpha = .5 * c.rain; g.strokeStyle = '#d6e2f0'; g.lineWidth = .6; g.beginPath();
+    for (let i = 0; i < n; i++) { const v = 560 + (i % 7) * 40, y = ((i * 131.7 + L.t * v) % (H + 40)) - 20, x = ((i * 73.3 - L.t * 70 + W * 40) % (W + 40)) - 20; g.moveTo(x, y); g.lineTo(x + 2.2, y - 11 - (i % 4) * 3); } g.stroke();
+    g.globalAlpha = .55 * c.rain; g.lineWidth = .5; g.beginPath(); for (let i = 0; i < n >> 2; i++) { const u = L.t * 2.6 + i * .31, s = Math.floor(u), k = u - s, x = (s * 57.3 + i * 91.7) % W, y = (s * 113.1 + i * 47.9) % H; g.moveTo(x + k * 4, y); g.ellipse(x, y, k * 4, k * 4 * SQ, 0, 0, TAU); } g.stroke(); }
+  g.restore();
+}
+// The shadow a figure casts: long and away from the sun; in the dark, away from each flare.
+function lightShadow(x, y, rx) {
+  const L = LIGHT, c = L.cur; if (!c || LOOK.lvl < 2) return; const S = lookSprites(), w = rx * .62;
+  const cast = (len, ang, al) => { if (al < .02 || len < 2) return; ctx.save(); ctx.globalAlpha = al; ctx.translate(x, y); ctx.rotate(ang); ctx.drawImage(S.k, -w, -w, len + w * 2, w * 2); ctx.restore(); };
+  cast(c.sun[0] * Math.pow(rx / 5, .6), c.sun[1], c.sun[2] * 1.9);
+  for (const f of L.flares) { const dx = x - f.x, dy = y - f.y, n = Math.hypot(dx, dy); if (n < 170) cast(clamp(n * .2, 5, 22) * Math.pow(rx / 5, .6), Math.atan2(dy, dx), .6 * lightFlareA(f, 0) * (1 - n / 170)); }
+}
+// ---- the wrappers: each calls the layer below first, unchanged
+{ const f = shadow; shadow = function (x, y, rx, a) { if (LOOK.on && LIGHT.on && G) lightShadow(x, y, rx); f(x, y, rx, a); }; }
+{ const f = stepFx; stepFx = function (dt) { f(dt); if (LOOK.on && LIGHT.on) lightStep(dt); }; }
+{ const f = bakeGround; bakeGround = function (mapDef) { f(mapDef); if (G) lightReset(); else LIGHT.cur = null; }; }
+{ const f = lookBlast; lookBlast = function (x, y, size, big) { f(x, y, size, big); if (LIGHT.on && size >= 40 && LOOK.lvl > 0) lightFire(x + rnd(-6, 6), y + rnd(-3, 3), .55, 3.6); }; }
+let LIGHT_NOW = 0;
+for (const [f, set] of [[hpBar, v => { hpBar = v; }], [bigBar, v => { bigBar = v; }], [ring, v => { ring = v; }]]) set(function (...a) { if (LIGHT.bars) LIGHT.bars.push({f, a, m: ctx.getTransform()}); else f(...a); });
+{ const f = renderBattle; renderBattle = function (now) { LIGHT_NOW = now; LIGHT.idle = 0; LIGHT.bars = LOOK.on && LIGHT.on && G && lightDark() ? [] : null; f(now); LIGHT.bars = null; }; }
+{ const f = drawFx; drawFx = function () { const on = LOOK.on && LIGHT.on; if (on) { lightUnder(LIGHT_NOW); lightBars(); } f(); if (on) lightOver(LIGHT_NOW); }; }
 /* === 90-boot.js === */
 // Boot: load the art, size the canvas, run the frame loop.
 let cv = null;   /* HB S10: the canvas of the current mount (95-mount.js) */
-let raf = 0, lastT = 0, DPRCAP = 3, ftAcc = 0, ftN = 0, VIEW = {s: 1, w: W, h: H};
+let raf = 0, lastT = 0, DPRCAP = 3, ftAcc = 0, ftN = 0, ftQ = 0 /* HB H8 */, VIEW = {s: 1, w: W, h: H};
 function show(id) {
   for (const s of ['load', 'title', 'camp', 'brief', 'battle']) $(s).hidden = s !== id;
   // the pause and result boxes belong to the battle: any other screen closes them
@@ -3293,9 +4513,10 @@ function frame(now) {
   raf = requestAnimationFrame(frame);
   const raw = (now - lastT) / 1000 || 0; lastT = now;
   const dt = Math.min(.1, raw);
-  if (G && !G.over && raw < .2) {
-    ftAcc += raw;
-    if (++ftN >= 120) { if (ftAcc / ftN > .022 && DPRCAP > 2) { DPRCAP = 2; fit(); } ftAcc = 0; ftN = 0; }
+  if (G && !G.over && raw < 1) {   /* HB H8: a phone whose frames take .2 s and more needs this most (X78) */
+    ftAcc += Math.min(raw, .1);   /* HB H8 */
+    if (raw < .027) ftQ++;   /* HB H8: 30 a second, quite even and never a quicker frame, may be a phone that saves power, not a slow one: lookPace finds that out (X78) */
+    if (++ftN >= 120) { if (ftAcc / ftN > .022 && (ftQ > 4 || LOOK.free || ftAcc / ftN > .037) && DPRCAP > 2) { DPRCAP = 2; fit(); } ftAcc = 0; ftN = 0; ftQ = 0; }   /* HB H8 */
   }
   if (!G) return;
   if (!G.paused && !G.hold) {   /* HB H8: a radio call holds the battle: it renders, it does not step */
@@ -3319,13 +4540,13 @@ ON(() => cv, 'pointercancel', () => { if (G) fieldCancel(); });   /* HB S17 */
 ON(() => cv, 'contextmenu', ev => ev.preventDefault());   /* HB S18 */
    /* HB S19 H8: the test build's hook (build_battle.py strips it from production); boot() is mount() in 95-mount.js */
 /* === 95-mount.js === */
-// Mount and unmount (SPEC 7.4, H12). Replaces the TD's boot(): the app calls TWBattle.mount(shadowRoot, api, opts)
+// Mount and unmount (SPEC 7.4, H12; SPEC-FUN 10.3, H17: the API is v 2). Replaces the TD's boot(): the app calls TWBattle.mount(shadowRoot, api, opts)
 // when Battle opens and TWBattle.unmount() when it closes. Every listener goes through LST (ON() in the copied files),
 // so unmount removes exactly what mount added. The asset load is shared by every mount of the page.
 let MID = 0, ASSETS_P = null;
 const MOUNT_INT = (v, n) => Number.isInteger(v) && v >= 0 && v < n;   // opts come from the app: only a real index opens a screen
 function twMount(root, api, opts) {
-  if (!api || api.v !== 1) throw new Error('api version');
+  if (!api || api.v !== 2) throw new Error('api version');   /* HB H17: this battle needs the v 2 API (SPEC-FUN 10: hqText, hqSay, daily, dailyWin, the code-word questions, medals); the app turns this error into its version screen */
   if (ROOT) twUnmount();
   API = api; const mid = ++MID; opts = opts || {};
   root.innerHTML = '<style>' + TD_CSS + '</style>' + TD_BODY;
@@ -3334,7 +4555,7 @@ function twMount(root, api, opts) {
   if (window.ResizeObserver) { RO = new ResizeObserver(RO_FN); RO.observe($('stage')); }
   if (AC && AC.state !== 'running' && AC.state !== 'closed' && AC.resume) AC.resume().catch(() => {});
   const was = SAVE_KEY; loadSave();                            // every mount: records may have synced from another device
-  if (SAVE_KEY !== was) TUT.seen = {};                         // another player: they have not seen the tips of the one before
+  if (SAVE_KEY !== was) { TUT.seen = {}; FUN_LEFT = 0; }       // another player: not the tips and the briefing of the one before
   $('lclose').onclick = () => { if (API) API.close(); };
   show('load');
   if (!ASSETS_P) {                                             // one load per page...
@@ -3346,7 +4567,8 @@ function twMount(root, api, opts) {
   ASSETS_P.then(() => {
     if (mid !== MID || !ROOT) return;                          // closed or remounted while loading
     try {
-      if (opts.mission != null && MOUNT_INT(opts.mission, MISSIONS.length) && missionOpen(opts.mission)) openBrief(opts.mission);
+      funGrown();                                              // what came in from another device while the pictures loaded (X78)
+      if (opts.mission != null && MOUNT_INT(opts.mission, MISSIONS.length) && missionOpen(opts.mission)) openBrief(opts.mission, null, funBack(opts.mission));   /* X68: closed from the daily's briefing ("Learn today's words first"), it opens on the daily's again (SPEC 1.9) */
       else if (opts.endless != null && MOUNT_INT(opts.endless, MAPS.length) && endlessOpen(opts.endless)) openBrief(null, opts.endless);
       else if (MISSIONS.some((m, i) => (SAVE.stars[i] || 0) > 0)) openCamp();
       else openBrief(0);
@@ -3355,7 +4577,7 @@ function twMount(root, api, opts) {
 }
 function twUnmount() {
   if (!ROOT) return;
-  MID++;
+  MID++; funLeft();                                            /* X68: which briefing Battle is closed from, for the next mount's funBack */
   try { radioCancel(); } catch (e) {}
   cancelAnimationFrame(raf); raf = 0; ambient(0); G = null; RAD = null;
   IN.drag = null; IN.sp = null; IN.f = null; TUT.on = false; TUT.q = []; TUT.cur = null;
@@ -3366,5 +4588,7 @@ function twUnmount() {
   HUD.cards = null; HUD.sp = null; ROOT = null; cv = null; ctx = null; API = null;
   // never AC.suspend()/close(): the context is the app's
 }
-window.TWBattle = Object.freeze({v: 1, players: true, mount: twMount, unmount: twUnmount});   // players: settings and the half-finished battle are kept for each player (API.key)
+/* HB H17: the app checks v before it mounts (SPEC-FUN 10.3). players: settings and the half-finished battle are kept for each player (API.key).
+   wake: the app calls it when the learner's record grew while Battle is open (X78) */
+window.TWBattle = Object.freeze({v: 2, players: true, mount: twMount, unmount: twUnmount, wake: funWake});
 })();

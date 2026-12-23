@@ -8,10 +8,10 @@
    The build (build_pwa.py) fills in BUILD, FILES and TYPES. */
 'use strict';
 
-const BUILD = '158f33261503';
+const BUILD = '4a197a64bea6';
 /* path -> [sha256, bytes]: every file the app can ask for */
 const FILES = {
- "audio/manifest.json": ["63da85e789eb2029a40387456972a356427b08474638c85554f83dffbd027f05", 207540],
+ "audio/manifest.json": ["a996a81263a80396f70710f5f7695a8628bf5388a56d11741d575e0fa5b602ea", 214636],
  "audio/s000.mp3": ["4bf021ce8195386815821412e58af3f6e50f696c09000a6dbb416e2196f869b4", 216120],
  "audio/s001.mp3": ["8d61ebcee15e11bb3612b9976da7ebf4cca9d92b4f10c7d0490557a9bd6159bf", 218640],
  "audio/s002.mp3": ["c07befae5c35beea26a207a553b6726a97b89f2f56a0d36fce80f6d2a6cf3eab", 217200],
@@ -164,6 +164,11 @@ const FILES = {
  "audio/w022.mp3": ["5f7ed5b6c169b92f97cb8d35860eb524224d70ef43f1f8e6940614d94305e97f", 601056],
  "audio/w023.mp3": ["fddbb02524367883af7db63eeef6b2c2e1df0678461e25033c3c2086f4ec58f5", 607536],
  "audio/w024.mp3": ["c0085be7c2924648c66daf46a0067d5181b20c6a3dd0ba7d611107705e851fd0", 625104],
+ "audio/y000.mp3": ["31453f35d6631ac88ae4e1e1bc5dbad5464ee2760c4224127f8f965c05b59a1b", 411120],
+ "audio/y001.mp3": ["5535780842f4b2279a49f81bb62f3897c95a7d45e16f13078bbdf3b99e34ac80", 400320],
+ "audio/y002.mp3": ["70b815d47241d3393a573af5e93cfac87a118932c5c60db79ecf0e15d833c5c4", 384912],
+ "audio/y003.mp3": ["b96512eefa3ac0db7b7fdd4085c8104171965eee53304366671dc4791b072b66", 378288],
+ "audio/z000.mp3": ["96f276263067f7efc90841ff82115d4ec4671a7459bd90f8a7764afd0147036f", 45216],
  "battle/assets/anim.webp": ["1838c51285c38c035e18105b99de36593f21e954a1002bd043812fb1c6ea0b82", 896384],
  "battle/assets/banner.jpg": ["336d1f132d0fadd8c5840eb6421987bae13aa579aa868b2056ae40e7c2804228", 35980],
  "battle/assets/cards_ham.webp": ["e6f61da055454bb3e641c4e36335432dea18657e146328c892371bf2565dd061", 358824],
@@ -188,7 +193,7 @@ const FILES = {
  "battle/assets/units_act.webp": ["6c71dde1409a1d107d7b9a1f908421e918be55ecd01b12a098d5074d40980f74", 179244],
  "battle/assets/veh.webp": ["d8907665bcb20bc697c473c2b463abb20187b3e87f4b61aa6a004b85d8c5deff", 51366],
  "battle/assets/veh2.webp": ["7264464ace65bf16fa6d2181632e4e35c78fdad45525a34062e5b7fa4c853f5f", 74260],
- "battle/battle.js": ["44084ac9c2dc4c61340075ab30fdc0b99e7eb2dc260c0907d476d9a87bb59aac", 243101],
+ "battle/battle.js": ["2bfc80ce2d82a806cc8454816f76767c43822d6b4a5cc6434b12c3687559628a", 370667],
  "fonts/barlow-condensed-latin-500.woff2": ["31ff5e6e96a096fde4d78bc838719e69b093db2d0b062b96e423c065a6d1b2b1", 14680],
  "fonts/barlow-condensed-latin-600.woff2": ["5bc49d41f32810a114765314392332ce2acae2276635eee265a50319a12c1b49", 14844],
  "fonts/barlow-condensed-latin-700.woff2": ["e3e520cb7468f2efd60bc2ce96694567c3312f4ef414fffbe605e3ad146b24e6", 14888],
@@ -226,7 +231,7 @@ const FILES = {
  "icons/icon-192.png": ["cab12ca6fdcd91c90e1cd4936325776967ac393ecd3e6835f84efc105a5efda1", 14144],
  "icons/icon-512.png": ["7795e38db8839d19a4a64d55f0247dc8883f0f69073f21b4653494175115ed61", 41836],
  "icons/icon-maskable-512.png": ["747cdbcd857034ad23e749a4e42ad385808e8db0291a1d6835c4c2d732755f4f", 23903],
- "index.html": ["639dfdb3120d3e62f8db1982eb55497eac4836529a318111ea6ca104bc43ff2d", 387829],
+ "index.html": ["74ac4c7c5fb8880f8795f3acfdee63c91907cd33a8dfcbe455f260f2a94d6e70", 404496],
  "manifest.webmanifest": ["fc99357739cf6fc097039dcd449836558e578cae36481f68eeb213a4ba36b8c5", 592],
  "stories.json": ["9d1d2f5cea89352f784a539964ca46ab8c2a40b8809bdfe263e6af14fdef5bdf", 147513],
  "words.json": ["a17dc23dcdba9f783ba9176fedc27ec2cee6d85b39e930bf11632c700bb0298c", 835433]
