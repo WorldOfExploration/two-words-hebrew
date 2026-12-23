@@ -479,7 +479,7 @@ details.card summary{font-weight:600;cursor:pointer}
 @media (max-height:640px){.plate.big.long .he{font-size:24px}.plate.big.long .en{font-size:15px}.sentc{padding:6px 10px}.sentc .she{font-size:20px;line-height:1.35}}
 .post .plate.l2 .tr,.post .plate.l3 .tr,.post .plate.l2 .en,.post .plate.l3 .en{font-size:11px}
 @media (min-width:340px){.post .plate .tr,.post .plate .en{white-space:normal;text-wrap:balance}}
-.combo{overflow:hidden;text-overflow:ellipsis;flex-shrink:1}@media (max-width:374px){.pips{gap:8px}.pipset i{width:10px}}@media (max-width:340px){.combo .inrow{display:none}}
+@media (max-width:374px){.pips{gap:8px}.pipset i{width:10px}}@media (max-width:340px){.combo{font-size:12px}}
 #ws-hear,#ws-slow,#ws-more{min-height:44px}
 .tod-night .where{text-shadow:0 0 2px #1a1440,0 0 3px #1a1440,0 0 5px #1a1440,0 1px 8px #1a1440}
 div.chipc{cursor:default}div.chipc:active{transform:none}
@@ -563,13 +563,17 @@ body[data-view="lanedone"] .receipt .rc:nth-child(3),body[data-view="catchdone"]
 @media (max-width:380px){#g-lane,#g-catch{flex-wrap:wrap}#g-lane .gbest,#g-catch .gbest{flex-basis:100%;text-align:right;margin-top:-8px}}
 .bkcall .whisper{font-size:20px;font-weight:700}
 .lnside{position:absolute;bottom:4px;display:flex;align-items:center;gap:4px;font-size:12px;line-height:1.2;color:#18212f;pointer-events:none;background:rgba(255,255,255,.82);border-radius:999px;padding:1px 8px}
-.lnside.l{left:28px}.lnside.r{right:28px}
+.lnside.l{left:28px;transform-origin:0 100%}.lnside.r{right:28px;transform-origin:100% 100%}
 .lnside .he{font-family:var(--he);font-size:15px;font-weight:700}
+/* the English word of each arrow, as large as the arrow, on the same line */
+.lnside{white-space:nowrap}.lnside small{font-size:inherit;font-weight:600}
 /* the labels shrink with the field (a narrow phone, a short one), so they stay clear of the car; a phone held
    sideways has no room for them */
 body[data-view="lane"] .bkstage{container-type:inline-size}
 @supports (font-size:1cqw){.lnside{font-size:clamp(11px,3.3cqw,12px);padding:0 clamp(5px,2.1cqw,8px);bottom:clamp(2px,1cqw,4px)}.lnside .he{font-size:clamp(13px,4.1cqw,15px)}.lnside.l{left:clamp(22px,7.6cqw,28px)}.lnside.r{right:clamp(22px,7.6cqw,28px)}}
 @media (max-height:430px){.lnside{display:none}}
+/* a low phone: the field is under 250 px wide, so the two labels stand nearer the sides and closer packed; both fit with their English word */
+@media (max-height:520px){.lnside{gap:2px;padding:0 4px}.lnside.l{left:12px}.lnside.r{right:12px}}
 /* the hint stands above the car and the net, not across them */
 body[data-view="lane"] .bktip{bottom:auto;top:62%}
 body[data-view="catch"] .bktip{bottom:auto;top:70%}
@@ -581,6 +585,83 @@ body[data-view="catch"] .bktip{bottom:auto;top:70%}
 .movebox{height:92px;resize:none;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:16px;line-height:1.35;overflow-wrap:anywhere}
 .movebox::placeholder{color:var(--muted);opacity:1}
 #nav-move{min-height:44px;padding:10px 8px}   /* the link on the first Home screen: 44 px to tap */
+/* === 33-players.css === */
+/* players: the name above the picture on Home, the question, the list and the form */
+.hush #app,.hush .ov{pointer-events:none}
+/* the question of the app (noWay): with large text on a small phone the box scrolls under its last answer, the one that changes nothing, which is always in sight */
+.noway{max-height:min(88vh,100%);scroll-padding-bottom:100px}
+.stay{position:sticky;bottom:-18px;margin-bottom:-18px;padding-bottom:18px;background:var(--bg,#fff)}
+.whobar{display:flex;align-items:center;gap:8px;min-height:46px;margin:-16px -16px 0;padding:6px 16px;border:0;background:var(--surface);text-align:left}
+.whobar .bigem{font-size:24px;line-height:1}
+/* a name is never cut: two long names that differ only at their end must not look the same. A long one takes a second line */
+.whobar b{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}
+.whobar .small{flex:none;color:var(--accent);font-weight:500;text-decoration:underline}
+.plb{min-height:68px}
+.plb .bigem{font-size:36px;line-height:1}
+.pltx{flex:1;min-width:0;display:flex;flex-direction:column}
+.pltx b{font-size:20px;text-align:left;overflow-wrap:anywhere}
+.plrow .pltx b{font-size:inherit}
+/* large text on a small phone: the button goes under the name */
+.plrow{flex-wrap:wrap;row-gap:6px}
+.plrow .pltx{flex:1 1 6em}
+.plrow .btn{flex:none;margin-left:auto}
+.plnm{min-width:0;overflow-wrap:anywhere}
+/* the name in "Bring … back" too */
+#pl-yes{overflow-wrap:anywhere}
+body[data-view="player"] #back{min-width:44px;flex:none;text-align:right}
+.plpics .carb{min-height:48px}
+@media (max-width:389px){.plpics{grid-template-columns:repeat(4,1fr)}}
+.plrow .btn,#set-players .btn{min-height:44px}
+@media (max-width:389px){#set-players .btn{padding:10px 4px;font-size:15px}}
+#pl-remove{min-height:44px;padding:10px 8px;color:var(--bad)}
+/* === 34-words.css === */
+/* a word with every picture: no picture stands alone */
+/* picture buttons (Give the word its picture, Shuk Stall): two by two. The word is beside the picture; under it when the picture has two
+   or three signs, when the word is long, or when there is no room for it beside the picture (large text) */
+.pictray,.pictray.stall{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pictray .pict,.pictray .pict.two,.pictray .pict.three{display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:center;gap:0 8px;width:auto;height:auto;min-height:64px;padding:4px 8px;font-size:inherit;overflow:hidden}
+.pe{flex:none;font-size:36px;line-height:1.1;white-space:nowrap}
+.pw{min-width:0;font-size:17px;font-weight:600;line-height:1.15;text-align:center;white-space:normal;overflow-wrap:break-word}
+.mid>.pw{font-size:15px}
+.pictray .two,.pictray .three,.pictray .long{flex-flow:column nowrap}
+.pictray .two>.pe,.pictray .three>.pe,.pictray .long>.pe{font-size:26px}
+.pictray .two>.pw,.pictray .three>.pw,.pictray .long>.pw{max-width:100%;font-size:15px;text-align:center}
+.pictray .longer>.pw{font-size:14px}
+.dragghost{display:flex}
+/* Match Rush: a large picture with its word */
+.rb.pic,body[data-view="rush"] .rb.pic{display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:center;gap:0 8px;font-size:inherit;line-height:1.15;padding:4px 8px}
+.rb.pic .pe{font-size:30px}.rb.pic.two .pe{font-size:22px}
+.rb.pic .pw{font-size:inherit;font-weight:inherit}.rb.pic.long .pw{font-size:.9em}
+.rb.listen{font-size:19px}
+/* the lives of a game, their word under them */
+.lives{display:flex;flex-direction:column;align-items:flex-start;line-height:1.05;white-space:nowrap}
+.lives small,.pill small{font-size:12px;font-weight:500;color:var(--muted)}
+/* Shuk Stall: a word under the customer's face and beside the basket */
+.cwho{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:84px}
+.basket small{font-size:15px;font-weight:600;margin-left:8px;vertical-align:middle}
+/* the streak label of a round ("🔥 12 in a row · ×3", "🎟️ double stars") is never cut. On one line while there is room for it (always,
+   with text of the usual size). With large text it takes two lines beside the steps of the new words, "🔥 12 in a row" over "· ×3";
+   and when even its first line has no room there, it stands on a row of its own under them */
+.subtop{flex-wrap:wrap;row-gap:2px}
+.combo{flex:1 1 0;min-width:min-content;white-space:normal}
+.combo .inrow{white-space:nowrap}
+/* Home on a low screen: shorter poles under the two signs, so their pictures stand under the greeting and not on it */
+@media (max-height:640px){.hero:not(.small) .pole{height:22px}.hero:not(.small) .car{bottom:30px}}
+@media (max-height:640px) and (max-width:350px){.hero:not(.small) .post.p1{bottom:17%}.hero:not(.small) .car{right:3%}}
+/* Home: the shields have a line of their own */
+.shd{display:block}
+/* the map: the postcard at the end of a row */
+.mpc{display:flex;flex-direction:column;align-items:center;flex:none;font-size:12px;line-height:1.15}
+.mpc span{font-size:18px}
+/* rides and the pictures of players: the name under each */
+.cars{grid-template-columns:repeat(4,minmax(0,1fr))}
+.carb small{display:block;font-size:12px;line-height:1.2;color:var(--ink);overflow-wrap:anywhere}
+.carb.locked{font-size:22px}
+@media (max-width:350px){.carb small,.shd{font-size:11px}.pict>.pw{font-size:15px}.pict.mid>.pw{font-size:14px}}
+/* a low screen: smaller pictures; in the picture question the speaker stands beside the word, so the word is always in sight */
+@media (max-height:640px){.pictray .pict,.pictray .pict.two,.pictray .pict.three{min-height:52px}.pe{font-size:30px}.rb.pic .pe{font-size:24px}
+  .pictray .two>.pe,.pictray .three>.pe,.pictray .long>.pe{font-size:22px}}
+@media (max-height:600px){.picq .prompt{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;align-content:center;gap:6px 12px}.picq .prompt>.tag{grid-column:1/-1}.picq .spk.big{width:60px;height:60px}.picq .dropword{padding:8px}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#F6EBD6" media="(prefers-color-scheme: light)">
@@ -636,9 +717,74 @@ const STOPS=[
 /* signs needed to reach stop k: early stops come quickly (10, 28, 54, 88, 130 ...), the last at 2,448 */
 const STOP_AT=STOPS.map((s,k)=>4*k*k+6*k);
 const stopAt=n=>{let k=0;while(k<STOPS.length-1&&STOP_AT[k+1]<=n)k++;return k;};
-const VEHICLES=['🚙','🚗','🛻','🛵','🚌','🚲','🛺','🚐','🏍️','🚜','🐪','🛴'];
+const VEHICLES=['🚙','🚗','🛻','🛵','🚌','🚲','🛺','🚐','🏍️','🚜','🐪','🛴'],RIDES=['SUV','Car','Pickup','Moped','Bus','Bike','Tuk-tuk','Van','Motorbike','Tractor','Camel','Scooter'];   // RIDES: their names, in the same order
 const GREET=[[5,12,'בּוֹקֶר טוֹב','BO-ker TOV','good morning'],[12,18,'שָׁלוֹם','sha-LOM','hello'],[18,22,'עֶרֶב טוֹב','E-rev TOV','good evening'],[22,29,'לַיְלָה טוֹב','LAI-la TOV','good night']];
 function greeting(){let hr=new Date().getHours();if(hr<5)hr+=24;return GREET.find(g=>hr>=g[0]&&hr<g[1])||GREET[1];}
+/* === 01b-players.js === */
+/* ---------- players: several people in one app, each with their own progress ----------
+   who: the one who plays now. 'me' is the one this app was for before a second player was added: their keys on the device and their
+   cloud docs are the ones the app always had, and none of that ever moves. Every other player has the same set under their own id:
+   <KEY>.<id>, <KEY>.<id>-bt and <KEY>.<id>-round on the device (pk), <id>-meta, <id>-w0 and so on in the cloud (dn).
+   PL is the list: {id, n: name, e: picture, c: ms when added, t: ms of the last change, x: 1 when removed (their progress stays)}.
+   It is kept on the device under <KEY>-players, with cur: who played here last, and in the cloud doc "players". It is empty, and never
+   written, until a second player is added: for one person nothing changes. The screens are in 19-players.js. */
+const PKEY=KEY+'-players',PVISIT=KEY+'-who',PL_MAX=6,PL_AWAY=15*60e3,PL_PICS=['🦁','🐬','🦊','🐼','🦄','🐢','🦉','🐯','🐙','🐨','🦋','🐝'],PL_WORDS=['Lion','Dolphin','Fox','Panda','Unicorn','Turtle','Owl','Tiger','Octopus','Koala','Butterfly','Bee'];
+/* plAsked: somebody said who they are, on this visit. plAt: when the list in the cloud was looked at last. plRead: the cloud has said which players there are, or that
+   there are none; before that this page may not know them */
+let PL=[],who='me',plAsked=false,plDirty=false,plBusy=false,plAgain=false,plAt=0,plRead=false;
+const pk=id=>(id=id||who)==='me'?KEY:KEY+'.'+id,dn=(name,id)=>(id=id||who)==='me'?name:id+'-'+name;
+const plOn=()=>PL.filter(p=>!p.x),plOf=id=>PL.find(p=>p.id===(id||who));
+/* the one who plays here was removed, on another device or in another tab */
+const plGone=()=>PL.length>0&&!plOn().some(p=>p.id===who);
+/* somebody has to say who they are before the app goes on: Home, every other screen to choose from and everything that starts something new asks (plGate, 19-players.js) */
+const plMust=()=>plGone()||plOn().length>1&&!plAsked;
+/* What the cloud does not have yet of a player is noted on the device, with the time of that save: the next start sends it, whoever plays then (initCloud). For one person
+   there is no note: they are read and sent at every start */
+const plDue=id=>{try{return+localStorage.getItem(pk(id)+'-due')||0;}catch(e){return 0;}};
+function plOwe(q,t){try{const k=pk(q.id)+'-due';if(t){if(PL.length)localStorage.setItem(k,t);}else if(plDue(q.id)<=(has(q).t||0))localStorage.removeItem(k);}catch(e){}}
+/* a name: one line of 14 signs at most, without the signs that only steer the text around them */
+const plName=s=>[...String(s==null?'':s).normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f\u00ad\u200b\u200e\u200f\u2028-\u202e\u2060-\u206f\ufeff]+/g,' ').replace(/\s+/g,' ').trim()].slice(0,14).join('').trim();
+/* a list from the device or the cloud: only what this app writes, always in the same form */
+function plClean(r){const out=[],ids=new Set(),ms=v=>typeof v==='number'&&v>0&&v<8e15?Math.floor(v):0;
+  for(const p of r&&Array.isArray(r.list)?r.list:[]){if(!p||typeof p.id!=='string'||!/^(me|u[0-9a-z]{8})$/.test(p.id)||ids.has(p.id))continue;ids.add(p.id);
+    const q={id:p.id,n:plName(p.n)||'Player',e:PL_PICS.includes(p.e)?p.e:PL_PICS[0],c:p.id==='me'?0:ms(p.c),t:ms(p.t)};if(p.x&&p.id!=='me')q.x=1;out.push(q);}
+  if(out.length&&!ids.has('me'))out.unshift({id:'me',n:'Player 1',e:PL_PICS[0],c:0,t:0});
+  return out;}
+/* two lists: the later change of each player counts, and the order is the same everywhere */
+function plJoin(a,b){const m={};for(const p of[...a,...b]){const q=m[p.id];if(!q||p.t>q.t||(p.t===q.t&&JSON.stringify(p)>JSON.stringify(q)))m[p.id]=p;}
+  return Object.values(m).sort((x,y)=>x.c-y.c||(x.id<y.id?-1:1));}
+const plStored=()=>{try{return JSON.parse(localStorage.getItem(PKEY)||'null');}catch(e){return null;}};
+function plKeep(){try{localStorage.setItem(PKEY,JSON.stringify({v:1,cur:who,list:PL}));}catch(e){}}
+/* this tab, for a start again within a quarter of an hour (a phone does that by itself): the same player goes on, nobody is asked */
+function plHere(){if(PL.length&&plAsked)try{sessionStorage.setItem(PVISIT,JSON.stringify({id:who,at:Date.now()}));}catch(e){}}
+/* players that were added or changed here. Another tab may have written the list since this one read it */
+function plPut(...ps){PL=plJoin(plJoin(PL,plClean(plStored())),plClean({list:ps}).filter(p=>ps.some(q=>q.id===p.id)));plKeep();plDirty=true;plSync();}
+/* the list in the cloud: read, join, and write only what the cloud does not have. Never on an answer from a cache: that may be old */
+async function plSync(){if(!db||!uid)return;if(plBusy){plAgain=true;return;}plBusy=true;plAt=Date.now();
+  try{const d=col().doc('players'),s=await limited(d.get()),there=s.exists?plClean(clone(s.data()||{})):[];
+    plTake(there);
+    if(!(s.metadata&&s.metadata.fromCache)){plRead=true;const now=JSON.stringify(PL);if(PL.length&&now!==JSON.stringify(there))await limited(d.set({v:1,list:clone(PL)}));if(now===JSON.stringify(PL))plDirty=false;}
+  }catch(e){plAt=0;}   // the next Home looks again, and not only after a minute
+  plBusy=false;if(plAgain){plAgain=false;plSync();}}
+/* A device that is new here may not know the players of this family yet. Before a whole progress comes in, or names are given for the first time, the cloud has to say who
+   there is. plFresh: it is asked anew when such a screen opens. plKnown: wait for the answer. true: it is known, or this page has no cloud at all. Without the answer nothing
+   comes in and no names are given: saying so and trying again costs a tap; words in the wrong progress could not be taken back.
+   plWait: the list is not known.
+   mayCloud: this page has a cloud, or a host that may give one, or it does not know yet. Then every tap asks, also after a no: that was an answer for then, not for now */
+const plWait=()=>!cloudKnown||!!db&&!plRead,mayCloud=()=>!!db||hosted()||!cloudKnown;
+function plFresh(){if(!PL.length){plRead=false;plSync();}}
+/* What is not known and not on its way is asked for once more: the host for the cloud, the cloud for the list. A list that was read before this tap, more than a moment ago, does not
+   count: somebody may have added the family on another phone since. Twelve seconds at most; a host that has been silent for longer than that gets two */
+async function plKnown(){if(!db&&hosted())cloudKnown=false;if(db&&!PL.length&&Date.now()-plAt>2e3){plRead=false;plSync();}const tried={},go=(k,busy,f)=>busy?true:tried[k]?false:(tried[k]=1,f(),true);
+  for(let i=!cloudKnown&&cloudBusy&&Date.now()-cloudAt>12e3?100:0;i<120&&plWait()&&(db?go('l',plBusy,plSync):go('c',cloudBusy,initCloud));i++)await new Promise(r=>setTimeout(r,100));
+  return!plWait();}
+/* a page can stay open for days, and players come and go on other devices: Home, and a page that is looked at again, ask the cloud once a minute at most */
+const plLook=()=>{if(Math.abs(Date.now()-plAt)>6e4)plSync();};
+/* a list from elsewhere (the cloud, or another tab, which has already written it: tab): take in what is new in it, and show it */
+function plTake(list,tab){const was=JSON.stringify(PL);PL=plJoin(PL,list);if(JSON.stringify(PL)===was)return;if(!tab)plKeep();plNews();}
+{const r=plStored();PL=plClean(r);let c=r&&r.cur;
+  try{const v=JSON.parse(sessionStorage.getItem(PVISIT)||'null');if(v&&Math.abs(Date.now()-v.at)<PL_AWAY&&plOn().some(p=>p.id===v.id)){c=v.id;plAsked=true;}}catch(e){}
+  if(plOn().some(p=>p.id===c))who=c;}
 /* === 02-state.js === */
 /* ---------- data + saved progress ----------
    S is everything that is saved. Word records: S.words[id]={b:box 1-6, due:day, ld:day last checked, t:ms, r:right, x:wrong, fl:flagged shaky, ms:missed last time, c:[ids mixed up with]} */
@@ -666,46 +812,80 @@ function merge(a,b){const out=FRESH();out.t=Math.max(a.t||0,b.t||0);
   const aw=a.words||{},bw=b.words||{};
   for(const id of new Set([...Object.keys(aw),...Object.keys(bw)])){const x=aw[id],y=bw[id];out.words[id]=Object.assign({},!x?y:!y?x:((y.t||0)>(x.t||0)?y:x));}
   return out;}
-let db=null,uid=null,remoteRead=false,saving=false,localOK=true;const dirtyDocs=new Set();
+/* A seat: what this page holds for one player. S belongs to the one who plays here now (seat). When another one takes over, the one before keeps their S in
+   their own seat, and what the cloud does not have yet still goes there from it, into their own docs: a change of player waits for nothing and loses nothing.
+   dirty: docs to write · read: the cloud was read · saving: a write is under way (one at a time, so that an old one cannot land on a newer one) */
+let db=null,uid=null,localOK=true;const SEATS={},seatOf=id=>SEATS[id]||(SEATS[id]={id,S:null,dirty:new Set(),read:false,saving:false,reading:null});
+let seat=seatOf(who);const has=q=>q===seat?S:q.S,give=(q,s)=>{if(q===seat)S=s;else q.S=s;};
 try{localStorage.setItem(KEY+'-probe','1');localStorage.removeItem(KEY+'-probe');}catch(e){localOK=false;}
-function loadLocal(){try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&r.words)S=merge(S,r);}catch(e){}}
-/* the -bt shadow is max-merged into S.bt first: another tab of this page may have written records this tab never read */
-function localSave(){try{const r=JSON.parse(localStorage.getItem(KEY+'-bt')||'null');if(r)S.bt=btMerge(S.bt,r);}catch(e){}
-  try{localStorage.setItem(KEY,JSON.stringify(S));localOK=true;}catch(e){localOK=false;}try{localStorage.setItem(KEY+'-bt',JSON.stringify(S.bt));}catch(e){}}
-/* another tab of this page has saved: take in what it has, or this tab's next save would write over it */
-window.addEventListener('storage',e=>{if(e.key===KEY&&e.newValue)loadLocal();});
+function loadLocal(q=seat,v){try{const r=JSON.parse(v||localStorage.getItem(pk(q.id))||'null');if(r&&r.words)give(q,merge(has(q),r));}catch(e){}}   // v: a copy that came another way
+/* the -bt shadow is max-merged into S.bt first: another tab of this page may have written records this tab never read. For a player who left their seat the
+   whole copy on the device is taken in first: they may be playing in another tab */
+function localSave(q=seat){if(q!==seat)loadLocal(q);const s=has(q),k=pk(q.id);try{const r=JSON.parse(localStorage.getItem(k+'-bt')||'null');if(r)s.bt=btMerge(s.bt,r);}catch(e){}
+  try{localStorage.setItem(k,JSON.stringify(s));localOK=true;}catch(e){localOK=false;}try{localStorage.setItem(k+'-bt',JSON.stringify(s.bt));}catch(e){}}
+/* another tab of this page has saved: take in what it has, or this tab's next save would write over it. When both save at the same moment, one copy goes over the
+   other. So the copy that the message brings is taken in too, and a device that then has less than this tab gets it all once more. less looks at what is in the two
+   copies and not at its order, and a tie is not less: or two tabs could go on answering each other for ever */
+const flat=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort((x,y)=>x[0]<y[0]?-1:1)):v);
+const less=r=>!r||!r.words||flat(merge(r,S))!==flat(merge(r,r));
+function tabSaved(v){loadLocal(seat,v);loadLocal();let r=null;try{r=JSON.parse(localStorage.getItem(pk()));}catch(e){}if(less(r))localSave();}
+window.addEventListener('storage',e=>{if(e.key===PKEY)plTake(plClean(plStored()),true);else if(e.key===pk()&&e.newValue)tabSaved(e.newValue);});
 const bucketOf=id=>'w'+Math.floor(BY[id].i/BUCKET);
-function save(ids){S.t=Date.now();localSave();dirtyDocs.add('meta');(ids||[]).forEach(id=>{if(BY[id])dirtyDocs.add(bucketOf(id));});pushRemote();}
+function save(ids){S.t=Date.now();localSave();plOwe(seat,S.t);seat.dirty.add('meta');(ids||[]).forEach(id=>{if(BY[id])seat.dirty.add(bucketOf(id));});
+  for(const id in SEATS){const q=SEATS[id];if(q.dirty.size||!q.read&&plDue(id))pushRemote(q);}if(plDirty)plSync();}   // also what a player before could not send, or what could not even be compared with the cloud yet
 const col=()=>db.collection('data/users/'+uid);
 const limited=p=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('slow')),10000))]);
-function docData(name){if(name==='meta'){const o=Object.assign({},S);delete o.words;return clone(o);}
-  const k=+name.slice(1),words={};for(const id in S.words){if(BY[id]&&Math.floor(BY[id].i/BUCKET)===k)words[id]=S.words[id];}return clone({words,t:S.t});}
-function mergeDoc(name,r){S=merge(S,name==='meta'?Object.assign({},r,{words:{}}):name==='progress'?r:{words:r.words||{}});}
-async function readAll(){try{const names=['meta','progress'];for(let k=0;k<Math.ceil(WORDS.length/BUCKET);k++)names.push('w'+k);
-    const snaps=await limited(Promise.all(names.map(n=>col().doc(n).get())));
-    const before=JSON.stringify(S),localT=S.t||0,dbl0=S.dbl||0;let cached=false,metaT=-1;const seen={};
+function docData(name,s){if(name==='meta'){const o=Object.assign({},s);delete o.words;return clone(o);}
+  const k=+name.slice(1),words={};for(const id in s.words){if(BY[id]&&Math.floor(BY[id].i/BUCKET)===k)words[id]=s.words[id];}return clone({words,t:s.t});}
+function mergeDoc(q,name,r){give(q,merge(has(q),name==='meta'?Object.assign({},r,{words:{}}):name==='progress'?r:{words:r.words||{}}));}
+/* everything the player of this seat has in the cloud comes in; asked for again while it is on its way, it is still one read. Gives true when the cloud itself has answered */
+const readAll=(q=seat)=>q.reading||(q.reading=readSeat(q).finally(()=>{q.reading=null;}));
+async function readSeat(q){let fresh=false;try{const names=['meta','progress'];for(let k=0;k<Math.ceil(WORDS.length/BUCKET);k++)names.push('w'+k);
+    const snaps=await limited(Promise.all(names.map(n=>col().doc(dn(n,q.id)).get())));
+    const was=has(q),before=JSON.stringify(was),localT=was.t||0,dbl0=was.dbl||0;let cached=false,metaT=-1;const seen={};
     snaps.forEach((s,i)=>{if(s.metadata&&s.metadata.fromCache)cached=true;if(!s.exists)return;const r=clone(s.data()||{});
-      if(names[i]==='meta')metaT=r.t||0;if(names[i][0]==='w'&&r.words)for(const id in r.words)seen[id]=r.words[id].t||0;mergeDoc(names[i],r);});
-    for(const id in S.words)if(!BY[id])delete S.words[id];
-    localSave();
-    if(!cached){remoteRead=true;if(localT>metaT&&(S.xp||S.sessions))dirtyDocs.add('meta');
-      for(const id in S.words)if(BY[id]&&seen[id]!==(S.words[id].t||0))dirtyDocs.add(bucketOf(id));}
-    if(JSON.stringify(S)!==before){if(view==='home')home();
-      else if(view==='play'&&R&&!R.stats.a&&!R.side&&(R.mode==='learn'||R.mode==='rescue')){const m=R.mode,keep=R.dbl;R=null;clearRound();if(keep&&(S.dbl||0)>dbl0)S.dbl--;/* a newer copy from another device put back the ticket this round used */startRound(m,null,true,keep);}}
-  }catch(e){}}
-async function pushRemote(){if(!db||!uid||saving)return;if(!remoteRead){await readAll();if(!remoteRead)return;}
-  saving=true;try{while(dirtyDocs.size){const name=dirtyDocs.values().next().value;dirtyDocs.delete(name);
-      try{const s=await limited(col().doc(name).get());if(s.exists){mergeDoc(name,clone(s.data()||{}));localSave();}await col().doc(name).set(docData(name));}catch(e){dirtyDocs.add(name);throw e;}}}catch(e){}
-  saving=false;}
-async function cap(name){for(let i=0;i<30&&!(window.claude&&window.claude.use);i++)await new Promise(r=>setTimeout(r,100));
-  try{return window.claude&&window.claude.use?await window.claude.use(name):null;}catch(e){return null;}}
-async function initCloud(){const[d,u]=await Promise.all([cap('db'),cap('user')]);if(!d||!u)return;try{uid=await u.id();}catch(e){return;}if(!uid)return;db=d;await readAll();if(dirtyDocs.size)pushRemote();}
+      if(names[i]==='meta')metaT=r.t||0;if(names[i][0]==='w'&&r.words)for(const id in r.words)seen[id]=r.words[id].t||0;mergeDoc(q,names[i],r);});
+    {const n=has(q);for(const id in n.words)if(!BY[id])delete n.words[id];}
+    /* what is still to send is looked at after the save: for a player who left their seat the save takes in the device's copy first, and they may have saved more
+       there in another tab (t1: how new this page and the cloud were before that) */
+    const t1=has(q).t||0;localSave(q);const now=has(q);
+    if(!cached){q.read=fresh=true;if((localT>metaT||(now.t||0)>t1)&&(now.xp||now.sessions))q.dirty.add('meta');
+      for(const id in now.words)if(BY[id]&&seen[id]!==(now.words[id].t||0))q.dirty.add(bucketOf(id));
+      if(!q.dirty.size&&!q.saving)plOwe(q);}
+    if(JSON.stringify(has(q))!==before){if(view==='who')whoAgain();else if(q===seat){if(view==='home')homeSoon();
+      else if(view==='play'&&R&&!R.stats.a&&!R.side&&(R.mode==='learn'||R.mode==='rescue')&&!plGate()){const m=R.mode,keep=R.dbl;R=null;clearRound();if(keep&&(S.dbl||0)>dbl0)S.dbl--;/* a newer copy from another device put back the ticket this round used */startRound(m,null,true,keep);}}}
+  }catch(e){}return fresh;}   // true: the cloud itself has answered, not a cache
+/* the merged progress is kept on the device. For a player who left their seat the device's copy comes in first; what it brings that this tab did not have (they
+   saved it in another tab, which could not send it) is marked to be sent too, or the note of what is due would go while words are still missing in the cloud */
+function took(q){if(q===seat)return localSave(q);const a=has(q),ts={},t0=a.t||0;for(const id in a.words)ts[id]=a.words[id].t||0;localSave(q);const b=has(q);
+  for(const id in b.words)if(BY[id]&&ts[id]!==(b.words[id].t||0))q.dirty.add(bucketOf(id));if((b.t||0)>t0)q.dirty.add('meta');}
+async function pushRemote(q=seat){if(!db||!uid||q.saving)return;if(!q.read){await readAll(q);if(!q.read||q.saving)return;}
+  q.saving=true;try{while(q.dirty.size){const name=q.dirty.values().next().value;q.dirty.delete(name);
+      try{const d=col().doc(dn(name,q.id)),s=await limited(d.get());if(s.exists){mergeDoc(q,name,clone(s.data()||{}));took(q);q.dirty.delete(name);}await d.set(docData(name,has(q)));}catch(e){q.dirty.add(name);throw e;}}plOwe(q);}catch(e){}
+  q.saving=false;}
+/* What gives this page a cloud is its host (claude.ai). Without a host there is none: the home-screen app, or the page opened by itself */
+const hosted=()=>!!(window.claude&&window.claude.use);
+async function cap(name){for(let i=0;i<30&&!hosted();i++)await new Promise(r=>setTimeout(r,100));
+  try{return hosted()?await window.claude.use(name):null;}catch(e){return null;}}
+/* cloudKnown: it is clear whether this page has a cloud. Yes: the host gave it. No: there is no host. A host that gives none does not say why: a weak network when the page started, or
+   a sign-in that is half broken, looks the same from here as a visitor who is not signed in. Then nothing is known, however often that happens, and no names are given (plWait): what
+   the family has may be in a cloud that this start does not see. Only a person can say that there is nothing (noWay, 19-players.js). cloudBusy: the host is being asked ·
+   cloudAt: since when */
+let cloudKnown=false,cloudBusy=null,cloudAt=0;
+const initCloud=()=>cloudBusy||(cloudAt=Date.now(),cloudBusy=askCloud().finally(()=>{cloudBusy=null;}));
+async function askCloud(){if(db)return;let d,u,id;
+  try{[d,u]=await Promise.all([cap('db'),cap('user')]);id=u&&await u.id();}catch(e){}
+  cloudKnown=!hosted();if(!d||!id)return;uid=id;db=d;cloudKnown=true;plSync();
+  const sync=q=>readAll(q).then(()=>{if(q.dirty.size)pushRemote(q);});
+  /* what an earlier visit could not send of the others. A little later: another tab may be sending it right now */
+  setTimeout(()=>{for(const p of PL)if(p.id!==who&&plDue(p.id)){const q=seatOf(p.id);if(!q.S){q.S=FRESH();loadLocal(q);}q.dirty.add('meta');sync(q);}},3000);
+  for(const id in SEATS)if(SEATS[id]!==seat&&SEATS[id].dirty.size)sync(SEATS[id]);await sync(seat);}
 
 /* a round in progress is kept on this device so a phone call or a closed tab never loses it (18 hours) */
-const RKEY=KEY+'-round';
-function saveRound(o){if(o&&o.side)return;try{localStorage.setItem(RKEY,JSON.stringify(Object.assign({},o,{at:Date.now()})));}catch(e){}}
-function clearRound(){try{localStorage.removeItem(RKEY);}catch(e){}}
-function loadRound(){try{const r=JSON.parse(localStorage.getItem(RKEY)||'null');if(!r||!r.Q||!(r.Q.length||r.done)||Date.now()-r.at>18*36e5)return null;
+const rk=()=>pk()+'-round';
+function saveRound(o){if(o&&o.side)return;try{localStorage.setItem(rk(),JSON.stringify(Object.assign({},o,{at:Date.now()})));}catch(e){}}
+function clearRound(){try{localStorage.removeItem(rk());}catch(e){}}
+function loadRound(){try{const r=JSON.parse(localStorage.getItem(rk())||'null');if(!r||!r.Q||!(r.Q.length||r.done)||Date.now()-r.at>18*36e5)return null;
     if(r.Q.some(it=>!BY[it.id])||(r.pair||[]).some(id=>!BY[id]||S.words[id]))return null;return r;}catch(e){return null;}}
 /* === 03-sound.js === */
 /* ---------- sound ----------
@@ -871,7 +1051,7 @@ function rollPrize(){const r=Math.random();
   if(r<0.7){S.dbl=(S.dbl||0)+1;return{em:'🎟️',text:'Double ticket: your next round’s stars count twice'};}
   if(r<0.85&&S.shield<2){S.shield++;return{em:'🛡️',text:'Streak shield: keeps your streak if you miss a day'};}
   const missing=VEHICLES.map((v,i)=>i).filter(i=>!S.veh.includes(i));
-  if(r>=0.85&&missing.length){const i=pick(missing);S.veh.push(i);S.car=i;return{em:VEHICLES[i],text:'A new ride for the road'};}
+  if(r>=0.85&&missing.length){const i=pick(missing);S.veh.push(i);S.car=i;return{em:VEHICLES[i],text:'A new ride for the road: '+RIDES[i]};}
   const n=50+Math.floor(Math.random()*41);addStars(n);return{em:'⭐',text:'+'+n+' stars'};}
 const myCar=()=>VEHICLES[S.car]||VEHICLES[0];
 /* the second look: 3 hours after a round, a 30-second check of today's two words */
@@ -883,14 +1063,28 @@ function lookTime(){const L=S.look;if(!L||L.d!==today()||L.done||dayOf(L.at)!==L
 const emN=e=>{try{return[...new Intl.Segmenter().segment(e)].length;}catch(_){return e.length>3?2:1;}};
 const emTwo=e=>emN(e)>1;
 const picCls=e=>{const n=emN(e);return n>2?' two three':n>1?' two':'';};
+/* A picture never stands alone: its English word is always with it, so that nobody has to guess what it means.
+   Two pictures can look alike, and one can be read in more than one way. picKids: what a picture button holds. picTile: its class; a picture of
+   two or three signs, or a long word, needs the whole width of the button, so there the word stands under the picture */
+const picKids=w=>[h('span',{class:'pe','aria-hidden':'true',text:w.emoji}),h('span',{class:'pw',text:sense1(w.en)})];
+const picTile=w=>picCls(w.emoji)+(n=>n>13?' long longer':n>9?' long':n>8?' mid':'')(Math.max(...sense1(w.en).split(' ').map(x=>x.length+(x.match(/[mw]/gi)||[]).length/2)));
+/* English as it reads without its signs: "really?" and "really", "to brush (teeth)" and "to brush teeth" are the same */
+const plainEn=s=>String(s).toLowerCase().replace(/[^a-z0-9 ]+/g,'').replace(/\s+/g,' ').trim();
+const plainAll=new WeakMap(),plainOf=w=>{let p=plainAll.get(w);if(p==null)plainAll.set(w,p=plainEn(w.en));return p;};   // all the English of a word, worked out once
+/* the word a person reads beside a picture, for telling two pictures apart: pictures that are shown together never carry the same one */
+const picWord=w=>plainEn(sense1(w.en));
+/* the lives of a game with their word: hearts, or balls */
+const lifeBox=(el,word)=>h('span',{class:'lives'},el,h('small',{text:word}));
 /* n wrong choices for w. must = words that should be among them when possible (today's other word, past mix-ups) */
 function distractors(w,n,must){const snd=x=>x.tr.toLowerCase().replace(/[^a-z]/g,'');const sw=strip(w.he),nw=snd(w);
-  const okd=x=>x&&x.id!==w.id&&x.en!==w.en&&strip(x.he)!==sw&&snd(x)!==nw;
+  const okd=x=>x&&x.id!==w.id&&plainOf(x)!==plainOf(w)&&strip(x.he)!==sw&&snd(x)!==nw;
   const pool=WORDS.filter(okd);const known=pool.filter(x=>S.words[x.id]);const near=pool.filter(x=>Math.abs(x.i-w.i)<40);
   const st=S.words[w.id];const first=[...(must||[]),...((st&&st.c)||[]).map(id=>BY[id])].filter(okd);
   const c=first.concat(shuffle(known.filter(x=>x.pos===w.pos)),shuffle(known),shuffle(near.filter(x=>x.pos===w.pos)),shuffle(near));
-  const out=[],ens=new Set();for(const x of c){if(!out.includes(x)&&!ens.has(x.en)){out.push(x);ens.add(x.en);}if(out.length===n)break;}return out;}
-function picChoices(w,n,must){const out=[w],ems=new Set([w.emoji]);for(const x of distractors(w,14,must)){if(x.emoji&&!ems.has(x.emoji)){out.push(x);ems.add(x.emoji);}if(out.length===n)break;}return shuffle(out);}
+  const out=[],ens=new Set();for(const x of c){if(!out.includes(x)&&!ens.has(plainOf(x))){out.push(x);ens.add(plainOf(x));}if(out.length===n)break;}return out;}
+/* w with up to n-1 other pictures: no picture twice, no word twice, and no other picture that shares a meaning with w */
+function picChoices(w,n,must){const out=[w],ems=new Set([w.emoji]),wds=new Set([picWord(w)]),ws=btSenses(w.en);
+  for(const x of distractors(w,14,must)){if(x.emoji&&!ems.has(x.emoji)&&!wds.has(picWord(x))&&!btSenses(x.en).some(s=>ws.includes(s))){out.push(x);ems.add(x.emoji);wds.add(picWord(x));}if(out.length===n)break;}return shuffle(out);}
 function answers(w){const raw=[...w.en.replace(/\(.*?\)/g,' ').split('/'),...(w.alt||[])];return raw.map(norm).filter(Boolean);}
 function norm(s){return s.toLowerCase().replace(/\(.*?\)/g,'').replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ').trim().replace(/^(to|the|a|an) /,'').replace(/'/g,'');}
 function lev(a,b){const m=[];for(let i=0;i<=a.length;i++){m[i]=[i];}for(let j=1;j<=b.length;j++)m[0][j]=j;
@@ -907,7 +1101,7 @@ function hookNode(w,cls){return h('p',{class:'hooktext '+(cls||'')},hookParts(w.
 /* ---------- badges ---------- */
 /* the most matches made in one Match Rush since the page was opened. Not saved: a badge, once won, is. A game's score
    counts points (a match can be worth 2 or 3); the two Match Rush badges count matches, as their words say */
-let rushPairs=0;
+let rushPairs=0,rushOn=false;   // rushOn: the clock of a Match Rush runs
 const BADGES=[
   ['first','🚀','First round','Finish one round',()=>S.sessions>=1],
   ['s3','🔥','Warming up','Play 3 days in a row',()=>S.streak>=3],
@@ -1063,7 +1257,7 @@ function homeHero(si,words){const g=greeting(),here=STOPS[si],t=tod();
     h('div',{class:'car','aria-hidden':'true',text:myCar()}));}
 function chips(){const open=unlocked('report'),C=(o,...k)=>open?h('button',Object.assign({type:'button',onclick:()=>report()},o),...k):h('div',o,...k),t=today(),live=liveStreak(),own=ownedN(),ago=ownedAgo(7),mem=memoryPct(),risk=live>0&&S.last<t;
   return h('div',{class:'dash'},
-    C({class:'chipc'+(risk?' risk':'')},h('b',null,'🔥 '+live,S.shield?h('span',{class:'shd',title:'Streak shield',text:' 🛡️'.repeat(S.shield)}):null),risk?'play today to keep it':live===1?'day in a row':'days in a row'),
+    C({class:'chipc'+(risk?' risk':'')},h('b',{text:'🔥 '+live}),risk?'play today to keep it':live===1?'day in a row':'days in a row',S.shield?h('span',{class:'shd',title:'Streak shield',text:'🛡️ '+plural(S.shield,'shield')}):null),
     C({class:'chipc',id:'chip-own'},h('b',{text:own.toLocaleString()}),own===1?'word I own':'words I own',ago!=null&&own-ago>0?h('span',{class:'up',text:' +'+(own-ago)}):null),
     C({class:'chipc'},h('b',{text:mem==null?'–':Math.round(mem*100)+'%'}),mem==null?'memory · soon':'memory'));}
 function lookCard(){const L=S.look;if(!L||L.d!==today()||L.done)return null;
@@ -1075,7 +1269,9 @@ function routeStrip(L,si){const nxt=STOPS[si+1];if(!nxt)return h('button',{class
   return h('button',{class:'route',id:'route',type:'button',onclick:()=>map()},h('span',null,h('b',{text:STOPS[si][0]+' → '+nxt[0]}),' · '+(b-L)+' more '+(b-L===1?'sign':'signs')),
     h('span',{class:'line'},h('i',{style:'width:'+(p*100)+'%'}),h('u',{style:'right:calc((100% - 26px)*'+p.toFixed(3)+')','aria-hidden':'true',text:myCar()})));}
 const NAV=[['stories','📖','Stories',()=>stories(),'after round 1'],['games','🎯','Games',()=>games(),'at 6 words'],['signs','🗂️','My signs',()=>album(),'after round 1'],['report','📈','Report',()=>report(),'at 10 words']];
-function home(){leave();setView('home');const L=nL(),si=stopAt(L),due=dueList(),pair=nextPair(),saved=loadRound(),fresh=!S.sessions&&!L,st=stamps();
+/* Home has news while somebody reads a sheet on it: it is drawn again when they close it */
+let homeT=0;function homeSoon(){clearTimeout(homeT);if(view==='home'){if(document.querySelector('.ov'))homeT=setTimeout(homeSoon,300);else home();}}
+function home(){if(plGate())return;leave();setView('home');plLook();const L=nL(),si=stopAt(L),due=dueList(),pair=nextPair(),saved=loadRound(),fresh=!S.sessions&&!L,st=stamps();
   if(saved&&!saved.Q.length){resumeRound(saved);return;}/* answered to the end, closed before the finish: bank it now */
   const news=!S.v4&&!fresh;if(!S.v4&&fresh)S.v4=1;if(news)['stories','signs','games','report'].forEach(k=>{if(unlocked(k))S.unl[k]=1;});
   const B=(label,id,fn,cls)=>h('button',{class:'btn '+(cls||''),id,type:'button',onclick:fn,text:label});
@@ -1090,7 +1286,7 @@ function home(){leave();setView('home');const L=nL(),si=stopAt(L),due=dueList(),
   else if(due.length){act.push(B('Check '+plural(Math.min(due.length,14),'word'),'start',()=>startRound('rescue')),sub('Every sign is up. Keep them bright.'));}
   else act.push(h('section',{class:'card stack'},h('h2',{text:'Every sign is fresh.'}),h('p',{class:'muted',text:'Nothing to check today. Read a story or play a game.'})));
   const heroWords=saved&&saved.pair&&saved.pair.length?saved.pair.map(id=>BY[id]):pair||due.slice(0,2);
-  show(homeHero(si,heroWords),
+  show(whoBar(),homeHero(si,heroWords),
     fresh?null:chips(),
     news?h('section',{class:'card stack news'},h('b',{text:'New here'}),h('p',{class:'small',text:'A recorded Hebrew voice. A road map. Three stamps a day. And an honest count of the words you own.'}),
       h('button',{class:'link small',type:'button',id:'news-ok',onclick:()=>{S.v4=1;save();home();},text:'Got it'})):null,
@@ -1114,7 +1310,7 @@ const PAUSE='<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"
 function ladder(b){return b<=1?'sound':b===2?'type':b===3?'spell':b===4?'say':b===5?pick(['type','blank']):'say';}
 function capsuleWords(n){const t=today();return learned().filter(w=>{const st=S.words[w.id];return st.b>=2&&st.due>t&&Math.max(lastDay(st),st.ec||0)<=t-3;}).sort((a,b)=>recallOf(S.words[a.id])-recallOf(S.words[b.id])).slice(0,n);}
 const SIDE={look:1,capsule:1,weak:1};
-function startRound(m,list,force,carry){const sv=force||SIDE[m]?null:loadRound();
+function startRound(m,list,force,carry){if(plGate())return;const sv=force||SIDE[m]?null:loadRound();
   if(sv){const ov=overlay([h('h2',{text:'You have a paused round'}),h('p',{class:'muted',text:sv.done+' of '+sv.total+' done. Starting something else drops it.'}),
     h('button',{class:'btn',id:'keep-round',type:'button',onclick:()=>{ov.remove();resumeRound(sv);},text:'Continue the paused round'}),
     h('button',{class:'btn ghost',id:'drop-round',type:'button',onclick:()=>{ov.remove();if(sv.dbl){S.dbl=(S.dbl||0)+1;save();}clearRound();startRound(m,list,true);},text:'Drop it and start this'})],{label:'Paused round'});return;}
@@ -1154,9 +1350,9 @@ function stage(it,o){const p=R.total?clamp(R.done/R.total,0,1):0,mult=R.combo>=8
     h('div',{class:'top'},h('button',{class:'x',id:'pause',type:'button','aria-label':'Pause',onclick:pauseRound,html:PAUSE}),
       h('div',{class:'road',role:'progressbar','aria-label':'Round progress','aria-valuenow':Math.round(p*100),'aria-valuemin':0,'aria-valuemax':100},
         h('i',{style:'width:'+(p*100).toFixed(1)+'%'}),h('u',{'aria-hidden':'true',style:'right:calc((100% - 26px)*'+p.toFixed(3)+')',text:myCar()})),
-      h('div',{class:'pill',id:'stars'},h('span',{'aria-hidden':'true',text:'⭐'}),h('b',{text:R.earned}))),
-    h('div',{class:'subtop'},pips,h('span',{class:'combo'+(mult?' on':''),id:'combo'},mult?['🔥 '+R.combo,h('span',{class:'inrow',text:' in a row'}),' · ×'+mult]:R.dbl?'🎟️ double stars':'')),
-    h('main',{class:'stg pop'+(o.flow?' flow':''),id:'stage'},
+      h('div',{class:'pill',id:'stars'},h('span',{'aria-hidden':'true',text:'⭐'}),h('b',{text:R.earned}),h('small',{text:'stars'}))),
+    h('div',{class:'subtop'},pips,h('span',{class:'combo'+(mult?' on':''),id:'combo'},mult?['🔥\u00a0'+R.combo,h('span',{class:'inrow',text:' in a row'}),' ·\u00a0×'+mult]:R.dbl?'🎟️\u00a0double stars':'')),   // \u00a0: a space that keeps the sign on the line of its word when the label takes two lines (large text)
+    h('main',{class:'stg pop'+(o.flow?' flow':'')+(o.cls?' '+o.cls:''),id:'stage'},
       h('div',{class:'prompt'},o.tag?h('span',{class:'tag'+(it.gold?' gold':''),text:o.tag}):null,o.prompt),
       h('div',{class:'answers',id:'answers'},o.answers)));
   refreshAudio();}
@@ -1180,7 +1376,7 @@ function feedback(it,w,ok,info,pts){document.querySelectorAll('#stage button:not
   const go=()=>{clearTimeout(autoT);if(view==='play'&&bar.isConnected&&!document.querySelector('.ov')){bar.remove();next();}};
   if(ok){sfx(it.gold?'gold':R.combo>=3?'combo':'good',R.combo);
     bar=h('div',{class:'fbar good'+(it.gold?' gold':''),role:'status',onclick:e=>{if(!e.target.closest('.helink,.spk'))go();}},
-      h('div',{class:'fbl'},h('b',{text:(info.heard?'🎤 Clear!':pick(GOOD))+(pts?'  +'+pts+' ⭐':'')}),h('div',{class:'ans'},heTap(w,'he'),h('span',{text:' '+w.tr+' · '+w.en}))),
+      h('div',{class:'fbl'},h('b',{text:(info.heard?'🎤 Clear!':pick(GOOD))+(pts?'  +'+plural(pts,'star')+' ⭐':'')}),h('div',{class:'ans'},heTap(w,'he'),h('span',{text:' '+w.tr+' · '+w.en}))),
       h('button',{class:'fbgo',id:'continue',type:'button','aria-label':'Continue',onclick:e=>{e.stopPropagation();go();},text:'→'}),h('i',{class:'drain'}));}
   else{sfx('bad');const pk=info.picked&&info.picked!==w?info.picked:info.typed?WORDS.find(x=>x!==w&&answers(x).includes(norm(info.typed))):null;
     bar=h('div',{class:'fbar bad',role:'status'},
@@ -1234,11 +1430,11 @@ const RENDER={
   drag(it,w){dragPick=null;const opts=picChoices(w,4,others(w));let doneIt=false;
     const target=h('div',{class:'dropword'},h('span',{class:'he',lang:'he',text:w.he}),it.rv?null:h('div',{class:'tr',text:w.tr}),h('div',{class:'small muted dz',text:'Drop the picture here'}));dropZone(target);
     const tray=h('div',{class:'pictray'});
-    opts.forEach(x=>{const t=h('button',{class:'pict'+picCls(x.emoji),type:'button','aria-label':x.en,text:x.emoji});tray.append(t);
+    opts.forEach(x=>{const t=h('button',{class:'pict'+picTile(x),type:'button','data-id':x.id},picKids(x));tray.append(t);
       draggable(t,x,(zone,p)=>{if(doneIt)return;doneIt=true;const ok=p===w;t.classList.add(ok?'right':'wrong');sfx('drop');
         if(ok){target.classList.add('right');target.querySelector('.dz').textContent=w.emoji+'  '+w.en;}else{target.classList.add('wrong');[...tray.children].forEach((c,i)=>{if(opts[i]===w)c.classList.add('right');});}
         resolve(it,ok,{picked:p,from:target});});});
-    stage(it,{tag:tagOf(it,'Give the word its picture'),prompt:[h('div',{class:'center'},spkBtn(w.he,'big')),target],
+    stage(it,{cls:'picq',tag:tagOf(it,'Give the word its picture'),prompt:[h('div',{class:'center'},spkBtn(w.he,'big')),target],
       answers:[tray,h('p',{class:'small muted center',text:'Drag a picture up, or just tap it.'}),hintBtn(it,w,()=>{let k=0;[...tray.children].forEach((c,i)=>{if(opts[i]!==w&&k<2){c.disabled=true;c.classList.add('used');k++;}});})]});
     speak(w.he);},
   spell(it,w){const letters=[...strip(w.he)],need=letters.filter(c=>c!==' '),ALEF='אבגדהוזחטיכלמנסעפצקרשת';
@@ -1297,7 +1493,7 @@ function finishRound(){const t0=today(),r=R,m=r.mode;R=null;if(!r.side)clearRoun
       m==='learn'?h('p',{class:'small muted',text:late?'They come back today. Remember them on this drive, and they are yours.':'They come back tomorrow. Remember them then, and they are yours.'}):ids.length?h('p',{class:'small muted',text:kept+' of '+ids.length+' still there.'+(kept<ids.length?' The rest come back tomorrow.':'')}):null),
     h('div',{class:'receipt'},
       h('div',{class:'rc'},em(medal<0?'👀':['🥇','🥈','🥉'][medal],'medal'),h('div',null,h('b',{text:medal<0?'Quick check':['Gold round','Silver round','Bronze round'][medal]}),h('div',{class:'small muted',text:r.misses===0&&r.hints===0?'No misses, no hints':plural(r.misses,'miss','misses')+(r.hints?' · '+plural(r.hints,'hint'):'')}))),
-      h('div',{class:'rc'},em('⭐','medal'),h('div',null,starEl,h('div',{class:'small muted',text:'stars'+(r.dbl?' · doubled 🎟️':'')}))),
+      h('div',{class:'rc'},em('⭐','medal'),h('div',null,starEl,h('div',{class:'small muted',text:'stars'+(r.dbl?' · doubled by your 🎟️ ticket':'')}))),
       h('div',{class:'rc'},em('🧠','medal'),h('div',null,h('b',{class:'bignum sm',id:'own-now',text:own.toLocaleString()}),h('div',{class:'small muted'},'words I own',dOwn?h('span',{class:dOwn>0?'up':'down',text:(dOwn>0?' +':' ')+dOwn}):null))),
       h('div',{class:'rc'},em('🔥','medal'),h('div',null,h('b',{class:'bignum sm',text:S.streak}),h('div',{class:'small muted',text:(S.streak===1?'day':'days')+' in a row'+(shieldUsed?' · shield used':'')})))),
     r.pair.length||ids.length?h('div',{class:'wchips'},r.pair.map(id=>chip(BY[id],'new','new')),
@@ -1312,7 +1508,7 @@ function finishRound(){const t0=today(),r=R,m=r.mode;R=null;if(!r.side)clearRoun
   if(si>r.stopBefore)later(()=>{if(view==='done')postcard(si,true);},900);}
 /* === 09-games.js === */
 /* ---------- games: quick play with words already learned. Games never move a word up; a miss only marks it shaky. ---------- */
-function games(){leave();setView('games');const L=nL(),cap=capsuleWords(8).length;
+function games(){if(plGate())return;leave();setView('games');const L=nL(),cap=capsuleWords(8).length;
   const card=(id,e,title,line,best,fn,off)=>h('button',{class:'gcard'+(off?' locked':''),id,type:'button',disabled:!!off,onclick:fn},em(e,'hugeem'),h('span',{class:'gtxt'},h('b',{text:title}),h('span',{class:'small muted',text:off||line})),best?h('span',{class:'gbest small',text:best}):null);
   show(head('Games'),h('p',{class:'muted',text:'Two minutes each. Only words you have met.'}),
     card('g-shuk','🧺','Shuk Stall','Customers ask in Hebrew. Hand over the right thing before they walk.',S.shuk?'best ₪'+S.shuk:null,()=>shuk(),L<6?'Opens at 6 words':null),
@@ -1327,24 +1523,25 @@ function games(){leave();setView('games');const L=nL(),cap=capsuleWords(8).lengt
     h('p',{class:'small muted center',text:'A game or a story earns today’s Play stamp. The Time Capsule earns Keep.'}));}
 
 const FACES=['👩','👨','👵','👴','🧑','👩‍🦱','👨‍🦰','🧔','👩‍🦳','👧','👦','🧕','👨‍🍳','👮','🧑‍🎤','🧑‍🌾','👷','🧑‍🏫'];
-function shuk(){leave();setView('shukintro');const pool=learned().filter(w=>w.emoji);
+function shuk(){if(plGate())return;leave();setView('shukintro');const pool=learned().filter(w=>w.emoji);
   if(pool.length<6){show(head('Shuk Stall',back(games,'Games')),h('section',{class:'card stack'},em('🧺','hugeem'),h('p',{text:'Customers ask for things in Hebrew. You hand them over.'}),h('p',{class:'muted',text:'Opens at 6 words. You have '+pool.length+'.'})));return;}
   const MAXC=20;let hearts=3,coins=0,served=0,n=0,cur=null,opts=[],tMax=7,tEnd=0,lock=true,quiet=false,deck=[],tick=0;
-  const heartsEl=h('b',{class:'hearts'}),coinEl=h('b',{class:'clock sm',text:'₪0'}),numEl=h('span',{class:'small muted'}),face=h('div',{class:'cface','aria-hidden':'true'}),bubble=h('div',{class:'bubble'}),
-    pat=h('i'),tray=h('div',{class:'pictray stall'}),basket=h('div',{class:'basket',text:'🧺'});dropZone(basket);
+  const heartsEl=h('b',{class:'hearts'}),coinEl=h('b',{class:'clock sm',text:'₪0'}),numEl=h('span',{class:'small muted'}),face=h('div',{class:'cface','aria-hidden':'true'}),mood=h('span',{class:'small muted cmood'}),bubble=h('div',{class:'bubble'}),
+    pat=h('i'),tray=h('div',{class:'pictray stall'}),basket=h('div',{class:'basket'},h('span',{'aria-hidden':'true',text:'🧺'}),h('small',{text:'basket'}));dropZone(basket);
+  const show1=(e,word)=>{face.textContent=e;mood.textContent=word;};   // the customer's face, with a word for it
   const drawTop=()=>{heartsEl.textContent='❤️'.repeat(hearts)+'🤍'.repeat(3-hearts);coinEl.textContent='₪'+coins;numEl.textContent='Customer '+Math.min(n+1,MAXC)+' of '+MAXC;};
   function customer(){if(view!=='shuk')return;if(hearts<=0||n>=MAXC)return end();
     if(!deck.length)deck=shuffle(pool).sort((a,b)=>(S.words[b.id].fl?1:0)-(S.words[a.id].fl?1:0)).slice(0,30);
     cur=deck.shift();opts=picChoices(cur,4);preload(deck.slice(0,2).map(w=>w.he));quiet=n%5===4&&audioOK();tMax=[7,6,5,4][Math.min(3,Math.floor(n/5))];
-    face.textContent=pick(FACES);face.className='cface in';
+    show1(pick(FACES),'customer');face.className='cface in';
     put(bubble,quiet?h('span',{class:'whisper',text:'🔊 Listen…'}):h('span',{class:'he',lang:'he',dir:'rtl',text:cur.he}),spkBtn(cur.he,'inline'),quiet?h('span',{class:'small tip',text:'pays double'}):null);
-    tray.replaceChildren();opts.forEach(x=>{const t=h('button',{class:'pict'+picCls(x.emoji),type:'button','aria-label':x.en,text:x.emoji});tray.append(t);draggable(t,x,(zone,p)=>{if(t.isConnected)serve(p,t);});});
+    tray.replaceChildren();opts.forEach(x=>{const t=h('button',{class:'pict'+picTile(x),type:'button','data-id':x.id},picKids(x));tray.append(t);draggable(t,x,(zone,p)=>{if(t.isConnected)serve(p,t);});});
     drawTop();refreshAudio();speak(cur.he);lock=false;tEnd=Date.now()+tMax*1000;pat.style.width='100%';pat.className='';}
   function serve(p,el){if(lock||!cur)return;lock=true;const ok=p===cur,left=Math.max(0,tEnd-Date.now())/(tMax*1000);
-    if(ok){const pay=(quiet?2:1)+(left>0.6?1:0);coins+=pay;served++;sfx('coin');face.textContent='😊';if(el)el.classList.add('right');fly('+₪'+pay,basket);}
+    if(ok){const pay=(quiet?2:1)+(left>0.6?1:0);coins+=pay;served++;sfx('coin');show1('😊','happy');if(el)el.classList.add('right');fly('+₪'+pay,basket);}
     else miss(el);
     n++;drawTop();later(customer,ok?520:1250);}
-  function miss(el){hearts--;sfx('heart');face.textContent=el?'😠':'🚶';if(el)el.classList.add('wrong');[...tray.children].forEach((c,i)=>{if(opts[i]===cur)c.classList.add('right');});
+  function miss(el){hearts--;sfx('heart');if(el)show1('😠','not happy');else show1('🚶','gone');if(el)el.classList.add('wrong');[...tray.children].forEach((c,i)=>{if(opts[i]===cur)c.classList.add('right');});
     bubble.replaceChildren(h('span',{class:'he',lang:'he',dir:'rtl',text:cur.he}),h('span',{class:'small',text:' = '+cur.en}));flagShaky(cur);}
   function end(){clearInterval(tick);lock=true;const stars=addStars(coins*3),best=coins>S.shuk;S.shuk=Math.max(S.shuk,coins);const got=served>=5&&stamp('b'),fresh=checkBadges();save();setView('shukdone');
     show(h('header',{class:'stack',style:'gap:2px'},h('span',{class:'tag',text:hearts>0?'Stall closed · sold out':'Stall closed'}),h('h1',{text:'You made ₪'+coins+'.'})),
@@ -1357,17 +1554,17 @@ function shuk(){leave();setView('shukintro');const pool=learned().filter(w=>w.em
   show(head('Shuk Stall',back(games,'Games')),h('section',{class:'card stack center'},em('🧺','hugeem'),h('p',{text:'A customer asks for something in Hebrew. Drag it to the basket, or tap it.'}),
       h('p',{class:'small muted',text:'Quick hands earn a tip. Three unhappy customers and the stall closes.'}),
       h('button',{class:'btn',id:'open-stall',type:'button',onclick:()=>{
-        show(h('div',{class:'top'},h('button',{class:'x',id:'back',type:'button','aria-label':'Leave the game',onclick:()=>games(),text:'×'}),heartsEl,h('span',{style:'flex:1'}),numEl,coinEl),
-          h('main',{class:'stg',id:'stage'},h('div',{class:'prompt'},h('div',{class:'cust'},face,bubble),h('div',{class:'bar patience'},pat),h('div',{class:'center'},basket)),h('div',{class:'answers'},tray)));
+        show(h('div',{class:'top'},h('button',{class:'x',id:'back',type:'button','aria-label':'Leave the game',onclick:()=>games(),text:'×'}),lifeBox(heartsEl,'hearts'),h('span',{style:'flex:1'}),numEl,coinEl),
+          h('main',{class:'stg',id:'stage'},h('div',{class:'prompt'},h('div',{class:'cust'},h('div',{class:'cwho'},face,mood),bubble),h('div',{class:'bar patience'},pat),h('div',{class:'center'},basket)),h('div',{class:'answers'},tray)));
         setView('shuk');tick=every(()=>{if(lock||view!=='shuk')return;const left=(tEnd-Date.now())/(tMax*1000);pat.style.width=Math.max(0,left*100)+'%';pat.className=left<0.35?'low':'';
           if(left<=0){lock=true;miss(null);n++;drawTop();later(customer,1250);}},100);customer();},text:'Open the stall'})));}
 
-function rush(){leave();setView('rush');const pool=learned();
+function rush(){if(plGate())return;leave();setView('rush');rushOn=false;const pool=learned();
   if(pool.length<6){show(head('Match Rush',back(games,'Games')),h('section',{class:'card stack'},em('⚡','hugeem'),h('p',{text:'Match Hebrew words to their meanings against the clock.'}),h('p',{class:'muted',text:'Opens at 6 words. You have '+pool.length+'.'})));return;}
-  /* notes/games/SPEC-GAMES.md 3: a picture-safe word's meaning tile is its picture alone; 5 in a row starts 8 s of
+  /* notes/games/SPEC-GAMES.md 3: a picture-safe word's meaning tile is its picture, large, with its word; 5 in a row starts 8 s of
      Double (each match counts 2); from the second deal one Hebrew tile is a listen tile (its match counts 1 more).
      So the score counts points; `pairs` counts the matches, for the end screen and the two Match Rush badges.
-     A word on Battle's block list never stands as a picture alone: its meaning is written beside its picture. */
+     A word on Battle's block list never gets a large picture. */
   let time=60,score=0,run=0,selH=null,selE=null,left=[],right=[],gone=new Set(),lock=false,started=false,over=false,deals=0,listen=null,dbl=false,dblN=0,pairs=0;const missed=[];
   const isPic=w=>btPicOK(w)&&!BT_BLOCK.test(w.en);
   const clock=h('b',{class:'clock',text:'60'}),sc=h('b',{class:'clock',text:'0'}),grid=h('div',{class:'rgrid'}),note=h('p',{class:'small muted center',id:'rnote',text:'The clock starts on your first tap. A miss costs 2 seconds.'}),
@@ -1377,17 +1574,18 @@ function rush(){leave();setView('rush');const pool=learned();
   function deal(){const ws=[],ens=new Set(),hes=new Set(),ems=new Set(),sh=shuffle(pool);
     /* take words from list until the deal holds n: never the same word, English, Hebrew spelling or picture twice (a
        picture counts on a picture tile and beside a meaning alike), and never a picture tile with a picture that looks
-       like it (arcAlike, the rule of Fast Lane and Bubble Catch): a picture that stands alone must be the only one of
-       its kind. Two meanings written beside look-alike pictures are told apart by their words */
-    const take=(list,n)=>{for(const w of list){if(ws.length>=n)break;if(ws.includes(w)||ens.has(w.en)||hes.has(strip(w.he))||(w.emoji&&(ems.has(w.emoji)||ws.some(y=>y.emoji&&(isPic(y)||isPic(w))&&arcAlike(y.emoji,w.emoji)))))continue;ws.push(w);ens.add(w.en);hes.add(strip(w.he));if(w.emoji)ems.add(w.emoji);}};
+       like it (arcAlike, the rule of Fast Lane and Bubble Catch): a large picture must be the only one of
+       its kind. The word is on every tile, but look-alike pictures side by side still slow a player down for nothing.
+       And a picture tile never carries the word of another tile of the deal */
+    const take=(list,n)=>{for(const w of list){if(ws.length>=n)break;if(ws.includes(w)||ens.has(plainOf(w))||hes.has(strip(w.he))||(w.emoji&&(ems.has(w.emoji)||ws.some(y=>y.emoji&&(isPic(y)||isPic(w))&&arcAlike(y.emoji,w.emoji))))||ws.some(y=>(isPic(y)||isPic(w))&&picWord(y)===picWord(w)))continue;ws.push(w);ens.add(plainOf(w));hes.add(strip(w.he));if(w.emoji)ems.add(w.emoji);}};
     take(sh.filter(isPic),3);take(sh,5);   // 3 picture words first (as many as the learner has), then any words
     left=shuffle(ws);right=shuffle(ws);gone=new Set();selH=selE=null;deals++;listen=deals>=2&&audioOK()&&ws.length?pick(ws):null;draw();}
   function draw(bad){grid.replaceChildren();for(let i=0;i<left.length;i++){const a=left[i],b=right[i],ls=a===listen&&!gone.has(a.id),st=w=>(gone.has(w.id)?' gone':'');
-      grid.append(h('button',{class:'rb he'+(ls?' listen':'')+st(a)+(selH===a?' sel':'')+(bad&&selH===a?' no':''),type:'button',lang:ls?null:'he','aria-label':ls?'Listen to the word':null,'data-id':a.id,onclick:()=>tap('h',a),text:ls?'🔊':a.he}),
-        isPic(b)?h('button',{class:'rb pic'+st(b)+(selE===b?' sel':'')+(bad&&selE===b?' no':''),type:'button','aria-label':b.en,'data-id':b.id,onclick:()=>tap('e',b)},h('span',{'aria-hidden':'true',text:b.emoji}))
+      grid.append(h('button',{class:'rb he'+(ls?' listen':'')+st(a)+(selH===a?' sel':'')+(bad&&selH===a?' no':''),type:'button',lang:ls?null:'he','aria-label':ls?'Listen to the word':null,'data-id':a.id,onclick:()=>tap('h',a),text:ls?'🔊 Listen':a.he}),
+        isPic(b)?h('button',{class:'rb pic'+picTile(b)+st(b)+(selE===b?' sel':'')+(bad&&selE===b?' no':''),type:'button','data-id':b.id,onclick:()=>tap('e',b)},picKids(b))
           :h('button',{class:'rb'+st(b)+(selE===b?' sel':'')+(bad&&selE===b?' no':''),type:'button','data-id':b.id,onclick:()=>tap('e',b)},b.emoji?h('span',{'aria-hidden':'true',text:b.emoji+' '}):null,b.en));}}
   function tap(side,w){if(lock||over||gone.has(w.id))return;
-    if(!started){started=true;note.textContent='Five in a row: 3 more seconds and 🔥 Double.';every(()=>{if(over)return;time--;clock.textContent=Math.max(0,time);if(time<=10)sfx('tick');if(time<=0)end();},1000);}
+    if(!started){started=rushOn=true;note.textContent='Five in a row: 3 more seconds and 🔥 Double.';every(()=>{if(over)return;time--;clock.textContent=Math.max(0,time);if(time<=10)sfx('tick');if(time<=0)end();},1000);}
     if(side==='h'){selH=w;speak(w.he);}else selE=w;
     if(selH&&selE){if(selH===selE){const gain=(dbl?2:1)+(w===listen?1:0);gone.add(w.id);score+=gain;pairs++;run++;sc.textContent=score;sfx(run>=3?'combo':'good',run);pair(w,gain>1?'+'+gain+' · ':null);
         if(run%5===0){time+=3;clock.textContent=time;fly('+3 s',clock);dbl=true;fever(true);const n=++dblN;later(()=>{if(n===dblN&&!over){dbl=false;fever(false);}},8000);}   /* Double: 8 s from now; a new Double starts the 8 s again */
@@ -1408,8 +1606,9 @@ function rush(){leave();setView('rush');const pool=learned();
   deal();}
 /* === 09b-bricks.js === */
 /* ---------- Word Bricks: a bat-and-ball game where you aim with your Hebrew (notes/games/SPEC-GAMES.md 2) ----------
-   The wall has plain bricks and picture bricks. A Hebrew word is called (spoken, and written above the field). Only the
-   brick with that word's picture can break; the other picture bricks are locked and the ball bounces off them.
+   The wall has plain bricks and picture bricks. A picture brick is two cells wide: the picture, and its English word
+   beside it. A Hebrew word is called (spoken, and written above the field). Only the brick with that word's picture can
+   break; the other picture bricks are locked and the ball bounces off them.
    After 15 s of play on one call the brick glows and its English shows; after 22 s the picture comes down to the bat
    and can be caught. When the last picture of a wall breaks, the rest of the wall falls. A game is 2 minutes of play
    or 3 lost balls. Like every game it never moves a word up, and here it never marks one either: a brick can just
@@ -1425,9 +1624,16 @@ const BRK_POW=['wide','three','slow'];
 const BRK_SAY={ready:'e031',done:'i031',wide:'e003',three:'a089',slow:'e042',here:'zc007'};
 const BRK_ROWS=['#e8a33d','#e2725b','#7fb069','#5b9bd5','#b084cc','#e8c547','#5bc0be'];
 let BRK=null;
-/* the words a wall can show: learned, picture-safe (a noun, adjective or number whose picture shows no person) and not
-   on Battle's block list */
-const brkPool=()=>learned().filter(w=>btPicOK(w)&&!BT_BLOCK.test(w.en));
+/* a word on two lines at most, broken at the space that keeps the longer line shortest; a line of more than 14 letters does not
+   fit beside or under a picture on a small phone. Kept for each text (PIC_LN) */
+const PIC_LN=new Map();
+function picLines(t){let l=PIC_LN.get(t);if(l)return l;l=[t];
+  if(t.length>12)for(let i=1,best=99;i<t.length;i++){if(t[i]!==' '&&t[i-1]!=='-')continue;const p=[t.slice(0,i).trim(),t.slice(i).trim()],m=Math.max(p[0].length,p[1].length);if(m<best){best=m;l=p;}}
+  PIC_LN.set(t,l);return l;}
+const picFits=w=>picLines(sense1(w.en)).every(x=>x.length<=14);
+/* the words a wall can show: learned, picture-safe (a noun, adjective or number whose picture shows no person), not on
+   Battle's block list, and short enough for a brick (5 of the 1,334 such words of the list are not) */
+const brkPool=()=>learned().filter(w=>btPicOK(w)&&!BT_BLOCK.test(w.en)&&picFits(w));
 /* the line of a picture game that is still closed (on its Games card and on its intro): what opens it, and how far
    the learner is. null when the game is open */
 const picLock=n=>n<6?'Opens at 6 words with a clear picture. You have '+n+'.':null;
@@ -1436,28 +1642,38 @@ const brkBall=()=>({x:BRK.pad.x,y:BRK_PAD_Y-BRK_R,dx:0,dy:-1});
 function brkBanner(k){const B=BRK,w=BY[BRK_SAY[k]];if(w)B.ban={he:w.he,tr:w.tr,en:sense1(w.en),t:1.4,side:k==='here'&&B.drop?(B.drop.x+B.drop.w/2<BRK_W/2?'r':'l'):''};if(B.onBanner)B.onBanner();}   // "here is" stands in the half of the field the falling picture is not in
 /* a picture drawn to fit: size px at most, smaller when it is wider than max (a picture of two or three emoji) */
 function brkEmoji(c,e,x,y,size,max){const F='px system-ui,"Apple Color Emoji","Noto Color Emoji",sans-serif';c.font=size+F;const w=c.measureText(e).width;if(w>max)c.font=Math.max(10,Math.floor(size*max/w))+F;c.fillStyle='#000';c.fillText(e,x,y);}
+/* the word of a picture: bold, its middle at (x, y), `size` units high, smaller when it is wider than max; two lines are a little
+   smaller than one. How it fits is worked out once for each word and place (BRK_FIT): measuring in every frame would be slow */
+const BRK_FIT=new Map();
+/* how many units high a word is drawn: `n`, and more on a small field (px: css pixels in one unit), so that it stays readable; 18 at most */
+const brkSize=(n,px)=>clamp(Math.round(11.5/(px||1)*2)/2,n,18);
+function brkWord(c,t,x,y,size,max,col){const F='px system-ui,sans-serif',k=t+'|'+size+'|'+max,l=picLines(t);let s=BRK_FIT.get(k);
+  if(!s){s=l.length>1?Math.min(size,12.5):size;c.font='700 '+s+F;const w=Math.max(...l.map(q=>c.measureText(q).width));if(w>max)s=Math.max(7,Math.floor(s*max/w*4)/4);BRK_FIT.set(k,s);}
+  c.font='700 '+s+F;c.fillStyle=col||'#18212f';l.forEach((q,i)=>c.fillText(q,x,y+(i-(l.length-1)/2)*s*1.08));}
 
 /* a new game. pool: the words (brkPool()); rnd: a random source in [0,1) (tests pass a seeded one) */
 function brkNew(pool,rnd){
   BRK={pool,rnd:rnd||Math.random,lvl:0,lives:3,time:BRK_TIME,timeUp:false,score:0,calls:0,pow:0,hinted:[],balls:[],pad:{x:BRK_W/2,w:BRK_BAT},bricks:[],queue:[],cur:null,curT:0,hint:false,drop:null,
     wideT:0,slowT:0,stuck:true,over:false,clearT:0,ban:null,parts:[],keys:{l:0,r:0},t:0,raf:0,off:null,onCall:null,onHud:null,onEnd:null,onBanner:null};
   brkLevel();return BRK;}
-/* the cells of a wall's n picture bricks: no two of them touch, not even at a corner. A locked brick is then never
-   shut in by other locked bricks, so the ball can always reach the called one. Cells are taken in a shuffled order;
-   if that leaves too few (it can, in a small wall), another order is tried, and after 30 orders every second cell of
-   every second row is used, which always has room for 6 in 5 rows or more. */
-function brkCells(rows,n,sh){const all=Array.from({length:rows*BRK_COLS},(_,i)=>i),far=(a,b)=>Math.abs(a%BRK_COLS-b%BRK_COLS)>1||Math.abs(Math.floor(a/BRK_COLS)-Math.floor(b/BRK_COLS))>1;
-  for(let k=0;k<30;k++){const got=[];for(const c of sh(all)){if(got.every(d=>far(c,d)))got.push(c);if(got.length===n)return got;}}
-  return sh(all.filter(c=>c%BRK_COLS%2===0&&Math.floor(c/BRK_COLS)%2===0)).slice(0,n);}
-/* the next wall: min(4 + n, 7) rows of 6; min(3 + n, 6) picture bricks, shaky words first. No two of its pictures are
-   the same or look alike (arcAlike, the rule of Fast Lane and Bubble Catch); fewer bricks when the words give no more */
+/* the first cells of a wall's n picture bricks (each takes that cell and the next one in its row): no two of them touch, not even
+   at a corner. A locked brick is then never shut in by other locked bricks, so the ball can always reach the called one. None starts
+   in the third column: a picture that falls stays clear of the other half of the field, where "here is" stands (brkBanner). Cells are
+   taken in a shuffled order; if that leaves too few (it can, in a small wall), another order is tried, and after 60 orders the
+   first and the fourth cell of every second row are used, which always have room for 6 in 5 rows or more. */
+function brkCells(rows,n,sh){const all=[];for(let i=0;i<rows*BRK_COLS;i++)if([0,1,3,4].includes(i%BRK_COLS))all.push(i);
+  const far=(a,b)=>Math.abs(a%BRK_COLS-b%BRK_COLS)>2||Math.abs(Math.floor(a/BRK_COLS)-Math.floor(b/BRK_COLS))>1;
+  for(let k=0;k<60;k++){const got=[];for(const c of sh(all)){if(got.every(d=>far(c,d)))got.push(c);if(got.length===n)return got;}}
+  return sh(all.filter(c=>c%BRK_COLS%3===0&&Math.floor(c/BRK_COLS)%2===0)).slice(0,n);}
+/* the next wall: min(4 + n, 7) rows of 6 cells; min(3 + n, 6) picture bricks (two cells each), shaky words first. No two of its pictures are
+   the same or look alike (arcAlike, the rule of Fast Lane and Bubble Catch), and no two carry the same word; fewer bricks when the words give no more */
 function brkLevel(){const B=BRK,r=B.rnd;B.lvl++;
   const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
   const rows=Math.min(4+B.lvl,7),want=Math.min(3+B.lvl,6),ems=new Set(),ws=[];
-  for(const w of sh(B.pool).sort((a,b)=>(S.words[b.id]&&S.words[b.id].fl?1:0)-(S.words[a.id]&&S.words[a.id].fl?1:0))){if(ems.has(w.emoji)||ws.some(y=>arcAlike(y.emoji,w.emoji)))continue;ems.add(w.emoji);ws.push(w);if(ws.length===want)break;}
+  for(const w of sh(B.pool).sort((a,b)=>(S.words[b.id]&&S.words[b.id].fl?1:0)-(S.words[a.id]&&S.words[a.id].fl?1:0))){if(ems.has(w.emoji)||ws.some(y=>arcAlike(y.emoji,w.emoji)||picWord(y)===picWord(w)))continue;ems.add(w.emoji);ws.push(w);if(ws.length===want)break;}
   const at={},cells=brkCells(rows,ws.length,sh);cells.forEach((c,i)=>at[c]=ws[i]);
-  B.bricks=[];for(let i=0;i<rows*BRK_COLS;i++){const c=i%BRK_COLS,rw=Math.floor(i/BRK_COLS);
-    const y=BRK_TOP+rw*(BRK_BH+BRK_GAP);B.bricks.push({x:BRK_X0+c*(BRK_BW+BRK_GAP),y,y0:y,w:BRK_BW,h:BRK_BH,row:rw,pic:at[i]||null,alive:true,fl:0});}
+  B.bricks=[];for(let i=0;i<rows*BRK_COLS;i++){const c=i%BRK_COLS,rw=Math.floor(i/BRK_COLS);if(c&&at[i-1])continue;   // the second cell of a picture brick
+    const y=BRK_TOP+rw*(BRK_BH+BRK_GAP);B.bricks.push({x:BRK_X0+c*(BRK_BW+BRK_GAP),y,y0:y,w:at[i]?2*BRK_BW+BRK_GAP:BRK_BW,h:BRK_BH,row:rw,pic:at[i]||null,alive:true,fl:0});}
   B.queue=sh(ws);B.balls=[brkBall()];B.stuck=true;B.clearT=0;B.wideT=0;B.slowT=0;B.pad.w=BRK_BAT;brkCall();if(B.onHud)B.onHud();}
 /* the next called word (null when the wall has no picture left) */
 function brkCall(){const B=BRK;B.cur=B.queue.shift()||null;B.curT=0;B.hint=false;B.drop=null;if(B.onCall)B.onCall(B.cur,false);}
@@ -1478,10 +1694,12 @@ function brkAim(b,cx){const k=Math.hypot(b.dx,b.dy)||1;b.dx/=k;b.dy/=k;
   else if(Math.abs(b.dx)<.12){b.dx=(b.dx<0||(b.dx===0&&b.x<(cx==null?BRK_W/2:cx))?-1:1)*.12;b.dy=(b.dy<0?-1:1)*Math.sqrt(1-.0144);}
   return b;}
 function brkBits(b,col){if(calm())return;for(let i=0;i<6;i++)BRK.parts.push({x:b.x+b.w/2,y:b.y+b.h/2,vx:(Math.random()-.5)*160,vy:(Math.random()-.8)*140,t:.5,col});}
-/* the ball met brick b */
+/* the ball met brick b. A plain brick gives 10 points. The called picture brick gives 50 a level, and 10 more: it is two cells wide
+   (the picture and its word), so it stands where a plain brick used to be as well, and those 10 points are that brick's. A full wall
+   is then worth exactly what it was when a picture brick was one cell wide (460, 810 and 1,260 points for the first three walls) */
 function brkHit(b){const B=BRK;
   if(!b.pic){b.alive=false;B.score+=10;sfx('tap');brkBits(b,BRK_ROWS[b.row%BRK_ROWS.length]);}
-  else if(b.pic===B.cur){b.alive=false;B.calls++;B.score+=50*B.lvl;sfx('good');brkBits(b,'#fff3d6');brkCall();
+  else if(b.pic===B.cur){b.alive=false;B.calls++;B.score+=50*B.lvl+10;sfx('good');brkBits(b,'#fff3d6');brkCall();
     if(B.cur)brkPower();                                            // a power-up for the next call
     else for(const x of B.bricks)if(x.alive&&!x.pic){x.alive=false;B.score+=10;brkBits(x,BRK_ROWS[x.row%BRK_ROWS.length]);}}   // the last picture: the rest of the wall falls, 10 points a brick
   else{b.fl=.25;sfx('drop');return;}                              // a locked picture: the ball bounces, nothing is lost
@@ -1535,7 +1753,7 @@ function brkDraw(c,s){const B=BRK;if(!B)return;c.setTransform(s,0,0,s,0,0);c.fil
     if(b.pic){c.fillStyle=fl?'#ffffff':'#fff3d6';c.fillRect(b.x,b.y,b.w,b.h);
       if(B.hint&&b.pic===B.cur){c.lineWidth=3;c.strokeStyle=Math.floor(B.t*4)%2?'#ffb300':'#fff';c.strokeRect(b.x+1.5,b.y+1.5,b.w-3,b.h-3);}
       else{c.lineWidth=1.5;c.strokeStyle='#c9a24a';c.strokeRect(b.x+.75,b.y+.75,b.w-1.5,b.h-1.5);}
-      brkEmoji(c,b.pic.emoji,b.x+b.w/2,b.y+b.h/2+1,19,b.w-8);}
+      brkEmoji(c,b.pic.emoji,b.x+19,b.y+b.h/2+1,19,30);brkWord(c,sense1(b.pic.en),b.x+(37+b.w-4)/2,b.y+b.h/2+1,brkSize(14,B.px),b.w-41);}
     else{c.fillStyle=BRK_ROWS[b.row%BRK_ROWS.length];c.fillRect(b.x,b.y,b.w,b.h);c.fillStyle='rgba(255,255,255,.22)';c.fillRect(b.x,b.y,b.w,4);c.fillStyle='rgba(0,0,0,.18)';c.fillRect(b.x,b.y+b.h-4,b.w,4);}}
   for(const p of B.parts){c.globalAlpha=Math.max(0,p.t*2);c.fillStyle=p.col;c.fillRect(p.x-2,p.y-2,4,4);}c.globalAlpha=1;
   c.fillStyle=B.wideT>0?'#ffb300':'#e9eef5';const px=B.pad.x-B.pad.w/2;c.beginPath();if(c.roundRect)c.roundRect(px,BRK_PAD_Y,B.pad.w,BRK_PAD_H,6);else c.rect(px,BRK_PAD_Y,B.pad.w,BRK_PAD_H);c.fill();
@@ -1543,7 +1761,7 @@ function brkDraw(c,s){const B=BRK;if(!B)return;c.setTransform(s,0,0,s,0,0);c.fil
 /* leave() calls this: the frame loop and the listeners go, and the game is forgotten */
 function brkStop(){const B=BRK;if(!B)return;BRK=null;try{cancelAnimationFrame(B.raf);}catch(e){}if(B.off)B.off();}
 
-function bricks(){leave();setView('bricksintro');const pool=brkPool(),best=(S.score&&S.score.brk)||0;
+function bricks(){if(plGate())return;leave();setView('bricksintro');const pool=brkPool(),best=(S.score&&S.score.brk)||0;
   if(pool.length<6){show(head('Word Bricks',back(games,'Games')),h('section',{class:'card stack'},em('🧱','hugeem'),h('p',{text:'Break the wall. Aim for the picture of the Hebrew word.'}),h('p',{class:'muted',text:picLock(pool.length)})));return;}
   show(head('Word Bricks',back(games,'Games')),h('section',{class:'card stack center'},em('🧱','hugeem'),
     h('p',{text:'A Hebrew word is called. Break the brick with its picture: the other pictures are locked. Break every picture and the wall falls.'}),
@@ -1554,11 +1772,11 @@ function brkPlay(pool){leave();
   const hearts=h('b',{class:'hearts'}),time=h('span',{class:'small muted',id:'bk-time','aria-label':'Time left'}),sc=h('b',{class:'clock sm',text:'0'}),call=h('div',{class:'bkcall',id:'bk-call','aria-live':'polite'}),
     cv=h('canvas',{id:'bk-cv',class:'bkcv','aria-label':'Word Bricks field'}),ban=h('div',{class:'bkban',id:'bk-ban',hidden:true}),tipEl=h('p',{class:'bktip small',id:'bk-tip',text:'Tap to serve'});
   const stage=h('div',{class:'bkstage',id:'bk-stage'},cv,ban,tipEl),zone=h('div',{class:'bkzone',id:'bk-zone'});   // the free space under the field takes the finger too, so it need not cover the bat
-  show(h('div',{class:'top'},h('button',{class:'x',id:'back',type:'button','aria-label':'Leave the game',onclick:()=>games(),text:'×'}),hearts,h('span',{style:'flex:1'}),time,sc),call,stage,zone);
+  show(h('div',{class:'top'},h('button',{class:'x',id:'back',type:'button','aria-label':'Leave the game',onclick:()=>games(),text:'×'}),lifeBox(hearts,'balls'),h('span',{style:'flex:1'}),time,sc),call,stage,zone);
   setView('bricks');
   const B=brkNew(pool),ctx=cv.getContext('2d');let scale=1,last=0;
-  const fit=()=>{const r=cv.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.width*d*BRK_H/BRK_W));scale=cv.width/BRK_W;};
-  B.onHud=()=>{hearts.textContent='❤️'.repeat(Math.max(0,B.lives))+'🤍'.repeat(Math.max(0,3-B.lives));const s=Math.ceil(B.time);time.textContent='⏱ '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');sc.textContent=B.score.toLocaleString();tipEl.hidden=!B.stuck||B.over||B.clearT>0;};
+  const fit=()=>{const r=cv.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.width*d*BRK_H/BRK_W));scale=cv.width/BRK_W;B.px=r.width/BRK_W;};
+  B.onHud=()=>{hearts.textContent='❤️'.repeat(Math.max(0,B.lives))+'🤍'.repeat(Math.max(0,3-B.lives));const s=Math.ceil(B.time);time.textContent='⏱ '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' left';sc.textContent=B.score.toLocaleString();tipEl.hidden=!B.stuck||B.over||B.clearT>0;};
   B.onCall=(w,hint)=>{if(!w){put(call,h('span',{class:'small muted',text:'The wall is down'}));return;}
     put(call,h('div',{class:'bkrow'},h('span',{class:'he',lang:'he',dir:'rtl',text:w.he}),spkBtn(w.he,'inline')),h('div',{class:'bken',text:hint?'= '+sense1(w.en):''}));if(!hint){preload(B.queue.slice(0,2).map(x=>x.he));speak(w.he);}};   // the English line is always there (empty until the hint), so the field never moves; the sound of the next two words is fetched ahead
   B.onBanner=()=>{const b=B.ban;ban.hidden=!b;ban.dataset.side=b&&b.side||'';if(b)put(ban,h('span',{class:'he',lang:'he',dir:'rtl',text:b.he}),h('span',{class:'small',text:b.tr+' · '+b.en}));};
@@ -1638,12 +1856,12 @@ function arcKin(e){let k=ARC_KIN.get(e);if(k)return k;let s;
   s=s.map(x=>x.replace(/\uFE0F/g,''));const g=[];for(const x of s){if(ARC_FACE.test(x))g.push('face');if(ARC_CLOCK.test(x))g.push(0);for(const i of ARC_GRP.get(x)||[])g.push(i);}
   k={s,g};ARC_KIN.set(e,k);return k;}
 function arcAlike(a,b){if(a===b)return true;const p=arcKin(a),q=arcKin(b);return p.s.some(x=>q.s.some(y=>x===y||x.includes(y)||y.includes(x)))||p.g.some(x=>q.g.includes(x));}
-/* the words of one question: w and n-1 others. No two of its pictures are alike, and no other shares a meaning with
+/* the words of one question: w and n-1 others. No two of its pictures are alike or carry the same word, and no other shares a meaning with
    w. Learned words first, then words not met yet, in the order of the engine's distractors(). Fewer than n when
    there are no more. */
 function arcChoices(w,n){const ws=btSenses(w.en),out=[w],c=distractors(w,WORDS.length);
   for(const known of[true,false])for(const x of c){if(out.length>=n)break;
-    if(!!S.words[x.id]!==known||!btPicOK(x)||BT_BLOCK.test(x.en)||out.some(y=>arcAlike(y.emoji,x.emoji))||btSenses(x.en).some(s=>ws.includes(s)))continue;out.push(x);}
+    if(!!S.words[x.id]!==known||!btPicOK(x)||BT_BLOCK.test(x.en)||!picFits(x)||out.some(y=>arcAlike(y.emoji,x.emoji)||picWord(y)===picWord(x))||btSenses(x.en).some(s=>ws.includes(s)))continue;out.push(x);}
   return out;}
 /* the order words are called in: shuffled, shaky words first (as Shuk Stall deals its customers), 30 at a time */
 function arcDeck(G){return arcShuffle(G,G.pool).sort((x,y)=>(S.words[y.id]&&S.words[y.id].fl?1:0)-(S.words[x.id]&&S.words[x.id].fl?1:0)).slice(0,30);}
@@ -1654,12 +1872,13 @@ function arcQuestion(G,n){for(let k=0;k<60;k++){
 function arcRR(c,x,y,w,h,r){c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h);}
 
 /* the intro screen of a game: what it is, the best score, Start; or the line of a closed game (picLock) */
-function arcIntro(o){leave();setView(o.key+'intro');const pool=arcPool(),best=(S.score&&S.score[o.key])||0;
+function arcIntro(o){if(plGate())return;leave();setView(o.key+'intro');const pool=arcPool(),best=(S.score&&S.score[o.key])||0;
   if(pool.length<6){show(head(o.title,back(games,'Games')),h('section',{class:'card stack'},em(o.icon,'hugeem'),h('p',{text:o.line}),h('p',{class:'muted',text:picLock(pool.length)})));return;}
   show(head(o.title,back(games,'Games')),h('section',{class:'card stack center'},em(o.icon,'hugeem'),h('p',{text:o.how}),h('p',{class:'small muted',text:o.how2+(audioOK()?' Every fifth word is by ear: keep the sound on.':'')}),
     best?h('p',{class:'small',text:'Your best: '+best.toLocaleString()}):null,
     h('button',{class:'btn',id:'ar-start',type:'button',onclick:()=>o.play(pool),text:'Start'})));}
 /* the play screen: the top bar (leave, hearts, a note, the score), the called word, the field with its banner and tip.
+   The tip goes with the first tap (tip()). Before that it makes room while a word is where it stands (tipOff: a word is there now).
    It gives G its screen hooks: onBanner, onCall(word, mode) and hud(note). The modes of the call row:
    'show' the Hebrew; 'listen' by ear only; 'right' the Hebrew and its meaning after a right answer (not spoken again);
    'reveal' the same after a miss, spoken. The meaning's line is always there, so the field never moves.
@@ -1672,7 +1891,7 @@ function arcIntro(o){leave();setView(o.key+'intro');const pool=arcPool(),best=(S
 function arcScreen(G,o){const hearts=h('b',{class:'hearts'}),info=h('span',{class:'small muted',id:'ar-info'}),sc=h('b',{class:'clock sm',id:'ar-score',text:'0'}),call=h('div',{class:'bkcall',id:'ar-call','aria-live':'polite'}),
     cv=h('canvas',{id:'ar-cv',class:'bkcv','aria-label':o.label}),ban=h('div',{class:'bkban',id:'ar-ban',hidden:true}),tipEl=h('p',{class:'bktip small',id:'ar-tip',text:o.tip}),
     zone=h('div',{class:'bkzone',id:'ar-zone'});   // the free space under the field takes the finger too
-  show(h('div',{class:'top'},h('button',{class:'x',id:'back',type:'button','aria-label':'Leave the game',onclick:()=>games(),text:'×'}),hearts,h('span',{style:'flex:1'}),info,sc),call,
+  show(h('div',{class:'top'},h('button',{class:'x',id:'back',type:'button','aria-label':'Leave the game',onclick:()=>games(),text:'×'}),lifeBox(hearts,'hearts'),h('span',{style:'flex:1'}),info,sc),call,
     h('div',{class:'bkstage',id:'ar-stage'},cv,ban,tipEl,o.extra||null),zone);
   G.onBanner=()=>{const b=G.ban;ban.hidden=!b;if(b)put(ban,h('span',{class:'he',lang:'he',dir:'rtl',text:b.he}),h('span',{class:'small',text:b.tr+' · '+b.en}));};
   const say=(w,mode)=>{const told=mode==='right'||mode==='reveal';
@@ -1689,11 +1908,11 @@ function arcScreen(G,o){const hearts=h('b',{class:'hearts'}),info=h('span',{clas
     unEar=off;a.addEventListener('playing',began);G.hold=ARC_EAR;G.late=plain;
     speak(w.he).then(s=>{if(s===true)heard();else if(STUDIO.url===u0||a.paused||a.error)plain();},plain);};   // not said: the word is written, unless a newer clip plays (the speaker was tapped): then the wait goes on for that one
   G.hud=note=>{hearts.textContent='❤️'.repeat(Math.max(0,G.hearts))+'🤍'.repeat(Math.max(0,3-G.hearts));info.textContent=note;sc.textContent=G.score().toLocaleString();};
-  return{cv,zone,tipEl};}
+  let done=false;return{cv,zone,tip:()=>{done=tipEl.hidden=true;},tipOff:on=>{if(!done&&tipEl.hidden!==on)tipEl.hidden=on;}};}
 /* the frame loop, and the canvas kept at 360 by 470 world units; G.off (the game's own listeners) is kept and called
    too. A key held while the window loses focus sends no keyup, so the keys are let go then. */
 function arcRun(G,cv,step,draw){const ctx=cv.getContext('2d'),off0=G.off;let scale=1,last=0;
-  const fit=()=>{const r=cv.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.width*d*ARC_H/ARC_W));scale=cv.width/ARC_W;};
+  const fit=()=>{const r=cv.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.width*d*ARC_H/ARC_W));scale=cv.width/ARC_W;G.px=r.width/ARC_W;};
   const blur=()=>{if(G.keys)G.keys.l=G.keys.r=0;};
   window.addEventListener('resize',fit);window.addEventListener('blur',blur);G.off=()=>{window.removeEventListener('resize',fit);window.removeEventListener('blur',blur);if(off0)off0();};fit();ARC=G;
   const loop=now=>{if(ARC!==G)return;const dt=last?(now-last)/1000:0;last=now;if(view===G.view&&!document.hidden)step(G,Math.min(dt,.05));if(ARC!==G)return;draw(G,ctx,scale);G.raf=requestAnimationFrame(loop);};
@@ -1714,11 +1933,11 @@ function arcEnd(G,o){const pts=G.pts,score=G.score(),stars=addStars(pts*3),old=(
   if(best)burst([o.icon,'⭐','🎉']);}
 /* === 09d-lane.js === */
 /* ---------- Fast Lane: drive north and steer by your Hebrew (notes/games/SPEC-GAMES.md 6) ----------
-   A Hebrew word is called. A row of three pictures comes down the road, one in each lane. Drive through the picture
+   A Hebrew word is called. A row of three pictures, each with its English word, comes down the road, one in each lane. Drive through the picture
    of the called word. 20 rows, 3 hearts; every 5 rows the road gets faster, and every fifth row is called by ear only
    (2 points). A wrong lane costs a heart and marks the word shaky. Three coins come down ahead of each row, each in
    the lane of the one before it or in the lane next to that; they add to the score and to nothing else. */
-const LN_X=[76,180,284],LN_CAR_Y=392,LN_PASS_Y=346,LN_START_Y=-150,LN_V=[113,131,150,171],LN_SLIDE=900,LN_TW=88,LN_TH=64,LN_COINS=[240,170,100],LN_COIN_IN=.3,LN_STREAK=4;
+const LN_X=[76,180,284],LN_CAR_Y=392,LN_PASS_Y=346,LN_START_Y=-150,LN_V=[113,131,150,171],LN_SLIDE=900,LN_TW=100,LN_TH=70,LN_COINS=[240,170,100],LN_COIN_IN=.3,LN_STREAK=4;
 function lnNew(pool,rnd){const G={view:'lane',pool,rnd:rnd||Math.random,deck:[],n:0,hearts:3,pts:0,coins:0,right:0,run:0,missed:[],lane:1,x:LN_X[1],row:null,old:[],coinsOn:[],wait:1.2,over:false,ban:null,banQ:[],fx:[],t:0,road:0,raf:0,off:null,
     onHud:null,onCall:null,onBanner:null,onEnd:null};
   G.score=()=>G.pts*10+G.coins;G.level=()=>Math.min(LN_V.length-1,Math.floor(G.n/ARC_PER));
@@ -1766,34 +1985,42 @@ function lnDraw(G,c,s){c.setTransform(s,0,0,s,0,0);c.fillStyle='#d8c48f';c.fillR
   c.textAlign='center';c.textBaseline='middle';
   for(const r of G.old.concat(G.row?[G.row]:[]))for(let i=0;i<3;i++){const x=LN_X[i]-LN_TW/2,y=r.y-LN_TH/2,res=r.res,mark=res&&(i===res.right||i===res.lane);
     c.fillStyle='#fff3d6';arcRR(c,x,y,LN_TW,LN_TH,10);c.fill();c.lineWidth=mark?5:2;c.strokeStyle=!res?'#c9a24a':i===res.right?'#17804F':i===res.lane?'#B8323A':'#c9a24a';arcRR(c,x+1,y+1,LN_TW-2,LN_TH-2,9);c.stroke();
-    brkEmoji(c,r.opts[i].emoji,LN_X[i],r.y+2,38,74);}
+    const t=sense1(r.opts[i].en),two=picLines(t).length>1;brkEmoji(c,r.opts[i].emoji,LN_X[i],r.y-(two?13:10),two?30:34,LN_TW-14);brkWord(c,t,LN_X[i],r.y+(two?18:21),brkSize(15,G.px),LN_TW-10);}
   for(const k of G.coinsOn){c.globalAlpha=Math.min(1,k.t/LN_COIN_IN);c.fillStyle='#f4bc3a';c.beginPath();c.arc(k.x,k.y,9,0,6.2832);c.fill();c.fillStyle='#fff2b8';c.beginPath();c.arc(k.x-2,k.y-2,4,0,6.2832);c.fill();}   // a new coin fades in
   c.globalAlpha=1;lnCar(c,G.x,LN_CAR_Y);arcFxDraw(G,c);}
 
 function lane(){arcIntro({key:'lane',title:'Fast Lane',icon:'🛣️',line:'Drive north. Steer into the lane with the picture of the Hebrew word.',
   how:'A Hebrew word is called. Three pictures come down the road. Drive through the one that matches.',how2:'Tap a lane to move there. 20 signs, 3 hearts, and the road gets faster. Coins are a bonus.',play:lnPlay});}
+/* the two side labels. With large text on a narrow phone they would run into each other: then both are drawn smaller, so that every word of them stays
+   whole. That keeps them off the car, too. With text of the usual size nothing is done */
+function lnSides(cv){const l=document.querySelector('.lnside.l'),r=document.querySelector('.lnside.r');if(!l||!r||!window.ResizeObserver)return;
+  const o=new ResizeObserver(()=>{if(!l.isConnected)return o.disconnect();l.style.transform=r.style.transform='';
+    const a=l.getBoundingClientRect(),b=r.getBoundingClientRect(),k=(b.right-a.left-8)/(a.width+b.width);
+    if(k>0&&k<1)l.style.transform=r.style.transform='scale('+k.toFixed(3)+')';});
+  for(const e of[l,r,cv])o.observe(e);}
 function lnPlay(pool){leave();const G=lnNew(pool),L=arcSay('left'),R=arcSay('right');
-  const ui=arcScreen(G,{label:'Fast Lane road',tip:'Tap a lane',extra:[L?h('span',{class:'lnside l','aria-hidden':'true'},'⬅ ',h('span',{class:'he',lang:'he',text:L.he})):null,R?h('span',{class:'lnside r','aria-hidden':'true'},h('span',{class:'he',lang:'he',text:R.he}),' ➡'):null]});
-  setView('lane');
+  const ui=arcScreen(G,{label:'Fast Lane road',tip:'Tap a lane',extra:[L?h('span',{class:'lnside l','aria-hidden':'true'},'⬅ ',h('span',{class:'he',lang:'he',text:L.he}),h('small',{text:'left'})):null,
+      R?h('span',{class:'lnside r','aria-hidden':'true'},h('small',{text:'right'}),h('span',{class:'he',lang:'he',text:R.he}),' ➡'):null]});   // each arrow with its Hebrew word and its English word
+  setView('lane');lnSides(ui.cv);
   G.onHud=()=>G.hud('Sign '+Math.min(G.n+1,ARC_MAX)+' of '+ARC_MAX);G.onEnd=()=>lnEnd(G);
-  const cv=ui.cv,go=i=>{lnLane(G,i);ui.tipEl.hidden=true;},at=e=>{const r=cv.getBoundingClientRect();return lnNearest((e.clientX-r.left)/r.width*ARC_W);};
+  const cv=ui.cv,go=i=>{lnLane(G,i);ui.tip();},at=e=>{const r=cv.getBoundingClientRect();return lnNearest((e.clientX-r.left)/r.width*ARC_W);};
   const fingers=[];   // the fingers that are down, the last one put down at the end: it steers. A tap picks the lane under it, and so does sliding it to another lane; when it lifts, the finger before it steers again
   const down=e=>{if(ARC!==G)return;const k=fingers.indexOf(e.pointerId);if(k>=0)fingers.splice(k,1);fingers.push(e.pointerId);try{e.currentTarget.setPointerCapture(e.pointerId);}catch(x){}go(at(e));e.preventDefault();},
     move=e=>{if(ARC===G&&fingers.length&&e.pointerId===fingers[fingers.length-1])go(at(e));},up=e=>{const k=fingers.indexOf(e.pointerId);if(k>=0)fingers.splice(k,1);};
   const kd=e=>{if(ARC!==G||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('.ov'))return;if(e.key==='ArrowLeft')go(G.lane-1);else if(e.key==='ArrowRight')go(G.lane+1);else return;e.preventDefault();};
   for(const el of[cv,ui.zone]){el.addEventListener('pointerdown',down);el.addEventListener('pointermove',move);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);}
   document.addEventListener('keydown',kd);G.off=()=>document.removeEventListener('keydown',kd);
-  arcRun(G,cv,lnStep,lnDraw);G.onHud();arcBanner(G,'forward');}
+  arcRun(G,cv,(g,dt)=>{lnStep(g,dt);ui.tipOff([g.row,...g.old].some(r=>r&&Math.abs(r.y-302)<LN_TH/2+14));},lnDraw);G.onHud();arcBanner(G,'forward');}
 function lnEnd(G){arcEnd(G,{key:'lane',icon:'🛣️',tag:G.hearts<=0?'Out of hearts':G.n>=ARC_MAX?'You made it north':'End of the road',h1:G.right+' of '+G.n+' right.'+(G.coins?' '+plural(G.coins,'coin')+'.':''),big:G.right,small:G.right===1?'sign read right':'signs read right',again:()=>lane()});}
 /* === 09e-catch.js === */
 /* ---------- Bubble Catch: catch the bubble with the picture of the word you hear (notes/games/SPEC-GAMES.md 7) ----------
-   A Hebrew word is called. Three or four bubbles float down, each with a picture, one after the other. Catch the one
+   A Hebrew word is called. Three or four bubbles float down, each with a picture and its English word, one after the other. Catch the one
    with the called word's picture in the net. A wrong bubble in the net jams it for 1.2 s. The called bubble on the
    ground costs a heart and marks the word shaky. 20 words, 3 hearts; every fifth word is called by ear only (2 points).
    Three in a row win a big net for 2 words, the next three slow bubbles for 2 words, and so on in turn. The big net
    catches the called bubble with its whole width; a wrong bubble jams it only in the middle, where the plain net is,
    so the prize can never cost a heart. */
-const CT_COLS=[52,137,223,308],CT_R=32,CT_NET_Y=418,CT_NET_H=18,CT_NET_W=84,CT_NET_WIDE=124,CT_V=[105,122,142,165],CT_SLOW=.7,CT_STUN=1.2,CT_GAP=78,CT_SWAY=10;
+const CT_COLS=[52,137,223,308],CT_R=32,CT_NET_Y=418,CT_NET_H=18,CT_NET_W=84,CT_NET_WIDE=124,CT_V=[105,122,142,165],CT_SLOW=.7,CT_STUN=1.2,CT_GAP=78,CT_SWAY=10,CT_BAN_Y=70;
 function ctNew(pool,rnd){const G={view:'catch',pool,rnd:rnd||Math.random,deck:[],n:0,hearts:3,pts:0,right:0,run:0,pow:0,bigN:0,slowN:0,slow:false,missed:[],net:{x:ARC_W/2,w:CT_NET_W},stun:0,bubbles:[],cur:null,listen:false,fb:null,pop:null,
     wait:1.2,over:false,ban:null,banQ:[],fx:[],t:0,keys:{l:0,r:0},raf:0,off:null,onHud:null,onCall:null,onBanner:null,onEnd:null};
   G.score=()=>G.pts;G.level=()=>Math.min(CT_V.length-1,Math.floor(G.n/ARC_PER));
@@ -1825,21 +2052,28 @@ function ctStep(G,dt){if(G.over)return;arcTick(G,dt);
   if(G.hold>0)return;   // a word by ear: the bubbles stand still until it is heard (arcScreen)
   const v=CT_V[G.level()]*(G.slow?CT_SLOW:1),sway=calm()?0:CT_SWAY;
   for(const b of G.bubbles){b.y+=v*dt;b.x=b.x0+sway*Math.sin(G.t*1.6+b.ph);}
+  if(G.ban&&G.bubbles.some(b=>b.y>CT_BAN_Y))G.ban.t=0;   // a banner makes room for the first word that comes down to it (on a small phone it would lie on the word for a moment)
   for(const b of G.bubbles.slice().sort((p,q)=>q.y-p.y)){   // the lowest first; one bubble can meet the net in a frame
     if(G.stun<=0&&b.y+CT_R>=CT_NET_Y&&b.y-CT_R<=CT_NET_Y+CT_NET_H){const d=Math.abs(b.x-G.net.x);
       if(b.w===G.cur){if(d<=G.net.w/2)return ctDone(G,true,b);}   // the called bubble: the whole net catches it
       else if(d<=Math.min(G.net.w,CT_NET_W)/2){G.bubbles.splice(G.bubbles.indexOf(b),1);G.stun=CT_STUN;G.run=0;G.pop={x:b.x,y:b.y,t:.35};sfx('bad');return;}}   // a wrong one jams only the plain net's width
     if(b.y-CT_R>ARC_H){if(b.w===G.cur)return ctDone(G,false,b);G.bubbles.splice(G.bubbles.indexOf(b),1);}}}
-/* a bubble: a light ball (so that dark pictures show on the dark water), a rim, a shine, and its picture */
-function ctBubble(c,x,y,e){const g=c.createRadialGradient(x-9,y-11,3,x,y,CT_R);g.addColorStop(0,'rgba(255,255,255,.78)');g.addColorStop(1,'rgba(214,234,255,.42)');
+/* a bubble: a light ball (so that dark pictures show on the dark water), a rim, a shine, its picture, and the word of the picture on a
+   dark label under it (above it when the bubble lies on the ground). The label stays inside the field; only the bubble itself is caught */
+function ctBubble(c,x,y,w,up,px){const g=c.createRadialGradient(x-9,y-11,3,x,y,CT_R);g.addColorStop(0,'rgba(255,255,255,.78)');g.addColorStop(1,'rgba(214,234,255,.42)');
   c.fillStyle=g;c.beginPath();c.arc(x,y,CT_R,0,6.2832);c.fill();c.lineWidth=2;c.strokeStyle='rgba(255,255,255,.9)';c.stroke();
-  c.lineWidth=2.5;c.strokeStyle='rgba(255,255,255,.95)';c.beginPath();c.arc(x,y,CT_R-7,3.5,4.5);c.stroke();brkEmoji(c,e,x,y+1,36,52);}
+  c.lineWidth=2.5;c.strokeStyle='rgba(255,255,255,.95)';c.beginPath();c.arc(x,y,CT_R-7,3.5,4.5);c.stroke();brkEmoji(c,w.emoji,x,y+1,36,52);
+  const t=sense1(w.en),n=picLines(t).length,fs=brkSize(14,px),lh=n>1?30:fs+6,ly=up?y-CT_R-9-lh/2:y+CT_R+(up===false?8:4)+lh/2,m=ctWide(c,t,fs),lx=clamp(x,m/2+2,ARC_W-m/2-2);
+  c.fillStyle='rgba(10,18,42,.82)';arcRR(c,lx-m/2,ly-lh/2,m,lh,9);c.fill();brkWord(c,t,lx,ly+.5,fs,CT_LAB-10,'#fff');}
+/* the width of a word's label */
+const CT_LAB=98,CT_WD=new Map();
+function ctWide(c,t,fs){const k=t+'|'+fs;let m=CT_WD.get(k);if(!m){const l=picLines(t);c.font='700 '+(l.length>1?Math.min(fs,12.5):fs)+'px system-ui,sans-serif';m=Math.min(CT_LAB,Math.ceil(Math.max(...l.map(q=>c.measureText(q).width)))+12);CT_WD.set(k,m);}return m;}
 function ctDraw(G,c,s){c.setTransform(s,0,0,s,0,0);const g=c.createLinearGradient(0,0,0,ARC_H);g.addColorStop(0,'#16224a');g.addColorStop(1,'#3f72a8');c.fillStyle=g;c.fillRect(0,0,ARC_W,ARC_H);
   /* small bubbles rise in the background (they stand still with reduced motion); a sandy floor */
   const t=calm()?0:G.t;c.fillStyle='rgba(255,255,255,.1)';for(let i=0;i<9;i++){const y=ARC_H-((t*(9+i*2)+i*61)%(ARC_H+20));c.beginPath();c.arc((i*83+29)%ARC_W,y,2+i%3*1.5,0,6.2832);c.fill();}
   c.fillStyle='#c9b37a';c.fillRect(0,ARC_H-10,ARC_W,10);c.fillStyle='rgba(0,0,0,.12)';c.fillRect(0,ARC_H-10,ARC_W,2);c.textAlign='center';c.textBaseline='middle';
-  for(const b of G.bubbles)ctBubble(c,b.x,b.y,b.w.emoji);
-  const f=G.fb;if(f){ctBubble(c,f.x,f.y,f.w.emoji);c.lineWidth=5;c.strokeStyle=f.ok?'#52C48E':'#F0808A';c.beginPath();c.arc(f.x,f.y,CT_R+4,0,6.2832);c.stroke();}
+  for(const b of G.bubbles)ctBubble(c,b.x,b.y,b.w,undefined,G.px);
+  const f=G.fb;if(f){ctBubble(c,f.x,f.y,f.w,!f.ok,G.px);c.lineWidth=5;c.strokeStyle=f.ok?'#52C48E':'#F0808A';c.beginPath();c.arc(f.x,f.y,CT_R+4,0,6.2832);c.stroke();}
   const p=G.pop;if(p&&!calm()){c.strokeStyle='rgba(255,255,255,'+Math.max(0,p.t/.35)+')';c.lineWidth=2;c.beginPath();c.arc(p.x,p.y,CT_R+(1-p.t/.35)*16,0,6.2832);c.stroke();}
   /* the net: a bag with a mesh as wide as the net, a strong hoop where a wrong bubble jams it (the plain net's width), a handle; grey and shaking while it is jammed */
   const x=G.net.x,w=G.net.w,st=G.stun>0;c.save();c.translate(x,CT_NET_Y);if(st&&!calm())c.rotate(Math.sin(G.t*30)*.08);
@@ -1854,13 +2088,13 @@ function bubbleCatch(){arcIntro({key:'catch',title:'Bubble Catch',icon:'🫧',li
 function ctPlay(pool){leave();const G=ctNew(pool),ui=arcScreen(G,{label:'Bubble Catch field',tip:'Drag the net'});
   setView('catch');
   G.onHud=()=>G.hud('Word '+Math.min(G.n+1,ARC_MAX)+' of '+ARC_MAX);G.onEnd=()=>ctEnd(G);
-  const cv=ui.cv,toX=e=>{const r=cv.getBoundingClientRect();G.net.x=clamp((e.clientX-r.left)/r.width*ARC_W,G.net.w/2,ARC_W-G.net.w/2);ui.tipEl.hidden=true;};
+  const cv=ui.cv,toX=e=>{const r=cv.getBoundingClientRect();G.net.x=clamp((e.clientX-r.left)/r.width*ARC_W,G.net.w/2,ARC_W-G.net.w/2);ui.tip();};
   const down=e=>{if(ARC!==G)return;try{e.currentTarget.setPointerCapture(e.pointerId);}catch(x){}toX(e);e.preventDefault();},move=e=>{if(ARC===G)toX(e);};
-  const kd=e=>{if(ARC!==G||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('.ov'))return;if(e.key==='ArrowLeft')G.keys.l=1;else if(e.key==='ArrowRight')G.keys.r=1;else return;ui.tipEl.hidden=true;e.preventDefault();};
+  const kd=e=>{if(ARC!==G||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('.ov'))return;if(e.key==='ArrowLeft')G.keys.l=1;else if(e.key==='ArrowRight')G.keys.r=1;else return;ui.tip();e.preventDefault();};
   const ku=e=>{if(e.key==='ArrowLeft')G.keys.l=0;else if(e.key==='ArrowRight')G.keys.r=0;};
   for(const el of[cv,ui.zone]){el.addEventListener('pointerdown',down);el.addEventListener('pointermove',move);}document.addEventListener('keydown',kd);document.addEventListener('keyup',ku);
   G.off=()=>{document.removeEventListener('keydown',kd);document.removeEventListener('keyup',ku);};
-  arcRun(G,cv,ctStep,ctDraw);G.onHud();arcBanner(G,'go');}
+  arcRun(G,cv,(g,dt)=>{ctStep(g,dt);ui.tipOff(g.bubbles.concat(g.fb||[]).some(b=>b.y>255));},ctDraw);G.onHud();arcBanner(G,'go');}
 function ctEnd(G){arcEnd(G,{key:'catch',icon:'🫧',tag:G.hearts<=0?'Out of hearts':G.n>=ARC_MAX?'All 20 words':'No more words',h1:G.right+' of '+G.n+' caught.',big:G.right,small:G.right===1?'bubble caught':'bubbles caught',again:()=>bubbleCatch()});}
 /* === 10-stories.js === */
 /* ---------- stories ---------- */
@@ -1868,7 +2102,7 @@ function loadStories(){if(STORIES)return Promise.resolve(STORIES);return fetch('
 const LV={1:'Easy',2:'Medium',3:'Longer'};
 const isMet=wd=>{const w=wordFor(wd.he);return!!(w&&S.words[w.id]);};
 function storyWords(st){const out=[],seen=new Set();st.sentences.forEach(sn=>sn.words.forEach(wd=>{const k=wd.he.normalize('NFC');if(!seen.has(k)){seen.add(k);out.push(wd);}}));return out;}
-function stories(){leave();setView('stories');
+function stories(){if(plGate())return;leave();setView('stories');
   show(head('Stories'),h('p',{class:'muted',text:'Loading stories…'}));
   loadStories().then(list=>{if(view!=='stories')return;
     show(head('Stories'),
@@ -1896,7 +2130,8 @@ function reader(st){leave();setView('reader');let sel=null;const ws=storyWords(s
   refreshAudio();preload(st.sentences.slice(0,2).map(sn=>sn.words.map(w=>w.he+(w.p||'')).join(' ')));}
 /* three quick questions on words from the story, then the story counts as read */
 function storyQuiz(st){leave();setView('quiz');const ws=storyWords(st).filter(wd=>!/\bname\b/i.test(wd.en)),qs=shuffle(ws).slice(0,3);let i=0,right=0;
-  function ask(){if(i>=qs.length)return storyDone(st,right,qs.length);const wd=qs[i],opts=shuffle([wd,...shuffle(ws.filter(x=>x.en!==wd.en)).slice(0,2)]);let locked=false;
+  function ask(){if(i>=qs.length)return storyDone(st,right,qs.length);const wd=qs[i],three=[wd];let locked=false;
+    for(const x of shuffle(ws))if(three.length<3&&!three.some(y=>plainEn(y.en)===plainEn(x.en)))three.push(x);const opts=shuffle(three);   // no two answers read the same
     const wrap=h('div',{class:'opts'},opts.map((o,j)=>h('button',{class:'opt',type:'button','data-ok':o===wd?'1':null,onclick:e=>{if(locked)return;locked=true;const ok=o===wd;if(ok)right++;sfx(ok?'good':'bad');
       e.currentTarget.classList.add(ok?'right':'wrong');[...wrap.children].forEach((c,k)=>{if(opts[k]===wd)c.classList.add('right');});i++;later(ask,ok?700:1500);}},h('span',{class:'k','aria-hidden':'true',text:j+1}),h('span',{text:o.en}))));
     show(h('header',{class:'row between'},h('span',{class:'tag',text:'From the story · '+(i+1)+' of '+qs.length}),back(()=>reader(st),'Back to the story')),
@@ -1915,7 +2150,7 @@ function storyDone(st,right,n){const was=!!S.stories[st.id],stars=addStars((was?
 /* ---------- my signs: every word put up so far, by stretch of road, with its paint ---------- */
 const PAINT={fresh:'Fresh',faded:'Faded · check it',rusty:'Rusty · check it',gold:'Gold · long remembered'};
 function asign(w){const p=paintOf(w);return h('button',{class:'asign paint-'+p,type:'button',title:PAINT[p],onclick:()=>wordSheet(w)},h('span',{class:'he',lang:'he',dir:'rtl',text:w.he}),h('small',{text:w.en}));}
-function album(tab,openStop){leave();setView('album');tab=tab||'signs';const L=learned(),due=dueList().length;
+function album(tab,openStop){if(plGate())return;leave();setView('album');tab=tab||'signs';const L=learned(),due=dueList().length;
   const tabs=h('div',{class:'tabs',role:'tablist'},[['signs','Signs · '+L.length],['badges','Badges · '+Object.keys(S.badges).length]].map(x=>h('button',{class:'tab'+(tab===x[0]?' on':''),id:'tab-'+x[0],type:'button',role:'tab','aria-selected':tab===x[0]?'true':'false',onclick:()=>album(x[0]),text:x[1]})));
   if(tab==='badges'){const got=BADGES.filter(b=>S.badges[b[0]]),todo=BADGES.filter(b=>!S.badges[b[0]]);
     show(head('My signs'),tabs,
@@ -1939,7 +2174,7 @@ function album(tab,openStop){leave();setView('album');tab=tab||'signs';const L=l
   draw();}
 /* === 12-report.js === */
 /* ---------- report: four questions, answered straight ---------- */
-function report(){leave();setView('report');const t=today(),ty=tally(),own=ty.mine,L=nL(),mem=memoryPct(),ago7=ownedAgo(7),hist=firstSnap(),ci=candoAt(own),pc=pace();
+function report(){if(plGate())return;leave();setView('report');const t=today(),ty=tally(),own=ty.mine,L=nL(),mem=memoryPct(),ago7=ownedAgo(7),hist=firstSnap(),ci=candoAt(own),pc=pace();
   const tot=Math.max(1,ty.way+ty.mine+ty.fading),seg=(n,c)=>n?h('i',{class:c,style:'width:'+(100*n/tot)+'%'}):null;
   /* 1 */
   const c1=h('section',{class:'card stack',id:'r-where'},h('span',{class:'tag',text:'Where am I?'}),
@@ -1959,7 +2194,7 @@ function report(){leave();setView('report');const t=today(),ty=tally(),own=ty.mi
     have>=2?h('div',{class:'chart',role:'img','aria-label':'Words I own, week by week: '+weeks.map(v=>v==null?'no data':v).join(', ')},weeks.map((v,i)=>h('div',{class:'cb'},h('span',{text:v==null?'':v}),h('i',{class:i===7?'now':'',style:'height:'+(v==null?0:Math.max(4,70*v/top))+'px'}),h('span',{class:'muted',text:i===7?'now':(7-i)+'w'})))):null,
     have>=2?h('p',{class:'small muted',text:'Words I own, week by week.'}):null,
     m1!=null&&m0!=null?h('p',{class:'small',text:'Memory: '+Math.round(m1*100)+'%, '+(m1>m0+0.02?'up from ':m1<m0-0.02?'down from ':'level with ')+Math.round(m0*100)+'% two weeks before.'}):null,
-    h('p',{class:'small',text:'This week: ⭐ '+wk.toLocaleString()+(bestWk>wk?' · best week ⭐ '+bestWk.toLocaleString():wk?' · your best week so far':'')}));
+    h('p',{class:'small',text:'This week: ⭐ '+plural(wk,'star')+(bestWk>wk?' · best week ⭐ '+plural(bestWk,'star'):wk?' · your best week so far':'')}));
   /* 3 */
   const p=pc.young||pc.p<0.05?12/7:pc.p,targets=CANDO.filter(c=>c[0]>own).slice(0,2);
   const c3=h('section',{class:'card stack',id:'r-forecast'},h('span',{class:'tag',text:'Where will I be?'}),
@@ -1982,7 +2217,7 @@ function report(){leave();setView('report');const t=today(),ty=tally(),own=ty.mi
   /* detail */
   const hard=learned().filter(w=>(S.words[w.id].x||0)>=2).sort((a,b)=>(S.words[b.id].x||0)-(S.words[a.id].x||0)).slice(0,8);
   const det=h('details',{class:'card',id:'r-more'},h('summary',{text:'More detail'}),h('div',{class:'stack',style:'margin-top:12px'},
-    h('p',{class:'small',text:plural(L,'sign')+' up of '+WORDS.length.toLocaleString()+' · '+plural(S.sessions,'round')+' · 🥇 '+(S.medals[0]||0)+' 🥈 '+(S.medals[1]||0)+' 🥉 '+(S.medals[2]||0)}),
+    h('p',{class:'small',text:plural(L,'sign')+' up of '+WORDS.length.toLocaleString()+' · '+plural(S.sessions,'round')+' · 🥇 '+(S.medals[0]||0)+' gold · 🥈 '+(S.medals[1]||0)+' silver · 🥉 '+(S.medals[2]||0)+' bronze'}),
     h('p',{class:'small',text:'⭐ '+S.xp.toLocaleString()+' stars · '+plural(Object.keys(S.stories).length,'story','stories')+' read · 🛡️ '+plural(S.shield,'streak shield')}),
     hard.length?[h('span',{class:'tag',text:'Your hardest words'}),h('div',{class:'wchips'},hard.map(w=>h('button',{class:'wchip wrong',type:'button',onclick:()=>wordSheet(w)},h('span',{lang:'he',text:w.he}),h('small',{text:w.en})))),
       h('button',{class:'btn ghost',id:'weak',type:'button',onclick:()=>startRound('weak',hard),text:'Practice these '+hard.length})]:null));
@@ -1996,19 +2231,19 @@ function postcard(k,arrival){const s=STOPS[k],nx=STOPS[k+1];
     h('p',{class:'small muted',text:(S.arr[k]?'Reached '+fmtDay(S.arr[k])+'. ':k===0?'Where the road begins. ':'')+(nx?'Next: '+nx[0]+', at '+STOP_AT[k+1]+' signs.':'The top of the road.')}),
     h('button',{class:'btn',id:'pc-ok',type:'button',onclick:()=>ov.close(),text:arrival?'Keep the postcard':'Close'})],{label:s[0]});
   refreshAudio();if(arrival){sfx('level');burst([s[1],'📮','⭐']);}speak(s[2]);document.getElementById('pc-ok').focus({preventScroll:true});}
-function map(){leave();setView('map');const L=nL(),si=stopAt(L),rows=[];
+function map(){if(plGate())return;leave();setView('map');const L=nL(),si=stopAt(L),rows=[];
   for(let k=STOPS.length-1;k>=0;k--){const s=STOPS[k],st=k<si?'past':k===si?'here':'ahead';
     rows.push(h('button',{class:'mrow '+st,type:'button',id:'stop-'+k,disabled:k>si,onclick:()=>postcard(k)},
       h('span',{class:'mnode','aria-hidden':'true',text:k<=si?s[1]:''}),
       h('span',{class:'mtxt'},h('b',{text:s[0]}),k<=si?h('span',{class:'mhe',lang:'he',text:s[2]}):null,
         h('span',{class:'small muted',text:k<si?(S.arr[k]?'reached '+fmtDay(S.arr[k]):'passed'):k===si?'you are here · '+plural(L,'sign'):'at '+STOP_AT[k]+' signs'})),
-      k===si?h('span',{class:'mcar','aria-hidden':'true',text:myCar()}):k<si?h('span',{'aria-hidden':'true',text:'📮'}):null));
+      k===si?h('span',{class:'mcar','aria-hidden':'true',text:myCar()}):k<si?h('span',{class:'mpc small muted'},h('span',{'aria-hidden':'true',text:'📮'}),'postcard'):null));
     if(k===si+1)rows.push(h('div',{class:'mgap small'},(STOP_AT[k]-L)+' more '+(STOP_AT[k]-L===1?'sign':'signs')+' to '+s[0]));}
   show(head('The Road North'),h('p',{class:'muted',text:'Eilat to Mount Hermon. Every sign you put up moves you north. Tap a stop you have reached for its postcard.'}),h('div',{class:'mroad'},rows));
   const here=document.getElementById('stop-'+si);if(here&&here.scrollIntoView)here.scrollIntoView({block:'center'});}
 /* === 14-settings.js === */
 /* ---------- settings: voice, speed, sounds, your ride ---------- */
-function settings(){leave();setView('settings');const list=h('div',{class:'stack'}),phone=/Mobi|Android|iPhone|iPad/.test(navigator.userAgent);
+function settings(){if(plGate())return;leave();setView('settings');const list=h('div',{class:'stack'}),phone=/Mobi|Android|iPhone|iPad/.test(navigator.userAgent);
   function draw(){const cur=S.voice||'',vs=heVoices().sort((a,b)=>RANK(b)-RANK(a)).slice(0,3),rows=[];
     if(STUDIO.man)rows.push(['studio','Recorded voice · recommended','Made for this game. The same on every device.']);
     vs.forEach((v,i)=>rows.push(['dev:'+v.name,v.name.replace(/\s*\(.*\)/,'')+(i===0&&!STUDIO.man?' · recommended':''),'Built into this '+(phone?'phone':'computer')]));
@@ -2018,18 +2253,18 @@ function settings(){leave();setView('settings');const list=h('div',{class:'stack
       em(r[0]===active?'🔊':'🔈'),h('span',{style:'flex:1'},h('b',{text:r[1]}),h('div',{class:'small muted',text:r[2]})))));
     if(!rows.length)list.append(h('p',{class:'muted',text:'No Hebrew voice is available here.'}));}
   const two=(id,labs,cur,fn)=>h('div',{class:'row',id},labs.map((lab,i)=>h('button',{class:'btn sm '+(cur===i?'':'ghost'),type:'button',style:'flex:1',onclick:()=>fn(i),text:lab})));
-  show(head('Settings'),
+  show(head('Settings'),plCard(),
     h('section',{class:'stack'},h('span',{class:'tag',text:'Hebrew voice · tap one to hear it'}),list),
     h('section',{class:'card stack'},h('span',{class:'tag',text:'Speed'}),two('set-speed',['Normal','Slow'],S.slow?1:0,i=>{S.slow=!!i;save();settings();speak(SAMPLE_HE);}),
       h('p',{class:'small muted',text:'Either way, tap a speaker twice to hear it slowly.'})),
     h('section',{class:'card stack',id:'set-speak'},h('span',{class:'tag',text:'Speaking practice'}),
       two('set-speak-tg',['On','Off'],speakOn()?0:1,i=>{if(!i&&spkMode()==='kbd'&&S.speak!==1){speakSetup(settings);return;}S.speak=i?2:1;save();settings();}),
       h('p',{class:'small muted',text:spkMode()==='mic'?'Say the Hebrew out loud. Claude’s dictation turns it into words, and the game checks them. The game gets the words, never your voice.'
-        :touchDev()?'Say the Hebrew out loud with the 🎤 on your Hebrew keyboard. The game checks the words.':'Say the Hebrew out loud with your computer’s dictation, set to Hebrew. The game checks the words.'}),
+        :touchDev()?'Say the Hebrew out loud with the 🎤 microphone on your Hebrew keyboard. The game checks the words.':'Say the Hebrew out loud with your computer’s dictation, set to Hebrew. The game checks the words.'}),
       spkMode()==='kbd'?h('button',{class:'link small',type:'button',id:'speak-how',onclick:()=>speakSetup(settings),text:'How to set it up'}):null),
     h('section',{class:'card stack'},h('span',{class:'tag',text:'Game sounds'}),two('set-sfx',['On','Off'],S.sfx===false?1:0,i=>{S.sfx=!i;save();settings();if(!i)sfx('good');})),
     h('section',{class:'card stack'},h('span',{class:'tag',text:'Your ride'}),h('div',{class:'cars'},VEHICLES.map((v,i)=>{const has=S.veh.includes(i);
-        return h('button',{class:'carb'+(S.car===i?' on':'')+(has?'':' locked'),type:'button',disabled:!has,'aria-label':has?'Ride '+(i+1):'Locked ride',onclick:()=>{S.car=i;save();settings();},text:has?v:'🔒'});})),
+        return h('button',{class:'carb'+(S.car===i?' on':'')+(has?'':' locked'),type:'button',disabled:!has,'aria-pressed':S.car===i?'true':'false',onclick:()=>{S.car=i;save();settings();}},h('span',{'aria-hidden':'true',text:has?v:'🔒'}),h('small',{text:has?RIDES[i]:'Locked'}));})),
       h('p',{class:'small muted',text:'New rides turn up in the daily chest.'})),
     h('section',{class:'card stack',id:'set-move'},h('span',{class:'tag',text:'Your progress'}),h('button',{class:'btn sm ghost',id:'move-open',type:'button',onclick:()=>moveScreen(),text:'Move my progress'}),
       h('p',{class:'small muted',text:'Take your words and stars to another phone or app.'})),
@@ -2300,7 +2535,7 @@ function speakBox(target,o){o=o||{};let tries=0,ended=false;const single=!o.sent
     inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go();}});
     inp.addEventListener('blur',()=>{clearTimeout(t);if(inp.value.trim())t=setTimeout(go,150);});
     return [h('div',{class:'row kbdrow'},inp,h('button',{class:'btn sm',type:'button',id:'hecheck'+sid,onclick:go,text:'Check'})),
-      h('p',{class:'small muted kbdhow',text:again?'Tap the box and say it again.':touchDev()?'Switch to the עברית keyboard (🌐), tap 🎤 and say it. Say it, don’t type it.':'Say it with your computer’s dictation set to Hebrew, or type it.'})];}
+      h('p',{class:'small muted kbdhow',text:again?'Tap the box and say it again.':touchDev()?'Tap the 🌐 globe for the עברית keyboard, tap the 🎤 microphone and say it. Don’t type it.':'Say it with your computer’s dictation set to Hebrew, or type it.'})];}
   function drawIdle(again){const mic=spkMode()==='mic';put(box,mic?live:null,mic?micBtn(again):kbdField(again),out);}
   drawIdle(false);return box;}
 
@@ -2319,14 +2554,14 @@ function speakSetup(then){const mic=spkMode()==='mic';
     mic?h('p',{class:'small muted',text:'The first time, you are asked to allow the microphone. The game gets the words, never your voice.'})
       :h('div',{class:'stack setup'},h('b',{text:'On iPhone or iPad, once:'}),
         h('ol',{class:'small'},h('li',{text:'Open Settings → General → Keyboard → Keyboards.'}),h('li',{text:'Tap Add New Keyboard… and pick Hebrew.'}),h('li',{text:'Back in Keyboard, make sure Enable Dictation is on.'})),
-        h('p',{class:'small muted',text:'Then in the game: tap the box, tap 🌐 until you see עברית, tap 🎤 and speak.'+(touchDev()?'':' On a computer, use its own dictation, set to Hebrew.')})),
+        h('p',{class:'small muted',text:'Then in the game: tap the box, tap the 🌐 globe until you see עברית, tap the 🎤 microphone and speak.'+(touchDev()?'':' On a computer, use its own dictation, set to Hebrew.')})),
     h('p',{class:'small muted',text:'It tells you whether you were understood. It cannot grade your accent sound by sound.'}),
     h('button',{class:'btn',id:'speak-on',type:'button',onclick:()=>{S.speak=1;save();ov.close();if(then)then();},text:mic?'Turn it on':'I’ve added it. Turn it on'}),
     h('button',{class:'btn ghost',id:'speak-later',type:'button',onclick:()=>ov.close(),text:'Not now'})],{label:'Speaking practice'});
   return ov;}
 
 /* ----- Read Aloud: a short game of reading Hebrew out loud ----- */
-function readAloud(){leave();setView('readintro');const pool=learned().filter(w=>S.words[w.id]);
+function readAloud(){if(plGate())return;leave();setView('readintro');const pool=learned().filter(w=>S.words[w.id]);
   if(pool.length<6){show(head('Read Aloud',back(games,'Games')),h('section',{class:'card stack'},em('🎙️','hugeem'),h('p',{text:'Read Hebrew out loud. The game tells you what it understood.'}),h('p',{class:'muted',text:'Opens at 6 words. You have '+pool.length+'.'})));return;}
   if(!speakOn()){show(head('Read Aloud',back(games,'Games')),h('section',{class:'card stack'},em('🎙️','hugeem'),h('p',{text:'Read Hebrew out loud. The game tells you what it understood.'}),
       h('button',{class:'btn',id:'read-setup',type:'button',onclick:()=>speakSetup(readAloud),text:'Set up speaking'})));return;}
@@ -2370,7 +2605,7 @@ function sayLineSheet(text,tr,en){stopSpeech();const ov=overlay([h('span',{class
 /* ---------- Battle: the tower-defense game with radio calls, loaded on demand (notes/battle/SPEC.md) ----------
    The battle lives in battle/battle.js (its own IIFE, window.TWBattle) and is mounted in a shadow root on a fixed host.
    Everything it may do to the learner's records goes through BT_API below (SPEC §7.2): it never grades a word. */
-const LEARN_FIRST=true, BATTLE_V='1f0959a1';
+const LEARN_FIRST=true, BATTLE_V='d4879446';
 const BT_MAPS=['farms','industrial','camp','ruins'], BT_TUT=['m1','radio'];
 /* never asked, never an option, never a picture (SPEC §2.6, App. A.3: 56 words) */
 const BT_BLOCK=/\b(dead|die|death|blood|wound|wounded|injured|hurt|burn|terror|attack|bomb|gun|guns|shoot|kill|hostage|weapon|weapons|knife|war|wars|army|soldier|soldiers|enemy|missile|missiles|rocket|rockets|fire|siren|shelter|reserve duty|enlist|enlistment|officer|commander|home front|god|pray|prayer|synagogue|church|mosque|rabbi|torah|sabbath|kosher|religious|jewish|arab|ugly|stupid|crazy|hate|cockroach|animals|liar|sucker|cowardly|disgusting|dirty|rude|hatred|get out)\b/i;
@@ -2379,7 +2614,7 @@ const BT_NOHOOK=new Set(['h039']);
 /* emoji with a person, a weapon, an injury or death in them are never shown as a picture (App. A.4) */
 const BT_NOPIC=/[\u{1F466}-\u{1F478}\u{1F47C}\u{1F481}-\u{1F483}\u{1F486}-\u{1F487}\u{1F48F}\u{1F491}\u{1F574}-\u{1F575}\u{1F57A}\u{1F645}-\u{1F647}\u{1F64B}-\u{1F64F}\u{1F6A3}\u{1F6B4}-\u{1F6B6}\u{1F6C0}\u{1F6CC}\u{1F926}\u{1F930}-\u{1F939}\u{1F93C}-\u{1F93E}\u{1F9B8}-\u{1F9B9}\u{1F9CD}-\u{1F9CF}\u{1F9D1}-\u{1F9DF}\u{1FAC3}-\u{1FAC5}\u{1F3C3}-\u{1F3C4}\u{1F3C7}\u{1F3CA}-\u{1F3CC}\u{26F9}\u{1F385}\u{1F52A}\u{1F52B}\u{1F4A3}\u{1F5E1}\u{2694}\u{1FA96}\u{1FA78}\u{26B0}\u{1FAA6}\u{1F480}\u{2620}\u{1F915}\u{1F6A8}]/u;
 const BT_MARK=/\s*\((?:m|f|pl|plural|to m|to f|to a man|to a woman|m, object|f, object)\)/gi;   // the markers sense1 strips
-const btSenses=en=>String(en).split(' / ').map(s=>s.replace(BT_MARK,'').trim().toLowerCase()).filter(Boolean);
+const btSenses=en=>String(en).split(' / ').map(s=>plainEn(s.replace(BT_MARK,''))).filter(Boolean);   // without its signs: "open!" means what "open" means
 const BT_FONT='fonts/battle.css';
 const BT_KINDS=['hear','read','pic','say'];
 /* S.bt = {st: mission 0-11 -> best stars 1-3, best: map id -> most waves held, tut: {m1, radio}, seen: tip keys}.
@@ -2397,8 +2632,9 @@ const btPicOK=w=>!!w&&!!w.emoji&&(w.pos==='noun'||w.pos==='adj'||w.pos==='num')&
 const btMs=(he,slow)=>{const c=clipOf(he),ms=c?c[2]/6:1200;return Math.round(slow?ms/0.72:ms);};   // clip bytes at 48 kbit/s
 const BT={on:false,gen:0,opts:null,host:null,root:null,shell:null,js:null};
 let VISIT=null,BRET=null;
-/* the device shadow of S.bt, restored before 99-boot's loadLocal() runs */
-try{const r=JSON.parse(localStorage.getItem(KEY+'-bt')||'null');if(r)S.bt=btMerge(S.bt,r);}catch(e){}
+/* the device shadow of S.bt, restored before 99-boot's loadLocal() runs, and when another player takes over */
+function btShadow(){try{const r=JSON.parse(localStorage.getItem(pk()+'-bt')||'null');if(r)S.bt=btMerge(S.bt,r);}catch(e){}}
+btShadow();
 
 /* the words this battle can ask (SPEC §4.1): learned, not blocked, not due today; weakest first, due-tomorrow last */
 function btDeck(){const t=today(),its=[];let due=0;
@@ -2416,7 +2652,8 @@ function btDeck(){const t=today(),its=[];let due=0;
     n,fresh:top.filter(x=>x.tier===1).length,fix:top.filter(x=>x.tier===2||x.tier===3).length,due,quiet,
     offer:quiet&&due>0?'check':LEARN_FIRST&&!stamps().a&&pair?'learn':null,pair:pair?pair.length:0};}
 /* one radio question (SPEC §2.4, §2.6). kinds is an ordered fallback list; the first possible kind is used.
-   No option is blocked, in avoid, or shares a meaning with the asked word; the 3 labels differ; one is right. */
+   No option is blocked, in avoid, or shares a meaning with the asked word; the 3 labels differ (for pictures: the
+   words under them too; the asked word's is kept apart by its meanings); one is right. */
 function btAsk(id,kinds,must,avoid){const w=BY[id];if(!w||!S.words[id]||BT_BLOCK.test(w.en))return null;
   const snd=studioOn()&&!!clipOf(w.he),av=new Set(avoid||[]),mw=(must||[]).map(i=>BY[i]).filter(Boolean);
   const ws=btSenses(w.en),also=x=>btSenses(x.en).some(s=>ws.includes(s));   // x shares a meaning with w (§2.6)
@@ -2426,11 +2663,11 @@ function btAsk(id,kinds,must,avoid){const w=BY[id];if(!w||!S.words[id]||BT_BLOCK
     const labs=new Set([String(lab(w)).toLowerCase()]),opts=[];
     for(const x of distractors(w,14,mw)){
       if(av.has(x.id)||BT_BLOCK.test(x.en)||(kind==='pic'&&!btPicOK(x))||also(x))continue;
-      const l=lab(x),k=String(l||'').toLowerCase();if(!l||labs.has(k))continue;labs.add(k);opts.push(x);if(opts.length===2)break;}
+      const l=lab(x),k=String(l||'').toLowerCase();if(!l||labs.has(k)||(kind!=='say'&&opts.some(y=>picWord(y)===picWord(x))))continue;labs.add(k);opts.push(x);if(opts.length===2)break;}
     if(opts.length<2)continue;
     return{id,kind,he:w.he,tr:w.tr,mean:String(w.en).split(' / ')[0].trim()||sense1(w.en),
       emoji:btPicOK(w)?w.emoji:'',ms:btMs(w.he,false),
-      hook:BT_NOHOOK.has(id)?[]:hookParts(w.hook||''),opts:shuffle([w,...opts]).map(x=>({id:x.id,label:lab(x),right:x.id===w.id}))};}
+      hook:BT_NOHOOK.has(id)?[]:hookParts(w.hook||''),opts:shuffle([w,...opts]).map(x=>Object.assign({id:x.id,label:lab(x),right:x.id===w.id},kind==='pic'?{word:sense1(x.en)}:null))};}   // word: the English under a picture
   return null;}
 /* API.say: studio clip only through playClip (no fallback, so a listening call learns that nothing played, §2.11);
    any other chosen voice through speak(), reported as studio:false */
@@ -2468,6 +2705,7 @@ const btSafe=(f,d)=>(...a)=>{try{return f(...a);}catch(e){return typeof d==='fun
 const BT_API=Object.freeze({v:1,
   unlock:btSafe(btUnlock),audio:btSafe(()=>sfxCtx(),null),sfxOn:btSafe(()=>S.sfx!==false,true),
   bt:btSafe(()=>btMerge(S.bt,null),()=>btMerge(null,null)),
+  key:btSafe(()=>pk()+'-battle',''),                                 // the battle's own settings and half-finished battle: one set for each player
   btPut:btSafe(p=>{const nx=btMerge(S.bt,p);if(JSON.stringify(nx)!==JSON.stringify(S.bt)){S.bt=nx;save();}}),
   deck:btSafe(btDeck,()=>({items:[],n:0,fresh:0,fix:0,due:0,quiet:true,offer:null,pair:0})),
   ask:btSafe(btAsk,null),
@@ -2477,12 +2715,16 @@ const BT_API=Object.freeze({v:1,
   close:o=>{Promise.resolve().then(()=>btClose(o)).catch(()=>{});},fail:e=>{Promise.resolve().then(()=>battleFail(e)).catch(()=>{});}});
 
 /* ---- open, close, fail ---- */
-function openBattle(o){leave();btUnlock();setView('battle');              // leave() first: its stopSpeech() pauses the element
+/* no battle is running: it is loading, or its map, a briefing or a result is on the screen. BT_GO: what chooses or starts something there, or ends a battle to do so */
+const BT_IDLE='#title:not([hidden]),#camp:not([hidden]),#brief:not([hidden]),#ov:not([hidden]) .res',BT_GO='#title button,#camp button,#brief button,#ov .btns button,#prestart,#pquit',
+  btIdle=()=>!BT.shell||!BT.shell.hidden||!!BT.root.querySelector(BT_IDLE);
+function openBattle(o){if(plGate())return;leave();btUnlock();setView('battle');              // leave() first: its stopSpeech() pauses the element
   VISIT={right:0,unbanked:0,flagged:new Set(),cids:new Set(),stamped:false,news:{stamp:false,badges:[]}};BT.opts=o||{};
   try{preload(btDeck().items.slice(0,12).map(x=>BY[x.id].he));}catch(e){}
   btHost();BT.host.hidden=false;btShell('load');btFont();btErrOn();BT.on=true;const gen=++BT.gen;
   (BT.js||(BT.js=btLoad('battle/battle.js?v='+BATTLE_V))).then(()=>{if(!BT.on||BT.gen!==gen)return;
-      if(!window.TWBattle||window.TWBattle.v!==1){btShell('version');return;}
+      /* an older battle.js knows one half-finished battle for everybody: only the first player may use it */
+      if(!window.TWBattle||window.TWBattle.v!==1||who!=='me'&&!window.TWBattle.players){btShell('version');return;}
       btShell(null);try{window.TWBattle.mount(BT.root,BT_API,BT.opts);}catch(e){
         if(e&&e.message==='api version'){btShell('version');return;}battleFail(e);}})
     .catch(()=>{BT.js=null;if(BT.on&&BT.gen===gen)btShell('fail');});}
@@ -2492,14 +2734,16 @@ function battleOff(){if(!BT.on)return;BT.on=false;BT.gen++;try{window.TWBattle&&
    cannot replace this screen. */
 function battleFail(e){if(!BT.on)return;BT.gen++;try{window.TWBattle&&window.TWBattle.unmount();}catch(x){}
   try{BT.root.innerHTML='';}catch(x){}btBank();btShell('error');}
-function btClose(o){o=o||{};if(!BT.on)return;battleOff();games();
+function btClose(o){o=o||{};if(!BT.on)return;battleOff();if(plGate())return;games();
   if(o.next==='learn'||o.next==='rescue'){BRET={mode:o.next,day:today(),at:Date.now(),mission:o.mission,endless:o.endless};startRound(o.next);}}
 /* "Back to Battle" on a round's done screen: only for the round Battle sent the learner to, the same day, within 30 min */
 function btBackBtn(m){const b=BRET;if(!b||b.mode!==m||b.day!==today()||Date.now()-b.at>30*60000)return null;
   return h('button',{class:'btn',id:'to-battle',type:'button',onclick:()=>{BRET=null;const o={};
     if(b.mission!=null)o.mission=b.mission;if(b.endless!=null)o.endless=b.endless;openBattle(o);},text:'Back to Battle'});}
 function btHost(){if(BT.host)return;const rd=h('div',{id:'battle-root'});BT.shell=h('div',{id:'battle-shell',hidden:true});
-  BT.host=h('div',{id:'battle-host',hidden:true},BT.shell,rd);document.body.appendChild(BT.host);BT.root=rd.attachShadow({mode:'open'});}
+  BT.host=h('div',{id:'battle-host',hidden:true},BT.shell,rd);document.body.appendChild(BT.host);BT.root=rd.attachShadow({mode:'open'});
+  /* a battle goes on when somebody has to say who they are, but nothing new starts: the tap that would start it asks */
+  BT.root.addEventListener('click',e=>{if(plMust()&&e.target.closest(BT_GO)){e.stopImmediatePropagation();home();}},true);}
 /* the light-DOM screens the app owns (SPEC §1.10): load, fail, version, error; null hides the shell */
 const BT_SHELL={load:'Loading Battle…',fail:'Battle did not load. Check your connection.',version:'Battle was updated. Reload to play.',error:'Battle stopped. Your progress is saved.'};
 function btShell(k){const s=BT.shell;if(!s)return;if(!k||!BT_SHELL[k]){s.hidden=true;s.replaceChildren();return;}
@@ -2592,14 +2836,16 @@ function moveIn(r){markDays(S);markDays(r);const a=S,n=nL(),nw=(r.t||0)>(a.t||0)
 const MOVE_WHY={none:'That is not a progress code. In the other app, tap Copy my progress. Then paste it here.',cut:'A part of the code is missing. Copy it again, then paste all of it.',
   old:'This browser is too old to open the code. Update this device, then try again.',new:'This code is from a newer version of the app. Reload this app, then try again.'};
 /* home1: opened from the first Home screen, by someone who has no words here yet */
-function moveScreen(home1){leave();setView('move');if(db&&!saving)readAll();   // another device may have put more in the cloud since this tab read it
-  let from=null,code='',turn=0,got=null,was=0;
+function moveScreen(home1){if(plGate())return;leave();setView('move');if(db&&!seat.saving)readAll();plFresh();   // another device may have put more in the cloud since this tab read it
+  let from=null,code='',turn=0,got=null,was=0,fails=0,alone=false;
   const p=(id,o)=>h('p',Object.assign({class:'small muted',id,role:'status',hidden:true},o||{})),say=(e,t,cls)=>{if(e.textContent!==t)e.textContent=t;e.className='small '+(cls||'muted');e.hidden=!t;};
   const box=(id,label,o)=>h('textarea',Object.assign({class:'field movebox',id,rows:'3','aria-label':label,autocomplete:'off',autocapitalize:'off',autocorrect:'off',spellcheck:'false'},o));
-  const lead=h('p',{class:'muted',id:'move-lead'}),have=h('p',{id:'move-have'}),copyB=h('button',{class:'btn',id:'move-copy',type:'button',disabled:true,onclick:copy,text:'Copy my progress'}),
+  const me=plOn().length>1&&plOf(),lead=h('p',{class:'muted',id:'move-lead'}),have=h('p',{id:'move-have'}),copyB=h('button',{class:'btn',id:'move-copy',type:'button',disabled:true,onclick:copy,text:'Copy my progress'}),
     out=box('move-out','Your progress code',{readonly:true,hidden:true}),outMsg=p('move-out-msg'),
     inp=box('move-paste','Paste the code here',{placeholder:'Paste the code here',oninput:read}),inMsg=p('move-in-msg'),
-    inB=h('button',{class:'btn',id:'move-in',type:'button',hidden:true,onclick:bring,text:'Bring them in'}),homeB=h('button',{class:'btn ghost',id:'home',type:'button',hidden:true,onclick:()=>home(),text:'Home'});
+    inB=h('button',{class:'btn',id:'move-in',type:'button',hidden:true,onclick:bring},'Bring them in',me?[' for ',h('bdi',{text:me.n})]:null),
+    /* the way on without a cloud (noWay), under the button that was tapped */
+    anyB=h('button',{class:'btn ghost',id:'move-any',type:'button',hidden:true,onclick:()=>noWay('Does anybody else play this?','If somebody does, here or on another phone, your words could get mixed up with theirs.','No, only me',()=>{alone=true;bring();},anyB),text:'Bring them in anyway'}),homeB=h('button',{class:'btn ghost',id:'home',type:'button',hidden:true,onclick:()=>home(),text:'Home'});
   /* bring the answer into view: on a small phone, or behind its keyboard, it is below the edge. Once more when the keyboard has gone */
   const near=e=>{const go=()=>e.scrollIntoView({block:'center'});go();later(go,400);};
   /* the code is made before the tap: a phone lets a page copy only inside the tap itself */
@@ -2609,31 +2855,158 @@ function moveScreen(home1){leave();setView('move');if(db&&!saving)readAll();   /
   function copy(){const c=code;let told=false;const ok=()=>{told=true;say(outMsg,'Copied. Now open the other app. There, go to Settings, scroll down, tap Move my progress, and paste it in box 2.','up');},
       no=()=>{if(told)return;told=true;out.value=c;out.hidden=false;out.focus();out.select();let did=false;try{did=document.execCommand('copy');}catch(e){}if(did)ok();else say(outMsg,'This browser did not let the app copy. Hold the box above, tap Select All, then Copy. Then paste it in the other app.');near(outMsg);};
     try{navigator.clipboard.writeText(c).then(ok,no);later(no,1500);}catch(e){no();}}   // some browsers never answer
-  async function read(e){const v=inp.value,k=e.inputType||'',pasted=/^insertFrom/.test(k)||Math.abs(v.length-was)>8&&!/^delete/.test(k);was=v.length;const x=v.trim()?await moveRead(v):null;if(inp.value!==v)return;/* another text was pasted meanwhile */got=x&&x.n?x:null;inB.hidden=!got;homeB.hidden=true;
+  async function read(e){const v=inp.value,k=e.inputType||'',pasted=/^insertFrom/.test(k)||Math.abs(v.length-was)>8&&!/^delete/.test(k);was=v.length;const x=v.trim()?await moveRead(v):null;if(inp.value!==v)return;/* another text was pasted meanwhile */got=x&&x.n?x:null;inB.hidden=!got;anyB.hidden=homeB.hidden=true;
     if(!x)say(inMsg,'');else if(x.why)say(inMsg,MOVE_WHY[x.why],'bad');else if(!x.n)say(inMsg,'This code has no words in it. Copy it in the app that has your words.','bad');
     else say(inMsg,'This code has '+plural(x.n,'word')+' and '+plural(x.r.xp,'star')+'.');
     if(got){inB.focus();near(inB);}else if(x&&pasted){inp.blur();near(inMsg);}}   // this also puts a phone's keyboard away
-  function bring(){if(!got)return;const add=moveIn(got.r),n=plural(nL(),'word');got=null;inp.value='';was=0;inB.hidden=true;homeB.hidden=false;
+  /* a whole progress must not go to the wrong person: who plays in this app has to be known first. alone: somebody said that nobody else plays (noWay) */
+  async function bring(){if(!got)return;
+    if(!me&&mayCloud()){const wait=on=>{inB.disabled=anyB.disabled=on;inMsg.style.minHeight=on?inMsg.offsetHeight+'px':'';};wait(true);say(inMsg,'One moment…');const known=await plKnown();wait(false);if(!inB.isConnected||!got)return;   // nothing moves under the finger meanwhile
+      if(!known&&!(alone&&!db)){anyB.hidden=++fails<2||!!db;
+        return say(inMsg,'Could not check your saved progress. Check your connection, then tap Bring them in again.'+(fails<2?'':' If this does not help, reload the app'+(db?'.':' or tap Bring them in anyway.')),'bad');}}
+    if(!me&&plMust())return home();
+    const add=moveIn(got.r),n=plural(nL(),'word');got=null;inp.value='';was=0;inB.hidden=anyB.hidden=true;homeB.hidden=false;
     if(!localOK&&!db)say(inMsg,'Your words are here now, but this tab can’t keep them. Open the app in a normal tab, not a private one, and do this again.','bad');
     else say(inMsg,add?'Done. You have '+n+' here now.':'Done. You had all these words here already. You have '+n+'.','up');
     make();homeB.focus();near(homeB);}
-  show(head('Move my progress',home1?back():back(settings,'Settings')),lead,
+  show(head('Move my progress',home1?back():back(settings,'Settings')),me?h('p',{class:'row',id:'move-who'},em(me.e),h('b',{class:'plnm',dir:'auto',text:me.n})):null,lead,
     h('section',{class:'card stack',id:'move-1'},h('span',{class:'tag',text:'1 · Copy where your words are'}),have,copyB,out,outMsg),
-    h('section',{class:'card stack',id:'move-2'},h('span',{class:'tag',text:'2 · Paste where you want them'}),inp,inMsg,inB,homeB));
+    h('section',{class:'card stack',id:'move-2'},h('span',{class:'tag',text:'2 · Paste where you want them'}),inp,inMsg,inB,anyB,homeB));
   make();every(()=>{if(S!==from)make();},400);}   // the cloud may bring more words while this screen is open
+/* === 19-players.js === */
+/* ---------- players: who is playing, add one, change one (the list and its keys: 01b-players.js) ---------- */
+let WHO={};   // how the question was asked last, to draw it again when the cloud brings something. people: who was on it
+/* what this device knows of a player's words and days, read with the functions that always read S. The one who plays has S, the others their seat and the device */
+function plLine(id){let s=S;if(id!==who){s=SEATS[id]&&SEATS[id].S;try{const r=JSON.parse(localStorage.getItem(pk(id))||'null');if(r&&r.words)s=merge(s||FRESH(),r);}catch(e){}}
+  if(!s)return'';const now=S;S=s;try{const n=nL(),d=liveStreak();return n?plural(n,'word')+(d?' · '+('🔥 '+plural(d,'day')).replace(/ /g,'\u00a0'):''):'';}finally{S=now;}}
+const plText=(p,line)=>h('span',{class:'pltx'},h('b',{dir:'auto',text:p.n}),h('span',{class:'small muted',text:line,hidden:!line}));
+/* a tap that was meant for the screen before does nothing on this one: a double tap must not choose a player */
+let hushT=0;function hush(ms=400){document.body.classList.add('hush');clearTimeout(hushT);hushT=setTimeout(()=>document.body.classList.remove('hush'),ms);}
+const whoPeople=()=>JSON.stringify([plMust(),plOn().map(p=>[p.id,p.n,p.e])]),whoNow=id=>id===who&&!plMust(),
+  whoLine=id=>[whoNow(id)?'Playing now':'',plLine(id)].filter(Boolean).join(' · ');
+/* While somebody has to say who they are there is no way back. o.from: where Back leads */
+function whoScreen(o){leave();setView('who');hush();WHO=o||{};WHO.people=whoPeople();
+  show(plMust()?h('h1',{text:'Who is playing?'}):head('Who is playing?',WHO.from==='settings'?back(settings,'Settings'):back()),
+    h('div',{class:'stack',id:'who-list'},plOn().map(p=>h('button',{class:'vopt plb'+(whoNow(p.id)?' on':''),type:'button','data-id':p.id,'aria-current':whoNow(p.id)?'true':null,onclick:()=>playAs(p.id)},em(p.e),plText(p,whoLine(p.id))))),
+    plOn().length<PL_MAX?h('button',{class:'btn ghost',id:'pl-add',type:'button',onclick:()=>playerForm(),text:'Add a player'}):null,
+    h('p',{class:'small muted',text:'Each player has their own words, stars and speed.'}));}
+/* the question is open, and the cloud or another tab brought something. The same people: only the small lines change, so a finger that is down on a name still counts */
+function whoAgain(){if(plOn().length<2)return home();if(WHO.people!==whoPeople())return whoScreen(WHO);
+  document.querySelectorAll('.plb').forEach(b=>{const e=b.querySelector('.small'),t=whoLine(b.dataset.id);e.textContent=t;e.hidden=!t;});}
+/* Another player takes over, at once: a wrong tap is put right with the next one. Nothing of the one before may reach them, so everything in memory that belongs to a
+   player starts anew here. The one before keeps their seat, and what the cloud does not have yet goes there from it (02-state.js) */
+function playAs(id){
+  if(id!==who){leave();const old=seat;old.S=S;if(S.t&&(!old.read||old.dirty.size||old.saving))plOwe(old,S.t);who=id;seat=seatOf(id);S=seat.S||FRESH();R=VISIT=BRET=null;rushPairs=0;btShadow();loadLocal();tidy();
+    if(db){const q=seat;if(old.dirty.size||!old.read&&plDue(old.id))pushRemote(old);   // also when their first read has failed so far: it is tried again, and what the cloud lacks goes there
+      readAll(q).then(()=>{if(q.dirty.size)pushRemote(q);});}}
+  plAsked=true;plKeep();plHere();hush();home();}
+/* Home, Games, Stories, My signs, Report, the map, Settings and Players come through here first, and so does everything that starts something new: a round, a game, Read Aloud, Battle,
+   Move my progress. true: somebody has to say who they are, and the question is on the screen.
+   The one who played was removed and one player is left: that one goes on */
+function plGate(){if(!plMust())return false;if(plOn().length>1)whoScreen();else playAs('me');return true;}
+/* the list has news from the cloud or another tab. In the middle of something nothing happens; the next screen to choose from asks */
+function plNews(){if(!WORDS.length)return;if(view==='who')whoAgain();else if(plMust()&&!midway())home();else if(view==='home')homeSoon();else if(view==='players')playersScreen();}
+/* the name above the picture on Home, when there is more than one player */
+function whoBar(){const p=plOf();return p&&plOn().length>1?h('button',{class:'whobar',id:'who-bar',type:'button',onclick:()=>whoScreen()},em(p.e),h('b',{dir:'auto',text:p.n}),h('span',{class:'small',text:'Change player'})):null;}
+/* the card in Settings */
+function plCard(){const p=plOf(),more=plOn().length>1,B=(id,text,fn)=>h('button',{class:'btn sm ghost',id,type:'button',style:'flex:1',onclick:fn,text});
+  return h('section',{class:'card stack',id:'set-players'},h('span',{class:'tag',text:'Players'}),more?h('p',{class:'row'},em(p.e),h('span',{class:'plnm'},h('b',{dir:'auto',text:p.n}),' is playing')):null,
+    h('div',{class:'row'},more?B('pl-who','Change player',()=>whoScreen({from:'settings'})):B('pl-add','Add a player',()=>playerForm()),PL.length?B('pl-edit','Edit players',playersScreen):null),
+    h('p',{class:'small muted',text:'Each player has their own words, stars and speed.'}));}
+/* a player who was removed comes back, as they were, if there is still room: the last place may have been given away meanwhile, in another tab or on another device */
+function plBack(id){plTake(plClean(plStored()),true);if(plOn().length>=PL_MAX)return;const q=Object.assign({},plOf(id));q.t=Math.max(Date.now(),q.t+1);delete q.x;plPut(q);}
+function playersScreen(){if(plGate())return;leave();setView('players');hush();const off=PL.filter(p=>p.x),room=plOn().length<PL_MAX,
+    row=(p,label,fn)=>h('div',{class:'row plrow','data-id':p.id},em(p.e),plText(p,plLine(p.id)),h('button',{class:'btn sm ghost',type:'button','aria-label':label+' '+p.n,onclick:fn,text:label}));
+  show(head('Players',back(settings,'Settings')),
+    h('section',{class:'card stack',id:'pl-list'},plOn().map(p=>row(p,'Edit',()=>playerForm(p.id)))),
+    room?h('button',{class:'btn ghost',id:'pl-add',type:'button',onclick:()=>playerForm(),text:'Add a player'}):h('p',{class:'small muted',text:'This app has room for '+PL_MAX+' players.'}),
+    off.length?h('section',{class:'card stack',id:'pl-off'},h('span',{class:'tag',text:'Removed'}),off.map(p=>row(p,'Bring back',()=>{plBack(p.id);playersScreen();})),
+      room?null:h('p',{class:'small muted',text:'Remove another player first.'})):null);}
+/* The name that the first form gives to the one who has played here so far. If other devices know the players already, it was only a guess: its time is small, and smaller every second,
+   so every real change of a name counts more, and so does every first form before it */
+const plGuess=()=>Math.max(1,Math.floor((4e12-Date.now())/1e3));
+/* a question with two answers. The second half of a double tap, or of a key pressed twice, must not answer. at: the button that has the focus */
+function yesNo(title,text,yes,fn,no,fn2,label,at){hush();const go=f=>()=>{if(document.body.classList.contains('hush'))return;ov.close();if(f)f();},
+    ov=overlay([h('h2',{class:'plnm'},title),h('p',{class:'plnm'},text),h('button',{class:'btn',id:'pl-yes',type:'button',onclick:go(fn)},yes),h('button',{class:'btn ghost',id:'pl-no',type:'button',onclick:go(fn2),text:no})],{label});
+  document.getElementById(at).focus({preventScroll:true});return ov;}
+/* The host gives this page no cloud and does not say why, twice in a row. It may never give one here, so a person decides: they know who has played, the app does not. Whoever is not sure
+   changes nothing, and that is the answer which is ready to be tapped. This question never opens by itself: whoever goes on tapping "Add" must not answer it unread. It has a button of its
+   own (b), "Add anyway", which stands under "Add" from the second refusal on. And whoever goes on tapping there does not say no either: nothing counts before the finger has rested for a
+   second, the answer that changes nothing comes last, and when the other one would lie where the button was, the box goes up until the last one lies there. Large text can
+   make the box higher than a small phone: then it scrolls under that last answer, which is always in sight (stay), and what counts is what can be seen of the other one */
+function noWay(title,text,no,fn,b){const r=b.getBoundingClientRect(),ov=yesNo(title,'The app can’t check that right now. '+text,'Yes, or not sure',null,no,fn,title,'pl-yes'),[n,y]=['pl-no','pl-yes'].map(i=>document.getElementById(i)),box=y.parentNode,at=e=>e.getBoundingClientRect(),
+    rest=()=>{if(ov.isConnected&&document.body.classList.contains('hush'))hush(1e3);else document.removeEventListener('pointerdown',rest,true);};
+  hush(1e3);document.addEventListener('pointerdown',rest,true);box.classList.replace('pop','noway');box.append(h('div',{class:'stay'},y));y.focus({preventScroll:true});
+  if(Math.min(at(n).bottom,at(y).top)>r.top-14&&at(n).top<r.bottom+14)ov.style.paddingBottom=12+Math.max(0,at(y).top-r.top+16)+'px';}
+/* id: change this one. None: add one, and the first time, the one who has played here so far gets a name too */
+function playerForm(id){const from=view;leave();setView('player');hush();plFresh();const old=id&&plOf(id),first=!PL.length,free=l=>PL_PICS.find(x=>!l.some(p=>p.e===x)&&!(first&&x===PL_PICS[0])),
+    [out,outTo]=from==='who'?[()=>whoScreen(WHO),'Back']:from==='settings'?[settings,'Settings']:[playersScreen,'Players'];
+  /* one player's name and picture. What is wrong with a name stands right under it: a phone's keyboard covers the rest */
+  const part=(key,tag,p,note)=>{const msg=h('p',{class:'small bad',id:'pl-msg-'+key,role:'status',hidden:true}),inp=h('input',{class:'field',type:'text',id:'pl-name-'+key,maxlength:'14',autocomplete:'off',autocapitalize:'words',autocorrect:'off',spellcheck:'false',enterkeyhint:'done','aria-label':'Name','aria-describedby':'pl-msg-'+key,placeholder:'Name',dir:'auto',oninput:()=>{msg.hidden=true;msg.textContent='';},onkeydown:e=>{if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();if(e.repeat)return;/* a key that is held down answers nothing */const next=parts[parts.findIndex(q=>q.inp===inp)+1];if(next)next.inp.focus();else done();}});inp.value=p.n;
+    const pics=h('div',{class:'cars plpics',id:'pl-pics-'+key,role:'group','aria-label':'Picture'},PL_PICS.map((x,k)=>h('button',{class:'carb'+(x===p.e?' on':''),type:'button','aria-pressed':x===p.e?'true':'false',onclick:e=>{p.e=x;[...pics.children].forEach(b=>{const on=b===e.currentTarget;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});}},h('span',{'aria-hidden':'true',text:x}),h('small',{text:PL_WORDS[k]}))));
+    const tg=tag?h('span',{class:'tag',text:tag}):null,nt=note!=null?h('p',{class:'small muted',text:note,hidden:!note}):null;
+    return{p,inp,msg,tg,nt,el:h('section',{class:'card stack',id:'pl-part-'+key},tg,nt,inp,msg,pics)};};
+  /* What the first form asks. With words or stars here: who has played so far, and who is new. Without: two new players. n, xp: the words and stars it asks about; fails: answers in a
+     row that did not come; alone: somebody said that nobody has played elsewhere (noWay) */
+  const now=Date.now(),newId='u'+Array.from({length:8},()=>pick([...'0123456789abcdefghijklmnopqrstuvwxyz'])).join(''),
+    asks=()=>{const has=[n&&plural(n,'word'),xp&&plural(xp,'star')].filter(Boolean).join(' and ');return[has?'1 · Who has played here so far?':'1 · First player',has?'2 · Who is new?':'2 · Second player',has&&'Their '+has+' stay as they are.'];};
+  let n=nL(),xp=S.xp,fails=0,alone=false;
+  const q0=asks(),parts=old?[part('a','',Object.assign({},old))]
+      :[first?part('a',q0[0],{id:'me',n:'',e:PL_PICS[0],c:0},q0[2]):null,
+        part('b',first?q0[1]:'',{id:newId,n:'',e:free(PL)||free(plOn())||PL_PICS[0],c:now})].filter(Boolean);
+  const doneB=h('button',{class:'btn',id:'pl-done',type:'button',onclick:()=>done(),text:old?'Save':'Add'}),
+    /* the way on without a cloud. Whoever played on this phone, but in another browser, has to say yes, too */
+    anyB=h('button',{class:'btn ghost',id:'pl-any',type:'button',hidden:true,onclick:()=>noWay(...n||xp?['Has anybody played this anywhere else?','If somebody has, on another phone or in another browser, their words could get mixed up with the words here.']
+      :['Has anybody played this before?','If somebody has, here or anywhere else, their words could get mixed up with new ones.'],'No, nobody',()=>{alone=true;done();},anyB),text:'Add anyway'}),
+    /* the names that were there at the tap are the ones that are given. What the app said before goes, but its place stays: nothing may move under the finger while the app looks */
+    wait=on=>{doneB.disabled=anyB.disabled=on;doneB.textContent=on?'One moment…':'Add';parts.forEach(q=>{q.inp.readOnly=on;q.msg.style.visibility=on?'hidden':'';});};
+  /* fresh: it is somebody new, although a player who was removed has the same name */
+  async function done(fresh){if(doneB.disabled)return;plTake(plClean(plStored()),true);   // another tab may have changed the list just now
+    if(first&&PL.length)return whoScreen();                // the players of this family came from another device while the form was open: who is this?
+    if(!old&&plOn().length>=PL_MAX)return out();           // the last place was taken meanwhile
+    const say=(t,q)=>{q.msg.textContent=t;q.msg.hidden=false;q.inp.focus();},names=plOn().filter(p=>p.id!==id).map(p=>p.n.toLowerCase());
+    for(const q of parts){const v=plName(q.inp.value),low=v.toLowerCase();if(!/[\p{L}\p{N}\p{P}\p{S}]/u.test(v))return say('Type a name.',q);
+      if(names.includes(low)&&!(old&&v===old.n))return say('There is already a player with this name.',q);names.push(low);q.p.n=v;}
+    /* names are never given blind: the cloud has to say first who plays in this family already, and what the one who has played so far has in it: read now, not some time ago.
+       Without the first answer the name typed for the first player would only be a guess, and the one who typed it would play on as the family's real first player once the
+       list comes. Without the second, words that this device has not seen yet would get the name of whoever was typed first */
+    if(first&&mayCloud()){wait(true);
+      const t0=Date.now(),r0=db?readAll():null,known=await plKnown(),mine=!known?false:!db||await Promise.race([r0||readAll(),new Promise(r=>setTimeout(r,Math.max(2e3,t0+12e3-Date.now())))]);
+      if(!doneB.isConnected)return;wait(false);if(PL.length)return whoScreen();
+      const no=(!known||!mine)&&!(alone&&!db);fails=no?fails+1:0;anyB.hidden=!no||!!db||fails<2;parts.forEach(q=>{q.msg.hidden=true;});
+      if(no)return say((known?'Could not check your saved progress.':'Could not check who plays here already.')+' Check your connection, then tap Add again.'+(fails<2?'':' If this does not help, reload the app'+(db?'.':' or tap Add anyway.')),parts[0]);}
+    /* words or stars came, or more of them, after the form had asked: it asks again, for what there is now, and the names wait for one more look. A tap that was meant for the
+       moment before does not answer */
+    if(first&&(nL()!==n||S.xp!==xp)){n=nL();xp=S.xp;const a=asks();parts[0].tg.textContent=a[0];parts[1].tg.textContent=a[1];parts[0].nt.textContent=a[2];parts[0].nt.hidden=!a[2];hush();
+      return say('Saved progress was found. The first name is for the one who has played so far. Check both names, then tap Add again.',parts[0]);}
+    const off=!old&&!fresh&&PL.filter(p=>p.x&&p.n.toLowerCase()===parts[0].p.n.toLowerCase()).sort((a,b)=>b.t-a.t)[0];if(off)return again(off);
+    plPut(...parts.map(q=>Object.assign(q.p,{t:first&&q.p.id==='me'?plGuess():Math.max(now,Date.now(),(old&&old.t||0)+1)})));if(old)out();else whoScreen();}
+  const nm=p=>h('bdi',{text:p.n});
+  function again(p){const l=plLine(p.id);yesNo(['Bring ',nm(p),' back?'],'A player with this name was removed. '+(l?'They had '+l.split(' · ')[0]+'.':'Their words and stars are kept.'),['Bring ',nm(p),' back'],()=>{plBack(p.id);whoScreen();},'No, somebody new',()=>done(true),'Bring a player back','pl-yes');}
+  function remove(){yesNo(['Remove ',nm(old),'?'],['Their words and stars are kept. You can bring ',nm(old),' back later.'],'Remove',()=>{const p=plOf(id);plPut(Object.assign({},p,{x:1,t:Math.max(Date.now(),p.t+1)}));playersScreen();},'Keep',null,'Remove a player','pl-no');}
+  show(head(old?'Edit player':'Add a player',back(out,outTo)),parts.map(q=>q.el),doneB,first?anyB:null,
+    old&&old.id!=='me'?h('button',{class:'link small center',id:'pl-remove',type:'button',onclick:remove,text:'Remove this player'}):null);}
 /* === 90-keyboard.js === */
 /* keyboard: 1-4 pick an answer or a picture */
 document.addEventListener('keydown',e=>{if((view!=='play'&&view!=='quiz'&&view!=='shuk')||e.target.tagName==='INPUT'||e.ctrlKey||e.metaKey||e.altKey||e.repeat||document.querySelector('.ov'))return;
   if(e.key>='1'&&e.key<='4'){const b=document.querySelectorAll('#app .opt, #app .pict')[+e.key-1];if(b&&!b.disabled)b.click();}});
 /* === 99-boot.js === */
 /* ---------- boot ---------- */
+/* what was read from the device or came with another player: only words that exist, and a first count of the words they own */
+function tidy(){for(const id in S.words){if(!BY[id])delete S.words[id];else if(S.words[id].ld==null)S.words[id].ld=lastDay(S.words[id]);}if(nL()&&firstSnap()==null)snap();}
 loadLocal();
 loadStudio();
-fetch('words.json').then(r=>r.json()).then(d=>{WORDS=d;WORDS.forEach((w,i)=>{w.i=i;BY[w.id]=w;});for(const id in S.words){if(!BY[id])delete S.words[id];else if(S.words[id].ld==null)S.words[id].ld=lastDay(S.words[id]);}
-    if(nL()&&firstSnap()==null)snap();home();const warned=!localOK;initCloud().then(()=>{if(view==='home'&&warned&&db)home();});})
+fetch('words.json').then(r=>r.json()).then(d=>{WORDS=d;WORDS.forEach((w,i)=>{w.i=i;BY[w.id]=w;});tidy();home();const warned=!localOK;initCloud().then(()=>{if(view==='home'&&warned&&db)home();});})
   .catch(()=>{show(h('p',{text:'The word list did not load. Reload the page to try again.'}));});
-/* coming back to the tab on a new day, or after the second look has opened: redraw home */
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&view==='home'&&WORDS.length)home();});
+/* coming back to the tab on a new day, or after the second look has opened: redraw home. With more than one player, and after a quarter of an hour away:
+   ask who is playing. In the middle of something it is the next screen to choose from that asks, or the next thing that starts (plGate) */
+let awayAt=0;const MIDDLE=['play','quiz','read','reader','rush','shuk','bricks','lane','catch','battle','move','player'];
+/* somebody is in the middle of something. Not yet: a round without an answer, a Match Rush whose clock has not started, the Move screen that names nobody (it was opened
+   before the players were known), the war game without a battle */
+const midway=()=>MIDDLE.includes(view)&&!(view==='play'&&R&&!R.stats.a)&&!(view==='rush'&&!rushOn)&&!(view==='move'&&!document.getElementById('move-who'))&&!(view==='battle'&&btIdle());
+document.addEventListener('visibilitychange',()=>{if(document.hidden){awayAt=Date.now();plHere();return;}if(!WORDS.length)return;
+  if(awayAt&&Date.now()-awayAt>PL_AWAY)plAsked=false;awayAt=0;if(view==='home'||plMust()&&!midway())home();plLook();});
+window.addEventListener('pagehide',plHere);
 })();
 </script>
 <style id="twp-style">
@@ -2682,7 +3055,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&view==='h
 (() => {
   'use strict';
 
-  const BUILD = '81fae8edd696';
+  const BUILD = '158f33261503';
   /* path -> [sha256, bytes]: every file of the app but this page. A page cannot hold its own
      sum; the worker tells it (see ask). */
   const FILES = {
@@ -2863,7 +3236,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&view==='h
    "battle/assets/units_act.webp": ["6c71dde1409a1d107d7b9a1f908421e918be55ecd01b12a098d5074d40980f74", 179244],
    "battle/assets/veh.webp": ["d8907665bcb20bc697c473c2b463abb20187b3e87f4b61aa6a004b85d8c5deff", 51366],
    "battle/assets/veh2.webp": ["7264464ace65bf16fa6d2181632e4e35c78fdad45525a34062e5b7fa4c853f5f", 74260],
-   "battle/battle.js": ["7e66622b3f93b645e021fbe1d52406851b5f091c76ffd53406666232b05c907a", 242036],
+   "battle/battle.js": ["44084ac9c2dc4c61340075ab30fdc0b99e7eb2dc260c0907d476d9a87bb59aac", 243101],
    "fonts/barlow-condensed-latin-500.woff2": ["31ff5e6e96a096fde4d78bc838719e69b093db2d0b062b96e423c065a6d1b2b1", 14680],
    "fonts/barlow-condensed-latin-600.woff2": ["5bc49d41f32810a114765314392332ce2acae2276635eee265a50319a12c1b49", 14844],
    "fonts/barlow-condensed-latin-700.woff2": ["e3e520cb7468f2efd60bc2ce96694567c3312f4ef414fffbe605e3ad146b24e6", 14888],
