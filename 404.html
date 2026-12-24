@@ -4,11 +4,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Not here</title>
-<style>body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;box-sizing:border-box;background:#12352c;color:#f3ead6;font:18px/1.4 system-ui,sans-serif;text-align:center}a{color:#e0ae4b}</style>
+<style>body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;box-sizing:border-box;background:#12352c;color:#f3ead6;font:18px/1.4 system-ui,sans-serif;text-align:center}p{margin:0}a{display:inline-block;padding:12px 24px;border:1.5px solid;border-radius:999px;color:#e0ae4b;text-decoration:none}</style>
 <p>There is no page at this address.</p>
+<p><a href="/two-words-hebrew/games/index.html">All games</a></p>
 <script>
-/* an address inside the locked place, asked for past its worker (a reload with Shift does that): back to its door */
-var m = /^(.*\/play\/)./.exec(location.pathname);
-if (m && location.pathname !== m[1] + 'index.html') location.replace(m[1] + 'index.html');
+/* A wrong address below play/ (the locked place; a reload with Shift gets past its worker, too) or games/ (the open page) leads to
+   the page of that place, also with other capital letters. */
+var m = /^(.*?\/)(play|games)(\/|$)/i.exec(location.pathname), to = m && m[1] + m[2].toLowerCase() + '/index.html';
+if (to && location.pathname !== to) location.replace(to);
 </script>
 </html>
