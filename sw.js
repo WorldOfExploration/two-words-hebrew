@@ -8,7 +8,7 @@
    The build (build_pwa.py) fills in BUILD, FILES and TYPES. */
 'use strict';
 
-const BUILD = '97397bb4ab29';
+const BUILD = '9d8888068174';
 /* path -> [sha256, bytes]: every file the app can ask for */
 const FILES = {
  "audio/k000.mp3": ["365506ff7c3d732833a9954d2094a81710f1d4dc71affccccf6773c38c719b32", 79200],
@@ -255,7 +255,7 @@ const FILES = {
  "icons/icon-192.png": ["cab12ca6fdcd91c90e1cd4936325776967ac393ecd3e6835f84efc105a5efda1", 14144],
  "icons/icon-512.png": ["7795e38db8839d19a4a64d55f0247dc8883f0f69073f21b4653494175115ed61", 41836],
  "icons/icon-maskable-512.png": ["747cdbcd857034ad23e749a4e42ad385808e8db0291a1d6835c4c2d732755f4f", 23903],
- "index.html": ["ab751caa2ece7077f8bad71505802470985c6fb292782059f7bf32a2aaed6007", 473075],
+ "index.html": ["64772a0e77750a144769dd53ea7564083f152f38c3afcf0810e117304afcd412", 474915],
  "kart/assets/amb_beach.mp3": ["961353978c733130d90aaf374a3b58aae9f3062346911bcc66b2c92a6dcfb16e", 65828],
  "kart/assets/amb_crowd.mp3": ["dc6b6a63b95e2fb209eb72de807bec1f8f965c6b1bb0e39459ffa528a8aec991", 49946],
  "kart/assets/amb_forest.mp3": ["8e66d3bfa1b01f40b2ef01df9b9f93047888ee06fc0f527ec1a79976299449c7", 65828],
@@ -534,11 +534,11 @@ self.addEventListener('fetch', event => {
   if (path === '') path = 'index.html';                                     // the query ("?v=...") is not part of the name
   if (KEY.has(path)) {
     event.respondWith(answer(request, path));
-  } else if (request.mode === 'navigate' && !/\.[A-Za-z0-9]+$/.test(path) && !/^play(\/|$)/.test(path)) {
+  } else if (request.mode === 'navigate' && !/\.[A-Za-z0-9]+$/.test(path) && !/^(play|games)(\/|$)/.test(path)) {
     /* Any other page address in here is the app. It is one page and its links are relative, so it
        must run at the scope's own address. An address that names a file (README.md, a licence)
        is not the app's: it is left to the network, like everything else that is not in FILES.
-       So is play/: that is the Game Room, a site of its own with its own worker. */
+       So are play/ (the Game Room) and games/ (the page with all the games): sites of their own, each with its own worker. */
     event.respondWith(Response.redirect(SCOPE, 302));
   }
 });
