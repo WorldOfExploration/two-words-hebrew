@@ -8,7 +8,7 @@
    The build (build_pwa.py) fills in BUILD, FILES and TYPES. */
 'use strict';
 
-const BUILD = '9d8888068174';
+const BUILD = '0c01efa0fa5a';
 /* path -> [sha256, bytes]: every file the app can ask for */
 const FILES = {
  "audio/k000.mp3": ["365506ff7c3d732833a9954d2094a81710f1d4dc71affccccf6773c38c719b32", 79200],
@@ -255,7 +255,7 @@ const FILES = {
  "icons/icon-192.png": ["cab12ca6fdcd91c90e1cd4936325776967ac393ecd3e6835f84efc105a5efda1", 14144],
  "icons/icon-512.png": ["7795e38db8839d19a4a64d55f0247dc8883f0f69073f21b4653494175115ed61", 41836],
  "icons/icon-maskable-512.png": ["747cdbcd857034ad23e749a4e42ad385808e8db0291a1d6835c4c2d732755f4f", 23903],
- "index.html": ["64772a0e77750a144769dd53ea7564083f152f38c3afcf0810e117304afcd412", 474915],
+ "index.html": ["b3b1cce80af0c296da13e84dbb7c175dd25e66220661389b4e04f354d399091d", 474915],
  "kart/assets/amb_beach.mp3": ["961353978c733130d90aaf374a3b58aae9f3062346911bcc66b2c92a6dcfb16e", 65828],
  "kart/assets/amb_crowd.mp3": ["dc6b6a63b95e2fb209eb72de807bec1f8f965c6b1bb0e39459ffa528a8aec991", 49946],
  "kart/assets/amb_forest.mp3": ["8e66d3bfa1b01f40b2ef01df9b9f93047888ee06fc0f527ec1a79976299449c7", 65828],
@@ -543,7 +543,7 @@ self.addEventListener('fetch', event => {
   }
 });
 
-/* The page talks to the worker in three ways: "which build are you?", "take over now" (to a new
+/* The app's page talks to the worker in three ways: "which build are you?", "take over now" (to a new
    version that waits) and "leave" (to the old one, if the new one still waits a moment later:
    end what is still open).
    The worker tells the pages one thing by itself: {type: 'full'} (see install). */
@@ -559,5 +559,8 @@ self.addEventListener('message', event => {
     const reply = {type: 'build', build: BUILD, index: FILES['index.html'] || null};
     if (event.ports && event.ports[0]) event.ports[0].postMessage(reply);
     else if (event.source) event.source.postMessage(reply);
+  } else if (data.type === 'table' && event.ports && event.ports[0]) {
+    /* The page with all the games (games/) saves this app too, for who wants everything at once. */
+    event.ports[0].postMessage({type: 'table', build: BUILD, files: FILES, types: TYPES, cache: CACHE});
   }
 });
