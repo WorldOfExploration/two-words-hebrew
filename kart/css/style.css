@@ -107,6 +107,7 @@ h1.logo span{display:inline-block;animation:bob 2.6s ease-in-out infinite}
 .race .magic{position:absolute;right:calc(14px + var(--sar));bottom:calc(16px + var(--sab));width:88px;height:88px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#ffd52e var(--m,0%),rgba(255,255,255,.55) 0);box-shadow:0 6px 16px rgba(90,20,110,.35)}
 .race .magic span{width:72px;height:72px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff,#ffe9fa 40%,#ffb7e6);display:grid;place-items:center}.race .magic .ic{width:50px;height:50px;filter:grayscale(1) opacity(.45);transition:filter .3s}
 .race .magic.m1 .ic{filter:grayscale(.6) opacity(.65)}.race .magic.m2 .ic{filter:grayscale(.25) opacity(.85)}
+.race .magic[data-wide]::after{content:"";position:absolute;right:0;bottom:0;width:118px;height:118px;border-radius:50%}
 .race .magic.go{width:118px;height:118px;animation:mag .6s ease-in-out infinite;background:conic-gradient(from var(--r,0deg),#ff5c8d,#ffa63d,#ffe14d,#5cd98a,#4db8ff,#a77bff,#ff5c8d);box-shadow:0 0 0 6px #fff,0 0 40px 12px rgba(255,240,150,.95)}.race .magic.go span{width:94px;height:94px}.race .magic.go .ic{width:70px;height:70px;filter:none}
 @keyframes mag{50%{transform:scale(1.12) rotate(5deg)}}
 .shout{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-weight:700;color:#fff;font-size:clamp(46px,calc(var(--u)*15),104px);-webkit-text-stroke:14px #ff4c9c;paint-order:stroke fill;filter:drop-shadow(0 6px 0 rgba(150,20,100,.5));white-space:nowrap;text-align:center;line-height:1.05;animation:shout 1.25s forwards;pointer-events:none}
@@ -231,20 +232,28 @@ h1.logo{position:absolute;left:0;right:0;top:calc(6px + var(--sat));font-size:cl
 @media (max-width:380px){.btn.round{width:54px;height:54px}.btn.round .ic{width:24px;height:24px}}
 /* the toy to throw, and the crash word */
 .race .toyb{position:absolute;left:calc(12px + var(--sal));bottom:calc(98px + var(--sab));width:96px;min-height:104px;border:0;border-radius:24px;background:linear-gradient(#fff,#ffe6f7);box-shadow:0 0 0 4px #ff5fb0,0 7px 0 4px #c93d8a;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 2px 6px;pointer-events:auto;animation:toyw 1s ease-in-out infinite}
-.race .toyb.off{display:none}.race .toyb canvas{width:58px;height:58px}.race .toyb [lang=he]{font-weight:700;font-size:17px;line-height:1.1;color:var(--ink)}.race .toyb .cap{font-size:12px;color:#c93d8a}.race .toyb.in{animation:toyin .35s,toyw 1s .35s ease-in-out infinite}
-@keyframes toyw{50%{transform:scale(1.07) rotate(-3deg)}}@keyframes toyin{from{transform:scale(.2) rotate(-40deg)}}
-.bam{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%) rotate(-6deg);text-align:center;pointer-events:none;animation:bam .9s forwards}.bam b{display:block;font-size:clamp(40px,calc(var(--u)*13),84px);color:#ffe14d;-webkit-text-stroke:10px #ff4c4c;paint-order:stroke fill;line-height:1}.bam .cap{font-size:16px;color:#fff;-webkit-text-stroke:5px #ff4c4c;paint-order:stroke fill}
+.race .toyb.off{display:none}.race .toyb.gone{opacity:0;animation:none}.race .toyb canvas{width:58px;height:58px}.race .toyb [lang=he]{font-weight:700;font-size:17px;line-height:1.1;color:var(--ink)}.race .toyb .cap{font-size:12px;color:#c93d8a;white-space:normal;text-align:center;line-height:1}.race .toyb.in{animation:toyin .35s,toyw 1s .35s ease-in-out infinite}
+@keyframes toyw{50%{transform:scale(1.07) rotate(-3deg)}}@keyframes toyin{from{transform:scale(1.3) rotate(-14deg)}}
+.bam{position:absolute;z-index:4;left:50%;top:30%;transform:translate(-50%,-50%) rotate(-6deg);text-align:center;pointer-events:none;animation:bam .9s forwards}.bam .pw .ic{width:46px;height:46px}.bam b{display:block;font-size:clamp(40px,calc(var(--u)*13),84px);color:#ffe14d;-webkit-text-stroke:10px #ff4c4c;paint-order:stroke fill;line-height:1}.bam [lang=he]{display:block;font-weight:700;font-size:clamp(26px,calc(var(--u)*8),48px);line-height:1.25;color:#fff;-webkit-text-stroke:8px #7a3fe0;paint-order:stroke fill}.bam .cap{font-size:16px;color:#fff;-webkit-text-stroke:5px #ff4c4c;paint-order:stroke fill}
 @keyframes bam{0%{transform:translate(-50%,-50%) scale(.3) rotate(-20deg)}25%{transform:translate(-50%,-50%) scale(1.25) rotate(-6deg)}70%{opacity:1}100%{transform:translate(-50%,-70%) scale(1) rotate(-6deg);opacity:0}}
 @media (max-height:480px){.race .toyb{left:calc(96px + var(--sal));bottom:calc(14px + var(--sab));min-height:84px;width:88px}.race .toyb canvas{width:40px;height:40px}}
-/* gas pedal, super charge, pit stop */
-.race .gas{position:absolute;right:calc(142px + var(--sar));bottom:calc(14px + var(--sab));width:74px;height:92px;border:0;border-radius:16px 16px 22px 22px;background:linear-gradient(#5b5f78,#2f3247);box-shadow:0 0 0 3px #fff,0 7px 0 3px #1c1e2e;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 0 7px;pointer-events:auto;touch-action:none;transform-origin:50% 100%;transition:transform .08s}
-.race .gas i{position:absolute;inset:9px 12px 30px;border-radius:8px;background:repeating-linear-gradient(#c9cde0 0 5px,#7d829d 5px 11px)}.race .gas .cap{color:#fff;font-size:14px;letter-spacing:.5px}.race .gas.dn{transform:perspective(200px) rotateX(24deg) scale(.96);box-shadow:0 0 0 3px #ffe14d,0 3px 0 3px #1c1e2e}.race .gas.dn i{background:repeating-linear-gradient(#ffe9a0 0 5px,#ffb52e 5px 11px)}
+/* brake pedal, super charge, pit stop */
+.race .brake{position:absolute;right:calc(138px + var(--sar));bottom:calc(14px + var(--sab));width:84px;height:104px;border:0;border-radius:16px 16px 22px 22px;background:linear-gradient(#ff6a6a,#d3203a);box-shadow:0 0 0 3px #fff,0 7px 0 3px #8c1026;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 0 7px;pointer-events:auto;touch-action:none;transform-origin:50% 100%;transition:transform .08s}
+.race .brake i{position:absolute;inset:9px 12px 49px;border-radius:8px;background:repeating-linear-gradient(#ffd9d9 0 5px,#b5162e 5px 11px)}.race .brake [lang=he]{font-weight:700;font-size:20px;line-height:1;color:#fff}.race .brake .cap{color:#fff;font-size:14px;letter-spacing:.5px}.race .brake.dn{transform:perspective(200px) rotateX(24deg) scale(.96);box-shadow:0 0 0 3px #ffe14d,0 3px 0 3px #8c1026}.race .brake.dn i{background:repeating-linear-gradient(#fff2a8 0 5px,#ff8a2e 5px 11px)}
+/* how many more things wait in the basket */
+.race .toyb .more{position:absolute;right:-8px;top:-12px;background:#7a3fe0;color:#fff;font-size:12px;font-weight:700;line-height:1;padding:5px 7px;border-radius:99px;box-shadow:0 0 0 2px #fff;white-space:nowrap}.race .toyb .more.off{display:none}
 .race .super{position:absolute;left:50%;bottom:calc(120px + var(--sab));transform:translateX(-50%);width:min(60vw,260px);text-align:center;pointer-events:none}.race .super.off{display:none}.race .super b{display:block;font-size:30px;color:#fff;-webkit-text-stroke:7px #ff7a1a;paint-order:stroke fill;animation:toyw .4s infinite}.race .super i{display:block;height:12px;border-radius:99px;background:linear-gradient(90deg,#ffe14d,#ff7a1a,#ff3d8b);box-shadow:0 0 0 3px #fff;margin:2px auto 0;transition:width .1s linear}
 .quiz .pit .title b{display:block;font-size:26px;color:var(--ink)}.quiz .pit .title .cap{font-size:14px;white-space:normal}
-@media (max-height:480px){.race .gas{height:78px;width:68px}.race .super{bottom:calc(96px + var(--sab))}}
+@media (max-height:480px){.race .brake{height:86px;width:76px}.race .brake i{inset:7px 11px 44px}.race .super{bottom:calc(96px + var(--sab))}}
 .bam.low{top:60%}.bam.low b{font-size:clamp(30px,calc(var(--u)*9),60px)}.race .super{bottom:calc(150px + var(--sab))}
-@media (max-width:350px){.race .toyb{width:84px;bottom:calc(112px + var(--sab))}}
+@media (max-width:350px),(orientation:portrait) and (max-height:480px){.race .toyb{width:84px;bottom:calc(112px + var(--sab))}}
 @media (min-height:481px){.race .super{bottom:calc(218px + var(--sab))}}
+@media (max-width:350px){.race .super{bottom:calc(236px + var(--sab))}.race.sup .bam:not(.low){top:36%}}
+/* on a low screen the pop-up of a hit stands under the letters she collects */
+@media (max-height:700px){.bam:not(.low){top:44%}}
+@media (max-height:480px){.bam.low{top:74%}.bam .pw{position:absolute;right:100%;top:50%;margin-right:4px;transform:translateY(-50%)}}
+/* the hand that shows how to slide keeps clear of the buttons, so that no finger follows it onto them */
+@media (orientation:portrait){.race .finger:not(.tap){bottom:calc(232px + var(--sab))}}
 
 /* a question that must not be answered by accident ("Start all over") */
 .sure{background:rgba(120,50,150,.5);z-index:7}.sure.on{pointer-events:auto}.sure .panel{margin:auto;max-width:520px;width:100%;display:flex;flex-direction:column;gap:14px;text-align:center}.sure p{color:var(--ink);font-size:18px;font-weight:600;line-height:1.3}

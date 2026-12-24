@@ -8,7 +8,7 @@
    The build (build_pwa.py) fills in BUILD, FILES and TYPES. */
 'use strict';
 
-const BUILD = 'a37e889690ff';
+const BUILD = '165a984de51d';
 /* path -> [sha256, bytes]: every file the app can ask for */
 const FILES = {
  "audio/k000.mp3": ["365506ff7c3d732833a9954d2094a81710f1d4dc71affccccf6773c38c719b32", 79200],
@@ -249,13 +249,15 @@ const FILES = {
  "icons/icon-192.png": ["cab12ca6fdcd91c90e1cd4936325776967ac393ecd3e6835f84efc105a5efda1", 14144],
  "icons/icon-512.png": ["7795e38db8839d19a4a64d55f0247dc8883f0f69073f21b4653494175115ed61", 41836],
  "icons/icon-maskable-512.png": ["747cdbcd857034ad23e749a4e42ad385808e8db0291a1d6835c4c2d732755f4f", 23903],
- "index.html": ["07386a32da2dc3c585d7749ce3cf6b2e27ad0d58cae42a96d0a796f5be9f30af", 468325],
+ "index.html": ["b3ec098beefea44d1b8efe7a9dc36ee8ecd917fb29da9e4b6fcbcc39df1d4b37", 468635],
  "kart/assets/amb_beach.mp3": ["961353978c733130d90aaf374a3b58aae9f3062346911bcc66b2c92a6dcfb16e", 65828],
  "kart/assets/amb_crowd.mp3": ["dc6b6a63b95e2fb209eb72de807bec1f8f965c6b1bb0e39459ffa528a8aec991", 49946],
  "kart/assets/amb_forest.mp3": ["8e66d3bfa1b01f40b2ef01df9b9f93047888ee06fc0f527ec1a79976299449c7", 65828],
  "kart/assets/amb_sky.mp3": ["58dc923deb7db7c849c11e50ec1e3b1b60850ed3825e435232d1bc7919dab4ad", 65828],
  "kart/assets/animals.bin": ["032f01bcb754cdd33cf6c7eb85f6fe5cbfa24504f58df20c2119d1a0c8ce7d64", 598546],
  "kart/assets/animals.json": ["84d9aa4a023809e7e887a95f826b28df74eb6ba5e4e5b42d8507b88d359e0f4d", 69878],
+ "kart/assets/fruit.bin": ["7a18ec31cf3c443c7ce395f41feab1ffeb3b69e805ba9efdaf3aadd559d74f61", 138082],
+ "kart/assets/fruit.json": ["cf2b2b1388c4a1113d4ebb5ad7b3a7275e3fc2e238982f5fbad4a9634dce7c39", 5460],
  "kart/assets/icons.webp": ["2051e40d868a0def1df2f17d089730892845e3df8c437bfbfa4c5957729cfb2b", 345812],
  "kart/assets/items.json": ["8d1bbfac8686372cc227ae7f7d1c82e44d86d110b6b063fea87c8553e190d236", 1401],
  "kart/assets/items.webp": ["3bdd960f7c3e7ea2972525f0dd95a5914f8e04ecb1b39a9f7eeb0179432d3cd0", 343262],
@@ -280,7 +282,7 @@ const FILES = {
  "kart/assets/world_beach.webp": ["1441258c222f979acd06c518e3211f5dd0c636920a005aae06c456da7ac77d7c", 38998],
  "kart/assets/world_forest.webp": ["b7f0a71a2c027630f95506347a40e11b6443bac47236225542e8a20f91df9b6f", 47660],
  "kart/assets/world_sky.webp": ["80d33f76a6601fed471278a032e5d7f6b2e384044aeda2e31ad7309ffbea08ac", 38750],
- "kart/css/style.css": ["2d2abe575a738ec804bcf6789707e818bd15698bee810fbd17703d3b13a7aaab", 41549],
+ "kart/css/style.css": ["9aeb5ebf274555a087d75ebd83f7a6fdad6ec485cdbdaade1fd4efedf0004a72", 43017],
  "kart/fonts/fredoka-hebrew-500-normal.woff2": ["e55736f8bb9eea2eb30d7f1526d630ee96bbd4065ca6c3c78193e8896a942f59", 5148],
  "kart/fonts/fredoka-hebrew-600-normal.woff2": ["7521b23981c7dc8a240d4cd1568e299bb2b591693b185e30fcb726fc118d6c6f", 5188],
  "kart/fonts/fredoka-hebrew-700-normal.woff2": ["8db0c34bbf298aad8c4ddfe6eda5769822c4e15f5633d189d7840af6a5aa4a6a", 5012],
@@ -293,17 +295,18 @@ const FILES = {
  "kart/js/fx.js": ["1b7c0f6f236033515ab35e4acbeee201a22fc74c0c69537006d3717f6eb81d5c", 21054],
  "kart/js/garage.js": ["f5e53702b765a8bcab85d55192a7fc4cf749a2276304e238fad8611671cd53cf", 15750],
  "kart/js/light.js": ["53907b970108cbd5078de70b211a2d475a274d32fd36b544dc6617ca88dd0ffc", 2711],
- "kart/js/main.js": ["8d582becc1050a20d7f245e06a9a6de90a7f340da7794d5c416c391e795a249d", 20281],
+ "kart/js/main.js": ["ebd6b448aa102d7a5da85ef443742a7d54b0bb8f09370b3590f712dd61f00a69", 21934],
  "kart/js/post.js": ["0c05b346173e06afe3af79b411f6ab205fc79a2c50de8ee44a87ea3f1252c051", 6600],
- "kart/js/race.js": ["8b6566b2ce3cd307235ac5f55c2349c4a059a83788cfe44d342bc2280394e550", 35972],
+ "kart/js/race.js": ["ad1fc504ffc0c2d63ad064a7c1ad98c8a70421239b1e53e7c844e014172a726b", 40003],
  "kart/js/racer.js": ["5f17d4d161e77f5ba929bcd666d7244641778389fd61b071584025ef46abbf6a", 17778],
  "kart/js/save.js": ["5e0418f3b2094fbd28ec8fc580e1c0a2443fb453dc36d1720543c2b18ba217c9", 10592],
- "kart/js/sim.js": ["5317769d4310aceac5ad2cd900d128b5fbfb8f20b09a681732c515f7513b8b62", 22211],
+ "kart/js/sim.js": ["e0f82019d2679844ae92d566d332bef65a275d78cc11a5a74e7c3bcfe8cfde94", 31321],
  "kart/js/sound.js": ["cce6779453552f1047004294c60d065a196f6429fecfda7535302eee2b4e6cb6", 9885],
  "kart/js/stage.js": ["c1db83caac11d83077d0ea31d7f67155a4a6c2a44068df01791bf7bdeba5645e", 14346],
+ "kart/js/throw.js": ["1cfa7ea63d5c49721a186b683755e4c3a545ae5412a1d63a83243db304b193f3", 6866],
  "kart/js/toy.js": ["cf9604683185ca6ec41fd77674c0bc9d213d043c2984f2fec06565791327c4dd", 16082],
  "kart/js/track.js": ["f78351a036bb00f50bd3227b8a5af4ddcf96f93ff8de035ec1d6d13e4f719085", 6759],
- "kart/js/ui.js": ["9b6546b19c866ae5a29ba1517e0a2fa5811d4fffdcdad7076e185be06f6428c0", 29290],
+ "kart/js/ui.js": ["d367e34bed529575a5a570129cab3f931e453878573159a3ce3ea640bd56712f", 32238],
  "kart/js/words.js": ["f9a4f8548a8e35039e519ecdf0a39a03956f3f670b59565cd40262e9373ae5e0", 5460],
  "kart/js/worlds.js": ["a63e4686c9fb388daeda83e73796a010c0bfadf99677f26df573486c53123c8d", 55072],
  "kart/lib/three.js": ["08fd7545d13d2c7fb65ab691530a802dafefd638596501854f267d0fb13c39e7", 691648],
