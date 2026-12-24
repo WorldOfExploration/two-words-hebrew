@@ -82,7 +82,7 @@ h2,.save{text-wrap:balance}
       <li>Tap "Add to Home Screen", then "Add"</li>
       <li>Open the new icon with wifi. It installs all three games by itself.</li>
     </ol>
-    <p class="small">No Share there? Open this page in Safari.</p>
+    <p class="small">No Share there? Tap the three dots, or open this page in Safari.</p>
   </section>
   <ul id="shelf">
     <li><a class="cover" href="../" tabindex="-1" aria-hidden="true"><img src="covers/hebrew.jpg" alt="" width="640" height="360"></a>
@@ -108,9 +108,10 @@ h2,.save{text-wrap:balance}
 (() => {
   'use strict';
   const $ = id => document.getElementById(id), HERE = new URL('./', location.href).href, CACHE = 'open-games:' + new URL(HERE).pathname;
-  const el = (tag, props, ...inside) => { const e = Object.assign(document.createElement(tag), props); e.append(...inside); return e; };
+  const el = (tag, props, ...inside) => { const e = document.createElement(tag); for (const k in props) if (/^(role$|aria-)/.test(k)) e.setAttribute(k, props[k]); else e[k] = props[k]; e.append(...inside); return e; };
   const sleep = ms => new Promise(done => setTimeout(done, ms));
-  const FULL = 'This device is out of space.', AGAIN = 'Not everything is saved yet. Go online and tap once more.', NONE = 'This browser does not save games.', WHOLE = 'Saved. It plays with no wifi.';
+  const within = (ms, work) => new Promise((done, no) => { const late = setTimeout(() => no(new TypeError('no answer')), ms); work.then(value => { clearTimeout(late); done(value); }, error => { clearTimeout(late); no(error); }); });   // a wifi that takes a question and never answers
+  const FULL = 'This device is out of space.', AGAIN = 'Not everything is saved yet. Go online and tap once more.', NONE = 'This browser does not save games.', WHOLE = 'Saved. It plays with no wifi.', LINE = 'No connection. Go online and try again.', OPEN = 'The Hebrew app is open in another window. Close it there, then tap once more.', COST = 'the line costs money now';
   if (location.search) { if (location.search === '?off') $('news').textContent = 'That game is not saved yet. Go online and tap "Save for no wifi".'; history.replaceState(null, '', HERE + 'index.html'); }
 
   const framed = (() => { try { return window.top !== window.self; } catch (error) { return true; } })();
@@ -121,6 +122,7 @@ h2,.save{text-wrap:balance}
 
   if (framed || !('serviceWorker' in navigator) || !('caches' in window) || !window.crypto || !crypto.subtle) return;
   const sw = navigator.serviceWorker, feet = [...document.querySelectorAll('.foot[data-game]')], appFoot = document.querySelector('.foot:not([data-game])'), app = new URL('../', HERE).href;
+  if (apple) for (const foot of [...feet, appFoot]) foot.style.minHeight = 0;   // nothing stands there, so no room is kept for it
   let table = null, book = null, saving = null;                                 // table: what the worker in charge knows: {build, files, games}; book: the same of the Hebrew app: {build, files, types, cache}; saving: the card that is being saved
   const line = [];                                                              // cards that wait while another one is being saved
   let full = false; sw.addEventListener('message', event => { if (event.data && /^(games-)?full$/.test(event.data.type)) full = true; });   // a worker found no room
@@ -135,35 +137,48 @@ h2,.save{text-wrap:balance}
   const appUrl = path => new URL(path + '?h=' + book.files[path][0].slice(0, 16), app).href;   // as in the app's own worker
   const appLeft = async () => { const have = await kept(book.cache); return Object.keys(book.files).filter(path => !have.has(appUrl(path))); };
   function ready(reg) {
-    if (reg.active) return Promise.resolve(reg.active);
-    return new Promise((done, no) => {
-      const worker = reg.installing || reg.waiting; if (!worker) return no(new Error('no worker'));
-      worker.addEventListener('statechange', () => { if (worker.state === 'activated') done(worker); else if (worker.state === 'redundant') no(new Error('the worker did not start')); });
+    return new Promise((done, no) => {                                          // one that is just taking over still throws out the files of the older build
+      const worker = reg.active || reg.installing || reg.waiting; if (!worker) return no(new Error('no worker'));
+      const look = () => { if (worker.state === 'activated') done(worker); else if (worker.state === 'redundant') no(new Error('the worker did not start')); };
+      worker.addEventListener('statechange', look); look();
     });
   }
-  const ask = (worker, ms = 15000) => new Promise((done, no) => {
+  const ask = (worker, ms = 15000, type = 'table') => new Promise((done, no) => {
     const pipe = new MessageChannel(), late = setTimeout(() => no(new Error('the worker does not answer')), ms);
     pipe.port1.onmessage = event => { clearTimeout(late); done(event.data); };
-    worker.postMessage({type: 'table'}, [pipe.port2]);
+    worker.postMessage({type}, [pipe.port2]);
   });
-  /* what the two workers know, where they are on this device. An older worker of the Hebrew app does not know this question */
+  /* what the two workers know, where they are on this device. An older worker of the Hebrew app does not know this question: nobody waits long for it. An answer
+     that comes late (a tablet that has much to do) still counts */
+  let answer = null;
   async function learnGames() { const reg = await regOf(HERE); if (reg && reg.active) table = await ask(reg.active); }
-  async function learnApp() { const reg = await regOf(app); appHere = !!(reg && reg.active); if (appHere) book = await ask(reg.active, 3000).catch(() => null); }
+  async function learnApp() { const reg = await regOf(app); appHere = !!(reg && reg.active); if (!appHere) return;
+    answer = ask(reg.active, 15000).catch(() => null); book = await Promise.race([answer, sleep(3000).then(() => null)]);
+    if (!book) answer.then(late => { if (late && !book) { book = late; if (begun && !running) drawApp().then(() => offer()).catch(() => {}); } });
+  }
+  /* how many windows show the Hebrew app: this page's own worker sees them all (one of before does not know the question) */
+  async function lessons() {
+    const reg = await regOf(HERE), all = reg && reg.active ? await ask(reg.active, 3000, 'windows').catch(() => []) : [];
+    return all.filter(url => url.startsWith(app) && !url.startsWith(HERE) && !url.startsWith(app + 'play/')).length;
+  }
 
   /* a file did not come: perhaps a newer build lies on the web by now, and no longer the files of this one. Waits until that one is in charge, or did not get
-     there. A new worker of the Hebrew app waits for a word before it takes over (tell): here nobody is in the middle of a lesson */
+     there. A new worker of the Hebrew app waits for a word before it takes over (tell). It gets the word only when no other window is in the middle of a lesson */
   async function newer(reg, tell) {
-    try { await reg.update(); } catch (error) { return; }
+    try { await within(30000, reg.update()); } catch (error) { return; }
     const worker = reg.installing || reg.waiting;
     if (worker) await new Promise(done => {
-      const look = () => { if (tell && worker.state === 'installed') { worker.postMessage({type: 'skip'}); setTimeout(done, 10000); } if (/^(activated|redundant)$/.test(worker.state)) done(); };
+      const look = async () => {
+        if (/^(activated|redundant)$/.test(worker.state)) return done();
+        if (tell && worker.state === 'installed') { if (await lessons()) return done(); worker.postMessage({type: 'skip'}); setTimeout(done, 10000); }
+      };
       worker.addEventListener('statechange', look); look();
     });
   }
 
   /* what stands under a game. Who is there with the keys or a screen reader stays there */
   function put(foot, ...nodes) {
-    const held = foot.contains(document.activeElement), first = nodes[0]; foot.replaceChildren(...nodes);
+    const held = foot.contains(document.activeElement), first = nodes[0]; foot.textContent = ''; foot.append(...nodes);   // not replaceChildren: an iPad of 2019 does not know it
     if (held) { if (first.tagName !== 'BUTTON') first.tabIndex = -1; first.focus({preventScroll: true}); }
   }
   const tell = (foot, text) => put(foot, el('p', {className: 'save', textContent: text}));
@@ -171,6 +186,7 @@ h2,.save{text-wrap:balance}
     const id = foot.dataset.game, todo = table ? left(id, have) : null, whole = !!todo && !todo.length && have.has(markOf(id));
     const what = 'Save for no wifi (' + mb(todo && todo.length ? weight(todo) : +foot.dataset.size) + ')', but = el('button', {type: 'button', className: 'save', textContent: what, onclick: () => save(foot)});
     but.setAttribute('aria-label', what + ', ' + foot.parentElement.querySelector('h2').textContent);
+    if (apple && !whole && !bad) { foot.textContent = ''; return; }              // there the icon keeps the games, and the steps to it stand above
     put(foot, ...(bad ? [el('p', {className: 'save', textContent: bad})] : []), whole ? el('p', {className: 'save', textContent: WHOLE}) : but);
   }
   async function drawAll(but) { const have = await kept(); feet.forEach(foot => { if (!saving && foot !== but && !line.includes(foot)) draw(foot, have); }); return have; }
@@ -209,6 +225,7 @@ h2,.save{text-wrap:balance}
     let next = 0, bad = '';
     const one = async () => {
       while (next < list.length && !bad) {
+        if (quiet && lean()) { bad = COST; return; }
         const [url, want, type] = file(list[next++]), got = await take(url, want, type);
         if (!got) { bad = bad || AGAIN; return; }
         try { await cache.put(url, got); } catch (error) { bad = FULL; return; }
@@ -219,19 +236,23 @@ h2,.save{text-wrap:balance}
     return bad;
   }
   async function saveGame(id, job) {
-    const reg = await sw.register('sw.js', {scope: './', updateViaCache: 'none'}), cache = await caches.open(CACHE);
+    const reg = await within(30000, sw.register('sw.js', {scope: './', updateViaCache: 'none'})), cache = await caches.open(CACHE);
     for (let round = 0; round < 3; round++) {                                   // once more when a newer worker took over meanwhile
       table = await ask(await ready(reg)); job.bad = ''; const build = table.build, list = left(id, await kept()), all = weight(list) || 1; let done = 0;
       job.bad = await bring(list, cache, path => [urlOf(path), table.files[path], (table.types || {})[path.split('.').pop()]], n => { done += n; job.show(done / all); });
       if (!job.bad) await cache.put(markOf(id), new Response('1'));
       if (job.bad === AGAIN) await newer(reg);
-      if (job.bad === FULL || (await ask(await ready(reg))).build === build) break;
+      if (job.bad === FULL || job.bad === COST || (await ask(await ready(reg))).build === build) break;
     }
   }
   /* the app's own worker brings what the app needs to start, this page the rest: its sound and the car game */
   async function saveApp(job) {
-    const before = await regOf(app), reg = await sw.register(app + 'sw.js', {scope: app, updateViaCache: 'none'});
+    const before = await regOf(app), reg = await within(30000, sw.register(app + 'sw.js', {scope: app, updateViaCache: 'none'}));
     if (before && before.active) await newer(reg, true);
+    try { await fillApp(reg, job); } catch (error) { if (!reg.waiting || !await lessons()) throw error; job.bad = AGAIN; }
+    if (job.bad === AGAIN && reg.waiting && await lessons()) job.bad = OPEN;      // the older one is in charge there, and its files are no longer on the web
+  }
+  async function fillApp(reg, job) {
     for (let round = 0; round < 3; round++) {
       const worker = ready(reg); let there = false; worker.catch(() => {}).then(() => { there = true; });
       if (!reg.active && reg.installing) try { book = await ask(reg.installing, 5000); while (!there) { job.show(1 - weigh(await appLeft(), book.files) / weigh(Object.keys(book.files), book.files)); await sleep(400); } } catch (error) { /* then nobody counts along */ }
@@ -239,31 +260,38 @@ h2,.save{text-wrap:balance}
       const build = book.build, list = await appLeft(), all = weigh(Object.keys(book.files), book.files); let done = all - weigh(list, book.files);
       job.bad = await bring(list, await caches.open(book.cache), path => [appUrl(path), book.files[path], book.types[path.split('.').pop()]], n => { done += n; job.show(done / all); });
       if (job.bad === AGAIN) await newer(reg, true);
-      if (job.bad === FULL || (await ask(await ready(reg), 5000)).build === build) break;
+      if (job.bad === FULL || job.bad === COST || (await ask(await ready(reg), 5000)).build === build) break;
     }
   }
+  /* the screen stays on meanwhile. The browser takes that back when somebody looks away: then it is asked for again */
+  let lamp = null;
+  function light() {
+    if (lamp || !(saving || running) || document.hidden || !navigator.wakeLock) return;
+    const mine = lamp = navigator.wakeLock.request('screen').then(lock => { lock.addEventListener('release', () => { if (lamp === mine) lamp = null; }); return lock; }, () => { if (lamp === mine) lamp = null; });
+  }
+  function dark() { const mine = lamp; if (!mine || saving || running) return; lamp = null; mine.then(lock => lock && lock.release()).catch(() => {}); }
+  document.addEventListener('visibilitychange', light);
+  /* a browser that refuses a worker, or a wifi that answers every question with a page of its own? */
+  const ours = () => within(10000, fetch(HERE + 'sw.js', {cache: 'no-store'})).then(answer => answer.ok && /javascript/.test(answer.headers.get('Content-Type')), () => false);
   /* gives '' back, or what went wrong */
   async function save(foot) {
     if (saving) { if (!line.includes(foot)) line.push(foot); tell(foot, 'Next in line…'); return ''; }
-    saving = foot; full = false;
+    saving = foot; full = false; light();
     const id = foot.dataset.game, bar = el('i', {}), words = el('span', {textContent: 'Saving…'});
     put(foot, el('p', {className: 'save'}, words, bar));
     const job = {bad: '', show: k => { k = Math.min(1, k); bar.style.setProperty('--k', k.toFixed(3)); words.textContent = 'Saving… ' + Math.floor(k * 100) + '%'; }};
-    let awake = null;
-    try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (error) { /* it is saved all the same */ }
-    try { if (navigator.wakeLock) awake = await navigator.wakeLock.request('screen'); } catch (error) { /* the screen may go dark */ }
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (error) { /* it is saved all the same */ }   // some browsers ask the person first: nothing waits for that
     try { await (id ? saveGame(id, job) : saveApp(job)); } catch (error) {
       await sleep(300);                                                         // the worker's own word may come a moment later
-      job.bad = job.bad || (full ? FULL : /^(Security|NotSupported)Error$/.test(error.name) ? NONE : navigator.onLine === false || error instanceof TypeError ? 'No connection. Go online and try again.' : AGAIN);
+      job.bad = job.bad || (full ? FULL : error.name === 'NotSupportedError' || (error.name === 'SecurityError' && await ours()) ? NONE : navigator.onLine === false || error instanceof TypeError || error.name === 'SecurityError' ? LINE : AGAIN);
     }
     try {                                                                       // half a game helps nobody and fills the device
       if (job.bad === FULL && id && table) { const cache = await caches.open(CACHE); for (const url of [...table.games[id].map(urlOf), markOf(id)]) await cache.delete(url); } else if (job.bad === FULL && id) await caches.delete(CACHE);
     } catch (error) { /* then it stays */ }
-    try { if (awake) await awake.release(); } catch (error) { /* gone already */ }
-    saving = null;
-    if (id) draw(foot, await kept().catch(() => new Set()), job.bad); else await drawApp(job.bad).catch(() => {});
+    saving = null; dark(); const says = job.bad === COST ? '' : job.bad;
+    if (id) draw(foot, await kept().catch(() => new Set()), says); else await drawApp(says).catch(() => {});
     await drawAll(foot).catch(() => {});
-    if (line.length && !saving) await save(line.shift());
+    if (line.length && !saving) await save(line.shift()); else await offer().catch(() => {});
     return job.bad;
   }
 
@@ -273,7 +301,12 @@ h2,.save{text-wrap:balance}
 
   /* ---------- everything in one go ---------- */
   const strip = $('all'), WISH = markOf('all');                                 // WISH: somebody wanted everything on this device. What is missing later is brought without a tap
-  let begun = false, running = false, owed = false, fresh = false, placed = false, box = null;   // fresh: it was brought in this visit; box: the browser's own "Install app?"
+  let begun = false, running = false, quiet = false, owed = false, fresh = false, placed = false, box = null, asked = '';   // quiet: nobody tapped for this run; fresh: it was brought in this visit; box: the browser's own "Install app?"; asked: what became of it ('open', 'accepted', 'dismissed')
+  const PAUSES = [6000, 25000, 60000]; let nudge = null;                         // after a run that ended unfinished it goes on by itself, three times. nudge: ends such a pause
+  const pause = ms => new Promise(done => { const late = setTimeout(done, ms); nudge = () => { clearTimeout(late); done(); }; }).then(() => { nudge = null; });
+  /* a tablet that asks for the pages of a computer does not say that it is an Android one */
+  const droid = /Android/.test(navigator.userAgent) || (/^Linux (arm|aarch)/.test(navigator.platform) && navigator.maxTouchPoints > 1 && !/CrOS/.test(navigator.userAgent));
+  const BYHAND = /SamsungBrowser/.test(navigator.userAgent) ? 'For an icon, open the browser menu, tap "Add page to", then "Home screen".' : 'For an icon, open the browser menu and tap "Add to Home screen".';
   const lean = () => { const net = navigator.connection; return !!net && (net.saveData === true || net.type === 'cellular'); };   // then nothing big is brought without a tap
 
   /* how much of the three lies here: {all, done} in bytes, and whether that is everything */
@@ -285,53 +318,66 @@ h2,.save{text-wrap:balance}
   }
   const about = n => 'about ' + (n >= 2e7 ? Math.round(n / 1e7) * 10 + ' MB' : mb(n));
   const button = (text, tap) => el('button', {type: 'button', className: 'brass', textContent: text, onclick: tap});
-  const askBox = () => { const event = box; box = null; try { event.prompt(); } catch (error) { /* it was asked already */ } };
+  const askBox = () => {
+    const event = box, what = word => { asked = word; offer().catch(() => {}); }; box = null; asked = 'open';
+    try { Promise.resolve(event.prompt()).catch(() => what('dismissed')); if (event.userChoice) event.userChoice.then(choice => what(choice.outcome), () => {}); } catch (error) { asked = 'dismissed'; }
+  };
 
   /* what the strip above the games says while nothing is being brought */
   async function offer(bad = '') {
     if (!begun || running || apple) return;
     const now = await tally(); if (running) return;
     const say = (title, text, but) => { put(strip, el('h2', {textContent: title}), el('p', {textContent: text}), ...(but ? [but] : [])); strip.hidden = false; };
-    const go = () => { if (box) askBox(); everything(); };
-    if (!now.whole && bad === FULL) say('This device is out of space', 'Everything needs ' + about(now.all) + '.', button('Try again', go));
+    const go = () => { if (box) askBox(); everything(true); };
+    if (!now.whole && !bad && appHere && !book && navigator.onLine === false) strip.hidden = true;   // the app's worker does not answer, and nothing can come now: then nothing is claimed
+    else if (!now.whole && bad === FULL) say('This device is out of space', 'Everything needs ' + about(now.all) + '.', button('Try again', go));
     else if (!now.whole && bad === NONE) strip.hidden = true;
-    else if (!now.whole && bad) say('Not finished yet', 'Go online and tap once more.', button('Try again', go));
+    else if (!now.whole && bad) say('Not finished yet', bad === OPEN ? OPEN : 'Check the wifi and tap once more.', button('Try again', go));
     else if (!now.whole) say('All three games on this device', 'That is ' + about(now.all - now.done) + '. Then they play with no wifi.', button('Install everything', go));
-    else if (box && !icon) say('Everything is saved', 'Now the icon.', button('Add the icon', () => { askBox(); fresh = true; offer(); }));
-    else if (fresh) say(icon || placed ? 'Everything is installed' : 'Everything is saved', placed ? 'Tap the icon "Game Room" to play.' : !icon && /Android/.test(navigator.userAgent) ? 'For an icon, open the browser menu and tap "Add to Home screen".' : 'It plays with no wifi.');
+    else if (box && !icon) say('Everything is saved', 'Now the icon.', button('Add the icon', () => { fresh = true; askBox(); offer(); }));
+    else if (fresh) say(icon || placed ? 'Everything is installed' : 'Everything is saved', placed ? 'Tap the icon "Game Room" to play.' : asked === 'open' ? 'Tap "Install" in the box.' : asked === 'accepted' ? 'The icon is on its way.' : !icon && droid ? BYHAND : 'It plays with no wifi.');
     else strip.hidden = true;
   }
 
-  async function everything() {
-    if (running) return; running = true; let bad = '', best = 0;
-    const words = el('h2', {textContent: 'Installing…', ariaLive: 'off'}), bar = el('div', {className: 'bar', role: 'progressbar', ariaLabel: 'Installing'});
-    put(strip, words, el('p', {textContent: 'Keep this open.'}), bar); strip.hidden = false;
+  async function everything(tapped) {
+    if (running) return; running = true; quiet = !tapped; light(); let bad = '', best = 0, now = {whole: false};
+    const words = el('h2', {textContent: 'Installing…', 'aria-live': 'off'}), note = el('p', {textContent: 'Keep this open.'}), bar = el('div', {className: 'bar', role: 'progressbar', 'aria-label': 'Installing'});
+    put(strip, words, note, bar); strip.hidden = false;
     (async () => {
       while (running) {
-        try { if (!table) await learnGames(); if (!book && !saving) await learnApp(); const now = await tally(); best = Math.max(best, Math.min(.99, now.done / now.all)); if (running) { words.textContent = 'Installing… ' + Math.floor(best * 100) + '%'; bar.style.setProperty('--k', best.toFixed(3)); bar.ariaValueNow = String(Math.floor(best * 100)); } } catch (error) { /* the next look */ }
+        try { if (!table) await learnGames(); if (!book && !saving) await learnApp(); const now = await tally(); best = Math.max(best, Math.min(.99, now.done / now.all)); if (running) { words.textContent = 'Installing… ' + Math.floor(best * 100) + '%'; bar.style.setProperty('--k', best.toFixed(3)); bar.setAttribute('aria-valuenow', Math.floor(best * 100)); } } catch (error) { /* the next look */ }
         await sleep(500);
       }
     })();
     const work = async () => {
+      bad = '';
       try { await (await caches.open(CACHE)).put(WISH, new Response('1')); } catch (error) { /* then it takes one more tap some day */ }
       while (saving) await sleep(200);
       await learnGames(); await learnApp();                                     // another window may have brought it while this one waited
-      for (const foot of [appFoot, ...feet]) {
+      for (const foot of [...feet.slice().sort((a, b) => a.dataset.size - b.dataset.size), appFoot]) {   // from small to large: with little room some games are there, and with the first one comes this page
         const have = await kept(), id = foot.dataset.game, whole = id ? !!table && !left(id, have).length && have.has(markOf(id)) : !!book && !(await appLeft()).length;
         if (whole) continue;
         const wrong = await save(foot); bad = bad || wrong; if (wrong && wrong !== AGAIN) break;
       }
     };
     /* the page in the browser and the icon's own window share one store: only one of them brings, and the other one counts along */
-    try { if (navigator.locks && navigator.locks.request) await navigator.locks.request(CACHE + ':all', work); else await work(); } catch (error) { bad = bad || AGAIN; }
-    const now = await tally().catch(() => ({whole: false})); running = false; fresh = now.whole; owed = !now.whole;
-    if (!bad) { await drawAll().catch(() => {}); await drawApp().catch(() => {}); }   // else the card says what went wrong
-    await offer(now.whole ? '' : bad || AGAIN).catch(() => {});
+    for (let turn = 0; ; turn++) {
+      try { if (navigator.locks && navigator.locks.request) await navigator.locks.request(CACHE + ':all', work); else await work(); } catch (error) { bad = bad || AGAIN; }
+      now = await tally().catch(() => now);
+      if (now.whole || turn === PAUSES.length || navigator.onLine === false || [FULL, NONE, OPEN, COST].includes(bad)) break;
+      note.textContent = 'The wifi is weak. It goes on by itself.'; await pause(PAUSES[turn]); note.textContent = 'Keep this open.';
+    }
+    running = quiet = false; dark(); fresh = now.whole; owed = !now.whole;
+    if (!bad || bad === COST) { await drawAll().catch(() => {}); await drawApp().catch(() => {}); }   // else the card says what went wrong
+    await offer(now.whole || bad === COST ? '' : bad || AGAIN).catch(() => {});
   }
   window.addEventListener('beforeinstallprompt', event => { event.preventDefault(); box = event; offer().catch(() => {}); });
   window.addEventListener('appinstalled', () => { box = null; placed = true; offer().catch(() => {}); });
   const again = () => { if (begun && owed && !running && !saving && !document.hidden && navigator.onLine !== false) start(); };
-  window.addEventListener('online', again); document.addEventListener('visibilitychange', again);
+  const back = () => { if (nudge && navigator.onLine !== false && !document.hidden) nudge(); else again(); };
+  window.addEventListener('online', back); document.addEventListener('visibilitychange', back);
+  const net = navigator.connection; let dear = lean();                          // from a line that costs money to the wifi: it goes on
+  if (net && net.addEventListener) net.addEventListener('change', () => { const was = dear; dear = lean(); if (was && !dear) back(); });
 
   /* a newer build took over: what was saved is saved again already (sw.js does that before it takes over) */
   sw.addEventListener('controllerchange', async () => {
@@ -347,7 +393,8 @@ h2,.save{text-wrap:balance}
     try {
       if (!apple) tell(appFoot, 'It saves itself when you open it.');
       table = book = null; await learnGames(); await mend(); await drawAll(); await learnApp(); await drawApp(); begun = true;
-      const now = await tally(); owed = !apple && !now.whole && (icon || (await kept()).has(WISH));
+      const wish = !apple && (icon || (await kept()).has(WISH)); if (wish && appHere && !book) { await answer; await drawApp(); }   // it brings nothing before it knows what is there
+      const now = await tally(); owed = wish && !now.whole;
       if (owed && navigator.onLine !== false && !lean()) await everything(); else await offer();
     } catch (error) { /* the games play all the same */ }
   }
