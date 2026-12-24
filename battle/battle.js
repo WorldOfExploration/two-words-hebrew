@@ -1,6 +1,7 @@
 "use strict";
 (function(){
-const TD_CSS = ":host{all:initial;display:block;height:100%}\n/* Southern Front's look: dark olive panels, amber for what you can act on, blue for your side, red for the enemy. */\n:host{ /* HB C1 */\n  color-scheme: dark;\n  --bg:#191d17; --panel:#242a21; --panel2:#2e3529; --line:#414a3a;\n  --fg:#ece8da; --muted:#a3ab98;\n  --blue:#5b9bf0; --red:#e0604f; --amber:#e6b545; --ok:#8fc46a;\n  --display:\"Barlow Condensed\",\"Roboto Condensed\",\"Avenir Next Condensed\",\"Arial Narrow\",\"sans-serif-condensed\",Arial,sans-serif;\n  --body:\"Barlow\",system-ui,-apple-system,\"Segoe UI\",sans-serif;\n  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);\n  --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);\n}\n*,*::before,*::after{box-sizing:border-box}\n:host{display:block;height:100%} /* HB C2 */\n[hidden]{display:none!important}\n:host{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.35;overflow:hidden; /* HB C3 */\n  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;\n  -webkit-text-size-adjust:100%;text-size-adjust:100%}\n#app{height:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;position:relative; /* HB C4 */\n  padding:calc(var(--sat) + 6px) max(10px,var(--sar)) calc(var(--sab) + 6px) max(10px,var(--sal))}\nbutton{font:inherit;color:inherit;cursor:pointer;-webkit-touch-callout:none}\nbutton:focus-visible{outline:2px solid var(--amber);outline-offset:2px}\nh1,h2,h3,.disp{font-family:var(--display);text-transform:uppercase;letter-spacing:.04em;margin:0;font-weight:700}\np{margin:0}\n.sub{color:var(--muted)}\n.go{background:var(--amber);color:#1b1a12;border:0;border-radius:8px;min-height:50px;padding:10px 14px;font-family:var(--display);font-weight:700;\n  font-size:21px;letter-spacing:.08em;text-transform:uppercase}\n.go:disabled{background:var(--panel2);color:var(--muted)}\n.ghost{background:var(--panel);border:1.5px solid var(--line);border-radius:8px;min-height:46px;padding:9px 12px;font-family:var(--display);font-weight:600;\n  font-size:18px;letter-spacing:.06em;text-transform:uppercase}\n.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}\n.scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding-bottom:6px}\n.scroll>*{flex:none}\nsection{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}\n\n/* loading */\n#load{justify-content:center;align-items:center;text-align:center;gap:8px;background:#12140f url(battle/assets/title.jpg?v=44d3bbdf) center/cover no-repeat;border-radius:10px;position:relative;overflow:hidden} /* HB H3 */\n#load::before{content:\"\";position:absolute;inset:0;background:#0b0d09b8}\n#load>*{position:relative}\n#load h1{font-size:46px;line-height:.95}\n#load h1 span,#title h1 span{color:var(--amber)}\n.bar-wrap{width:200px;height:6px;background:#0008;border-radius:3px;overflow:hidden;margin-top:14px}\n.bar-wrap i{display:block;height:100%;width:0;background:var(--amber);transition:width .2s}\n\n/* ---------- battle: status strip, battlefield, hint line, specials and Start, supply, tray ---------- */\n#battle{gap:5px}\n#top{display:flex;align-items:center;gap:8px;min-height:44px;flex:none}\n#top .mid{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;min-width:0}\n#top .post{flex:none;width:30px;height:30px;border-radius:50%;background:var(--panel2) url(battle/assets/cmd.jpg?v=44d3bbdf) 0 0/200% 100%;border:1.5px solid var(--blue)} /* HB H3 */\n#top .pts{display:flex;align-items:baseline;gap:4px}\n#top .pts em{font-style:normal;font-family:var(--display);font-weight:700;font-size:24px;font-variant-numeric:tabular-nums;color:var(--ok)}\n#top .pts em.mid{color:var(--amber)} #top .pts em.low{color:var(--red)}\n#top .pts small{color:var(--muted);font-size:13px}\n#top.shake .pts{animation:shake .5s}\n@keyframes shake{20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}\n#top .wave{font-family:var(--display);font-weight:700;font-size:19px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--fg);\n  padding-left:10px;border-left:1.5px solid var(--line)}\n.ib{flex:none;width:44px;height:44px;border-radius:8px;background:var(--panel);border:1.5px solid var(--line);display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:17px;padding:0}\n.ib.on{border-color:var(--amber);color:var(--amber)}\n.ib svg{width:18px;height:18px;fill:currentColor}\n#stage{flex:1;min-height:0;position:relative;display:grid;place-items:center}\ncanvas#cv{display:block;border-radius:8px;touch-action:none;box-shadow:0 0 0 1px #0006}\n#banner{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#2a3126f0;border:1.5px solid var(--line);color:var(--fg);font-family:var(--display);\n  font-weight:700;font-size:18px;letter-spacing:.08em;text-transform:uppercase;padding:4px 14px;border-radius:6px;white-space:nowrap;pointer-events:none;box-shadow:0 4px 14px #0008;z-index:3}\n#banner.bad{background:#a8392cf0;border-color:#e0604f;color:#fff}\n#banner.good{background:#3d6e33f0;border-color:var(--ok);color:#fff}\n#tip{position:absolute;top:46px;left:50%;transform:translateX(-50%);width:max-content;max-width:min(92%,340px);background:#101309ee;border:1.5px solid var(--amber);color:var(--fg);\n  padding:8px 10px 8px 12px;border-radius:9px;display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;line-height:1.3;box-shadow:0 6px 18px #000a;z-index:4}\n#tip button{flex:none;min-height:44px;min-width:44px;margin:-4px 0;background:transparent;border:1px solid var(--line);border-radius:6px;color:var(--muted);font-size:13px;padding:0 8px}\n#info{flex:none;height:18px;font-size:13px;line-height:18px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}\n/* tray */\n#tray{display:flex;flex-direction:column;gap:5px;flex:none}\n#cmdrow{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:6px}\n.sp{position:relative;overflow:hidden;min-height:48px;height:48px;background:#1d221a;border:1.5px solid var(--line);border-radius:8px;padding:0 8px 5px;display:flex;align-items:flex-end;\n  font-family:var(--display);font-weight:700;font-size:clamp(12.5px,3.7vw,15px);letter-spacing:.02em;text-transform:uppercase;line-height:1;text-align:left;touch-action:none;min-width:0;color:#fff}\n.sp.none{background:transparent;border:1.5px dashed #2f362b}\n.sp .sa{position:absolute;inset:0;z-index:0;opacity:.75}\n.sp .sa .ai{position:absolute;left:0;top:50%;width:100%;aspect-ratio:16/9;transform:translateY(-50%);background-repeat:no-repeat}\n.sp::after{content:\"\";position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,#0b0d09e0 18%,#0b0d0930 70%)}\n.sp .sn{position:relative;z-index:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000}\n.sp i{position:absolute;inset:0;z-index:3;background:#000b;transform-origin:right;pointer-events:none}\n.sp.ready{border-color:var(--ok)}\n.sp.armed{border-color:var(--amber);color:var(--amber);box-shadow:0 0 0 1.5px var(--amber) inset}\n.card .art .ai,.meet .art .ai,#ghost .ai{position:absolute;top:0;left:50%;height:100%;aspect-ratio:16/9;transform:translateX(-50%);background-repeat:no-repeat}\n#go{min-height:48px;font-size:19px;border-radius:8px;padding:6px 8px}\n#go.busy{background:var(--panel2);color:var(--muted)}\n#go:disabled{opacity:1}\n#supply{display:flex;align-items:center;gap:8px;min-height:20px}\n#supply .n{font-family:var(--display);font-size:22px;font-weight:700;color:var(--amber);min-width:24px;text-align:center;font-variant-numeric:tabular-nums;line-height:1}\n#supply .pips{flex:1;height:10px;background:var(--panel);border-radius:5px;overflow:hidden;position:relative}\n#supply .pips b{position:absolute;inset:0 auto 0 0;background:var(--amber);border-radius:5px;transition:width .15s linear}\n#supply .pips::after{content:\"\";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),var(--bg) calc(10% - 2px) 10%)}\n#supply.full .pips b{box-shadow:0 0 8px var(--amber)}\n#hand{display:grid;gap:5px;min-height:56px}\n.card{position:relative;background:var(--panel);border:1.5px solid var(--line);border-radius:7px;padding:3px 3px 5px;text-align:left;display:flex;flex-direction:column;gap:2px;min-width:0;touch-action:none;\n  transition:transform .12s}\n.card .art{display:block;position:relative;overflow:hidden;width:100%;aspect-ratio:16/10;border-radius:4px;background:#0003}\n.card .nm{font-family:var(--display);font-size:clamp(10px,3vw,13px);line-height:1.05;font-weight:600;text-transform:uppercase;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.card .cost{position:absolute;top:-1px;right:-1px;z-index:2;background:var(--amber);color:#1b1a12;font-family:var(--display);font-weight:700;font-size:15px;min-width:20px;height:20px;border-radius:0 6px 0 6px;display:grid;place-items:center;padding:0 4px}\n.card.poor .art,.card.poor .nm{opacity:.5}\n.card.poor .cost{background:var(--panel2);color:var(--muted)}\n.card.sel{border-color:var(--amber);box-shadow:0 0 0 1.5px var(--amber) inset;transform:translateY(-4px)}\n#hand .card::after{content:\"\";position:absolute;left:0;bottom:0;height:3px;width:calc(var(--f,1)*100%);background:var(--amber);border-radius:0 0 0 6px}\n#ghost{position:fixed;z-index:50;width:76px;aspect-ratio:16/10;border:2px solid var(--amber);border-radius:7px;overflow:hidden;transform:translate(-50%,-125%);pointer-events:none;box-shadow:0 6px 16px #000a;background:#0006}\n/* the inspect bar: replaces the cards while something is selected */\n#insp{display:flex;gap:6px;align-items:stretch}\n#insp .who{flex:1.05;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px}\n#insp .who b{font-family:var(--display);font-size:17px;text-transform:uppercase;letter-spacing:.03em;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n#insp .hb{height:7px;background:var(--panel);border-radius:4px;overflow:hidden}\n#insp .hb b{display:block;height:100%;background:var(--ok);border-radius:4px}\n#insp .hb b.mid{background:var(--amber)} #insp .hb b.low{background:var(--red)}\n#insp .who .row{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;white-space:nowrap}\n#insp .hpt{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}\n#insp .acts{flex:2.3;display:flex;gap:5px;min-width:0}\n#insp .ia{flex:1;min-width:0;min-height:52px;border-radius:8px;background:var(--panel2);border:1.5px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 3px;line-height:1.05}\n#insp .ia b{font-family:var(--display);font-size:15px;text-transform:uppercase;letter-spacing:.02em;text-align:center}\n#insp .ia small{font-size:11.5px;color:var(--muted);text-align:center}\n#insp .ia.up{background:var(--amber);border-color:var(--amber);color:#1b1a12}\n#insp .ia.up small{color:#3b3420}\n#insp .ia:disabled{background:var(--panel);border-color:var(--line);color:var(--muted)}\n#insp .ia:disabled small{color:#6f7768}\n#insp .ia.off{flex:1.3}\n#insp .note{flex:2;color:var(--muted);font-size:13px;align-self:center}\n#insp .x{flex:none;width:44px;min-height:52px;border-radius:8px;background:var(--panel);border:1.5px solid var(--line);font-size:18px;padding:0}\n.stars{color:var(--amber);letter-spacing:.06em;font-size:13px}\n.stars s{text-decoration:none;color:#4a5242}\n.tuthl{animation:hl 1s ease-in-out infinite;position:relative;z-index:3}\n@keyframes hl{50%{box-shadow:0 0 0 3px var(--amber),0 0 16px var(--amber)}}\n/* the narrowest phones: the portrait icon makes room for \"Wave 10/10\"; inspect-bar labels get the button's full width */\n@media (max-width:340px){#top .post{display:none}}\n@media (max-width:370px){#insp .ia{padding:4px 1px} #insp .ia b{font-size:12px;letter-spacing:0}}\n@media (orientation:portrait) and (max-height:640px) and (max-width:340px){#info{max-width:calc(100% + 12px);padding:0 6px}}\n/* short phones (an iPhone SE in Safari): the hint line floats on the map's bottom edge, the action row is 44 px and the cards are flatter */\n@media (orientation:portrait) and (max-height:640px){\n  .sp,#go{height:44px;min-height:44px} #insp .ia,#insp .x{min-height:44px}\n  #hand{min-height:46px}\n  #hand .card .art{aspect-ratio:2/1;max-height:30px}\n  #hand .card .art .ai{top:50%;width:100%;height:auto;transform:translate(-50%,-50%)}\n  #tray{position:relative}\n  #info{position:absolute;left:50%;bottom:calc(100% + 9px);transform:translateX(-50%);max-width:calc(100% + 16px);padding:0 8px;border-radius:9px;background:#0b0d09d0;pointer-events:none;z-index:2}\n  #info:empty{display:none}\n}\n/* a phone on its side: the map at full height on the left, the strip and the tray on the right */\n@media (orientation:landscape) and (max-height:540px){\n  #app:has(> #battle:not([hidden])){max-width:none}\n  #battle{display:grid;grid-template-columns:minmax(min(70vh,calc(100% - 330px)),1fr) minmax(320px,380px);grid-template-rows:auto minmax(0,1fr);grid-template-areas:\"stage top\" \"stage tray\";column-gap:10px}\n  #top{grid-area:top} #stage{grid-area:stage} #tray{grid-area:tray;align-self:end}\n}\n\n/* ---------- title, mission list, briefing, overlays ---------- */\n#title{justify-content:space-between;background:#12140f url(battle/assets/title.jpg?v=44d3bbdf) center/cover no-repeat;border-radius:10px;padding:22px 16px 16px;position:relative;overflow:hidden} /* HB H3 */\n#title::before{content:\"\";position:absolute;inset:0;background:linear-gradient(#0b0d09c0,#0b0d0900 36%,#0b0d0900 56%,#0b0d09e6);pointer-events:none}\n#title>*{position:relative}\n#title h1{font-size:50px;line-height:.92}\n#title .tag{font-size:17px;color:#e2dccb;margin-top:6px}\n#title .tb{display:flex;flex-direction:column;gap:9px}\n#title .ghost{background:#191d17d8}\n.ghost.amber{color:var(--amber);border-color:var(--amber);background:var(--panel2)}\n.ghost small,.go small{display:block;font-family:var(--body);font-size:12px;letter-spacing:0;text-transform:none;font-weight:500;color:var(--muted)}\n.ghost:disabled{opacity:.6}\n.mh{flex:none;border-radius:10px;padding:14px 14px 12px;background:linear-gradient(90deg,#191d17f5 40%,#191d1780),#191d17 url(battle/assets/banner.jpg?v=44d3bbdf) right center/cover} /* HB H3 */\n.mh h1{font-size:28px;line-height:1}\n.mh h1 span{color:var(--amber)}\n.mh .sub{margin-top:4px;font-size:14px}\n.ch{font-size:16px;color:var(--amber);margin:6px 2px 0;display:flex;justify-content:space-between;align-items:baseline}\n.ch small{font-family:var(--body);text-transform:none;letter-spacing:0;color:var(--muted);font-size:13px;font-weight:500}\n.mis{display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:left;background:var(--panel);border:1.5px solid var(--line);border-radius:9px;padding:10px 12px;min-height:56px}\n.mis b{font-family:var(--display);font-size:19px;font-weight:700;letter-spacing:.02em;text-transform:uppercase}\n.mis i{font-style:normal;font-family:var(--display);font-weight:600;color:var(--amber);align-self:center;text-transform:uppercase;letter-spacing:.04em}\n.mis span{grid-column:1/-1;color:var(--muted);font-size:13.5px}\n.mis span.stars{grid-column:auto;color:var(--amber);font-size:15px}\n.mis.done{border-color:#4d6b3c}\n.mis.next{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber) inset}\n.mis:disabled{opacity:.5}\n.foot{flex:none;display:flex;gap:8px}\n.foot>*{flex:1}\n.foot .go{flex:2}\n.cmdr{display:flex;gap:12px;align-items:center;background:var(--panel);border:1.5px solid var(--line);border-radius:9px;padding:10px}\n.cmdr .face{flex:none;width:58px;height:58px;border-radius:50%;background:#000 url(battle/assets/cmd.jpg?v=44d3bbdf) 0 0/200% 100%;border:2px solid var(--blue)} /* HB H3 */\n.cmdr p{font-size:15.5px;line-height:1.35}\n.meet{display:flex;gap:10px;align-items:center;background:#2c2220;border:1.5px solid #6b3a33;border-radius:9px;padding:8px}\n.meet .art{flex:none;position:relative;overflow:hidden;width:84px;aspect-ratio:16/9;border-radius:5px}\n.meet p{font-size:14.5px}\n.meet b{color:#ff9c8c;font-family:var(--display);text-transform:uppercase;letter-spacing:.04em}\n.meet.rew{background:#22301f;border-color:#4d6b3c}\n.meet.rew b{color:var(--ok)}\n.pick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}\n.pick.sp2{grid-template-columns:repeat(4,1fr)}\n.pick .card{min-height:70px}\n.pick .card.on{border-color:var(--blue);background:#22344d}\n.pick .card:disabled{opacity:1}\n.pick .card.spc .nm{white-space:normal;font-size:12.5px}\n.small{font-size:13px}\n.bnote{flex:none;text-align:center}\n/* overlays */\n/* the box is centred by its auto margins, so a box taller than the screen starts at the top and scrolls */\n#ov{position:absolute;inset:0;z-index:40;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;overscroll-behavior:contain;padding:calc(var(--sat) + 16px) 16px calc(var(--sab) + 16px);background:#0b0d09c4}\n#ov.win{background:linear-gradient(#0d100b70,#0d100bd0),#0d100b url(battle/assets/res_win.jpg?v=44d3bbdf) center/cover} /* HB H3 */\n#ov.loss{background:linear-gradient(#0d100b70,#0d100bd0),#0d100b url(battle/assets/res_loss.jpg?v=44d3bbdf) center/cover} /* HB H3 */\n#ov .box{width:min(100%,360px);margin:auto;display:flex;flex-direction:column;gap:10px;background:#191d17e8;border:1.5px solid var(--line);border-radius:12px;padding:18px 16px;text-align:center}\n#ov h2{font-size:38px;line-height:1}\n#ov h2.ok{color:var(--ok)} #ov h2.bad{color:var(--red)} #ov h2.amb{color:var(--amber)}\n#ov .res .stars{font-size:34px;letter-spacing:.1em}\n#ov .res p{font-size:16px}\n#ov .btns{display:flex;flex-direction:column;gap:8px;margin-top:4px}\n#ov .meet{text-align:left}\n\n/* The radio panel (notes/battle/SPEC.md 3.1, H12): absolutely placed inside #tray, so the canvas and every other box\n   keep their place; the veil covers #stage. Sizes at the phone sizes: SPEC 3.2; heights by state: SPEC 3.3. The bottom\n   corners are square: at round ones the amber edges of the tray's cards showed (X69 for the order card, X75 for every panel). */\n#tray{position:relative}\n#tray.rad #info{visibility:hidden}\n#rveil{position:absolute;inset:0;background:rgba(11,13,9,.2);z-index:10}\n#rveil[hidden],#radio[hidden]{display:none}\n#radio{position:absolute;left:0;right:0;bottom:0;min-height:100%;max-height:calc(100% + 45vh);overflow-y:auto;\n  z-index:20;display:flex;flex-direction:column;box-sizing:border-box;padding:6px 8px;border:0;border-radius:10px 10px 0 0;\n  background:var(--panel);box-shadow:0 -2px 0 var(--line);color:var(--fg);animation:rin .12s ease-out}\n@keyframes rin{from{transform:translateY(12px);opacity:0}}\n#radio .rintro{margin:0 0 4px;font:500 13px/16px var(--body);color:var(--muted)}\n#radio .rh{display:flex;align-items:center;gap:8px;min-height:56px}\n#radio .rq{flex:1;min-width:0;font:600 15px/1.2 var(--body)}\n#radio .rhe{font-family:var(--he,\"Frank Ruhl Libre\",serif);font-weight:700;font-size:26px;line-height:1.2;direction:rtl;white-space:nowrap}\n#radio .rtr{font:500 13px/16px var(--body);color:var(--muted)}\n#radio .rmean{font:700 18px/1.2 var(--body)}\n#rrep{flex:none;width:44px;height:44px}\n#radio .rt{height:16px;display:flex;align-items:center}\n#radio .rbar{flex:1;height:4px;background:var(--line);border-radius:2px;overflow:hidden}\n#radio .rbar i{display:block;height:100%;background:var(--amber)}\n#radio .rbar.red i{background:var(--red)}\n#radio .rs{font:600 13px/16px var(--body)}\n#radio .ra{flex:1 0 50px;display:flex;gap:6px}\n.rb{flex:1 1 0;min-width:0;min-height:50px;padding:4px 6px;border-radius:8px;border:1px solid var(--line);\n  background:var(--panel2);color:var(--fg);font:600 15px/1.15 var(--body);text-transform:none;letter-spacing:0;\n  overflow-wrap:normal;word-break:normal;white-space:normal}\n.rb.sm{font-size:13px}\n.rb.em{font-size:34px;line-height:1}\n/* the English word under a picture: a picture never stands alone */\n.rb small{display:block;margin-top:2px;font:600 13px/1.1 var(--body)} .rb.sm small{font-size:11px}\n.rb.ok{background:#2f4a22;border-color:var(--ok)} .rb.no{background:#4a2420;border-color:var(--red)}\n#rgot{min-height:44px;width:100%}\n/* The memory card (SPEC 2.8, A-B3): row 2 \"tr \u00b7 meaning\" 14 px, row 3 the hook 13 px with its hot parts bold amber,\n   row 4 Got it (44 px, full width) with a 2 px drain bar. The panel grows upward (SPEC 3.3). */\n#radio .rcard{display:flex;flex-direction:column}\n#radio .rtm{margin:2px 0 0;font:500 14px/18px var(--body)}\n#radio .rhook{margin:2px 0 4px;font:400 13px/16px var(--body);color:var(--muted)}\n#radio .rhook .hot{font-weight:700;color:var(--amber)}\n#rgot{padding:4px 14px;font-size:18px}\n#radio .rgbar{height:2px;margin-top:2px;background:var(--line);border-radius:1px;overflow:hidden}\n#radio .rgbar i{display:block;height:100%;background:var(--amber)}\n/* Answer labels sit in an inner block span, so the fit rule (SPEC 3.4) can count their lines (height / font size). */\n.rb>span{display:block}\n/* The voice-dead card (SPEC 2.11): the status line, the Hebrew, \"tr \u00b7 meaning\", Got it (about 130 px, SPEC 3.3). */\n#radio .rdead .rs{margin:0 0 2px}\n#radio .rdead .rh{min-height:40px}\n/* The briefing's radio block (SPEC 1.5, 3.5): p.sub.small lines; the one offer is a .ghost (46 px), full width. */\n.rbrief{display:flex;flex-direction:column;gap:6px}\n.rbrief .ghost{width:100%}\n/* The result's radio block (SPEC 6.4, 3.5): its lines, then the practice chips (min 44 px tall; Hebrew 20 px, the\n   meaning 14 px and a speaker glyph), two per row at 360 px; the box scrolls inside #ov. */\n#ov .rres{display:flex;flex-direction:column;gap:6px}\n#ov .rres .rline{font-size:15px;line-height:1.3}\n.rchips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}\n/* A chip is a 2-column grid: the Hebrew over the meaning, the speaker beside both (A-B4 fix C1). Its flex basis is\n   its one-line width (auto = max-content), at least half the row and at most all of it: two short chips share a row;\n   a chip whose Hebrew or meaning does not fit on one line in half the row takes the full row, so nothing is squeezed\n   or broken inside a word. Measured over the app's 2,500 words: no chip taller than 68 px at 320x568, no Hebrew\n   outside its chip (no single word is wider than a full row). */\n.rchip{flex:1 1 auto;min-width:calc(50% - 3px);max-width:100%;min-height:44px;display:grid;grid-template-columns:1fr auto;\n  align-items:center;justify-items:center;column-gap:6px;row-gap:0;text-align:center;\n  padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--fg);text-transform:none;letter-spacing:0}\n.rchip .rche{grid-column:1;grid-row:1;max-width:100%;font-family:var(--he,\"Frank Ruhl Libre\",serif);font-weight:700;font-size:20px;line-height:1.2;direction:rtl;white-space:normal;overflow-wrap:break-word}\n.rchip .rcm{grid-column:1;grid-row:2;max-width:100%;font:500 14px/1.2 var(--body);white-space:normal;overflow-wrap:break-word}\n/* the speaker sign with its word \"hear\" under it: one narrow column, so the Hebrew and the meaning keep their room */\n.rchip .rcs{grid-column:2;grid-row:1 / span 2;font-size:14px;line-height:1.1;display:flex;flex-direction:column;align-items:center;gap:1px}\n.rchip .rcs small{font:600 11px/1.1 var(--body)}\n@media (prefers-reduced-motion:reduce){#radio{animation:none}}\n@media (orientation:portrait) and (max-height:640px){#radio .rh{min-height:44px} #radio .rhe{font-size:22px} .rb.em{font-size:26px;padding:2px 6px} .rb.em small{margin-top:1px}}\n\n/* The fun layer's styles (notes/battle/SPEC-FUN.md 15.3, patch H15): the order's 3 points (#hqmk .mk), the combo chip\n   (#combo), the HQ meter ring around the commander portrait (#top .pw), the order lines in the radio panel, the daily\n   block and medal pips on Battle home, the capped order card and the result's sticky buttons. A new file with no TD\n   original: joined after 40-radio.css by name order. Step A-F-B5 (the first build that shows the daily block) added\n   its place at the top of the list and its pressed look. */\n#hqmk{position:absolute;inset:0;z-index:15;pointer-events:none}\n#hqmk[hidden],#combo[hidden]{display:none}\n.mk{position:absolute;width:44px;height:44px;margin:0;padding:0;border-radius:50%;border:2px solid var(--amber);\n  background:rgba(11,13,9,.78);color:var(--fg);font-size:26px;line-height:40px;text-align:center;pointer-events:auto;\n  box-shadow:0 0 0 3px rgba(11,13,9,.35);animation:mkp 1.2s ease-in-out infinite}\n@keyframes mkp{50%{box-shadow:0 0 0 7px rgba(232,177,74,.25)}}\n.mk.ok{border-color:var(--ok);background:#2f4a22;animation:none} .mk.no{border-color:var(--red);background:#4a2420;animation:none}\n.mk:disabled{opacity:1}\n.mk span{white-space:nowrap} .mk .two{font-size:15px;letter-spacing:-.5px}\n/* the word of the picture (hqWords in 61-hq.js says where it stands): a dark plate, part of the button, so a tap on the word counts too */\n.mk small{position:absolute;left:0;top:-19px;white-space:nowrap;padding:0 6px;border-radius:8px;background:rgba(11,13,9,.88);color:var(--fg);font:700 14px/17px var(--display);letter-spacing:.02em}\n.mk.ok small{background:#2f4a22} .mk.no small{background:#4a2420}\n.mk small::after{content:\"\";position:absolute;left:var(--lx,0);top:var(--ly,0);width:var(--lw,0);height:var(--lh,0);background:var(--amber)}   /* the line from a word that stands off to its own point */\n.mk.ok small::after{background:var(--ok)} .mk.no small::after{background:var(--red)}\n#stage.ord #banner,#stage.ord #tip,#stage.ord #combo{visibility:hidden}\n#combo{position:absolute;top:8px;right:8px;z-index:11;pointer-events:none;min-width:44px;height:26px;box-sizing:border-box;\n  padding:0 8px;border-radius:13px;border:1.5px solid var(--line);background:#101309d9;color:var(--fg);\n  font:700 18px/23px var(--display);text-align:center}\n#combo small{margin-left:4px;font:600 13px/1 var(--display)}\n#combo.hot{border-color:var(--amber);color:var(--amber)}\n#combo.bump{animation:cbump .16s ease-out}\n@keyframes cbump{50%{transform:scale(1.15)}}\n/* On phones up to 389 px wide the chip (up to 57 px, 8 px from the edge) lies over the end of a long banner (\"Heavy vehicle\n   stopped\" by 25 px at 320, T97, T97b). While it shows, the banner is centred in the room left of it (X69, A-F-B6). */\n@media (max-width:389px){#stage:has(#combo:not([hidden])) #banner{left:calc(50% - 32px)} #combo{padding:0 6px} #combo small{margin-left:3px}}\n/* A phone on its side (20-battle.css) draws the map 210 to 270 px wide: no room beside the chip for most banners. While it\n   shows, the banner stands below it (X75), and a tip below the banner. */\n@media (orientation:landscape) and (max-height:540px){#stage:has(#combo:not([hidden])) #banner{left:50%;top:40px} #stage:has(#combo:not([hidden])) #tip{top:78px}}\n#top .pw{position:relative;display:flex;flex:none;width:30px;height:30px} /* display:flex: the portrait inside (an <i>, sized as a flex item by 20-battle.css) keeps its 30 px box */\n#top .pwr{position:absolute;left:0;top:0;width:30px;height:30px;overflow:visible;pointer-events:none} /* the 38 px ring is painted 4 px outside the portrait's box, but its box is the portrait's own: nothing scrolls sideways (A-F-B4) */\n#top .pwr .seg{fill:none;stroke:var(--line);stroke-width:3;stroke-linecap:round}\n#top .pwr .seg.on{stroke:var(--amber)}\n#top .pw.full .pwr{animation:pwp 1s ease-in-out infinite}\n@keyframes pwp{50%{opacity:.55}}\n#top .pw.off .pwr{display:none}\n/* up to 340 px there is no room for the commander, but the tips speak of the meter around them: both stand there small as long as the meter counts (X78) */\n@media (max-width:340px){#top .pw.off{display:none} #top .mid{gap:6px} #top .wave{font-size:18px}\n  #top .pw,#top .pwr,#top .pw .post{width:18px;height:18px} #top .pw .post{display:block;border-width:1px} #top .pwr .seg{stroke-width:4}}\n#radio .rord{margin:0;align-self:center;font:600 15px/18px var(--body);color:var(--fg)}\n#radio .rhe.hq{font-size:22px;white-space:normal}\n#radio .rnote{margin:2px 0 0;font:500 13px/16px var(--body);color:var(--muted)}\n/* the daily block (\u00a71.2): the TD's .mis look (30-screens.css:18-21), amber border; not a .mis, so the TD's .mis loop never binds it (CR2) */\n.dly{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;text-align:left;background:var(--panel);color:var(--fg);\n  border:1.5px solid var(--amber);border-radius:9px;padding:10px 12px;min-height:56px}\n.dly b{font-family:var(--display);font-size:19px;font-weight:700;letter-spacing:.02em;text-transform:uppercase}\n.dly i{font-style:normal;font-family:var(--display);font-weight:600;color:var(--amber);align-self:center;text-transform:uppercase;letter-spacing:.04em}\n.dly span{grid-column:1/-1;color:var(--muted);font-size:13.5px}\n/* The daily block stays in view at the top of the mission list (X66). Battle home scrolls the next mission into the middle\n   (SPEC 1.4), which carried the block, the first thing in the list, out of view for every player with 3 to 11 missions won.\n   It sticks only where the list is tall enough to show it and the next mission clear of each other: not at 320x568, not on\n   a phone on its side. The band of the page's colour under it is the list's own 10 px gap, so no row touches it.\n   A mission reached with the keyboard is scrolled clear of the block, not under it (X68): scroll-padding-top is the tallest\n   block (86 px), its band (10 px) and the focus ring (4 px, 00-base.css), and 2 px more. */\n@media (min-height:600px){.dly{position:sticky;top:0;z-index:2;box-shadow:0 10px 0 var(--bg)} #camp .scroll{scroll-padding-top:102px}}\n/* pressed, it answers as a mission row does (50-look.css gives .mis this and has no rule for .dly); a repaint, no box changes */\n.dly{transition:transform .06s,filter .12s}\n.dly:active{transform:translateY(1px);filter:brightness(1.12)}\n.mis i .md{display:inline-flex;flex-direction:column;align-items:center;gap:1px;margin-left:6px;font-style:normal;line-height:1;vertical-align:middle}\n.mis i .md small{font:600 12px/1 var(--display);letter-spacing:.02em;color:var(--fg)}\n/* the order card under its cap (\u00a72.9, \u00a715.2): it scrolls inside #radio (SPEC's overflow-y:auto); Got it and its drain bar\n   stay on screen. The button's shadow fades the text that scrolls under it, so the last row keeps 10 px clear of it: the\n   half-strength line (AFB4-C7) and, on a right answer, the meaning. Its second shadow covers the panel's 6 px below the\n   button, where the scrolled text showed again: 14 px deep, so that its round corners (8 px) end below the panel. The\n   drain bar sticks 2 px under the button, above that shadow. The panel's bottom corners are square (40-radio.css). */\n#radio.hqc #rgot{position:sticky;bottom:0;z-index:1;margin-top:10px;box-shadow:0 -6px 6px var(--panel),0 14px 0 #20261e}\n#radio.hqc .rgbar{position:sticky;bottom:-4px;z-index:2}\n/* the result's buttons stay in view (\u00a71.5, P11): #ov scrolls (30-screens.css:48), the buttons stick to its bottom: to the\n   screen's own edge, past #ov's bottom padding, where a cut line of the result showed below the last button. Their bar is\n   opaque, so none shows through it either, and has the round corners of the box's inside: 12 px less its 1.5 px border (X69) */\n#ov .res .btns{position:sticky;bottom:calc(-16px - var(--sab));z-index:1;margin:4px -16px -18px;padding:10px 16px calc(var(--sab) + 18px);\n  background:#191d17;border-top:1px solid var(--line);border-radius:0 0 10.5px 10.5px}\n/* on a low screen (a small phone, a phone on its side) the quiet buttons stand side by side under the amber one: four rows of\n   them hid the medal, the rank and the stars (X78) */\n@media (max-height:760px){#ov .res .btns{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding-top:8px}\n  #ov .res .btns .go{grid-column:1/-1} #ov .res .btns .ghost{min-width:0;padding:4px 2px;font-size:13px;letter-spacing:0}}\n/* on its side there is width and no height: the buttons are a column of their own at the right, the result reads beside them (X78) */\n@media (orientation:landscape) and (max-height:540px){#ov .box.res{width:min(100%,640px);display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:0 14px;align-content:start}\n  #ov .box.res>*{grid-column:1;margin-top:7px} #ov .box.res>h2{margin-top:0}\n  #ov .box.res>.btns{grid-column:2;grid-row:1/span 14;align-self:start;display:flex;gap:8px;position:sticky;top:0;bottom:auto;margin:0;padding:0;background:none;border:0;border-radius:0}\n  #ov .res .btns .ghost{padding:8px 14px;font-size:inherit}}\n.hqhe{font-family:var(--he,\"Frank Ruhl Libre\",serif);font-weight:700}\n.meet.rv{border-style:dashed}\n@media (prefers-reduced-motion:reduce){.mk,#combo.bump,#top .pw.full .pwr{animation:none} .dly{transition:none} .dly:active{transform:none}}\n\n/* The look layer's styles (step G4, notes/battle/SPEC-LOOK.md): depth, light and press feedback for the screens and\n   buttons. This sheet is joined last and only repaints. No rule here gives a box another size or place: no padding,\n   border width, margin, font size or line height (battle/tests/layout.js measures the boxes). A pressed button moves\n   1 px by a transform, which changes no layout. */\n\n/* ---- buttons */\n.go{background:linear-gradient(180deg,#f4cb62 0%,#e6b545 46%,#cc992c 100%);box-shadow:inset 0 1px 0 #fff3c4b3,inset 0 -2px 0 #8d6a1acc,0 4px 12px #0008;text-shadow:0 1px 0 #ffe7a180;transition:transform .06s,filter .12s}\n.go:active{transform:translateY(1px);filter:brightness(.93)}\n.go:disabled,#go.busy{box-shadow:inset 0 1px 0 #ffffff0d;text-shadow:none;filter:none;transform:none}\n.ghost{background:linear-gradient(180deg,#2d3429,#21271f);box-shadow:inset 0 1px 0 #ffffff14,0 3px 10px #0006;transition:transform .06s,filter .12s}\n.ghost:active{transform:translateY(1px);filter:brightness(1.18)}\n.ghost.amber{background:linear-gradient(180deg,#3a3524,#2a291e);box-shadow:inset 0 1px 0 #ffe7a11f,0 0 14px #e6b54526,0 3px 10px #0006}\n.ghost:disabled{box-shadow:none;transform:none;filter:none}\n.ib{background:linear-gradient(180deg,#2d3429,#21271f);box-shadow:inset 0 1px 0 #ffffff14,0 2px 8px #0006;transition:transform .06s,filter .12s}\n.ib:active{transform:translateY(1px);filter:brightness(1.18)}\n.ib.on{box-shadow:inset 0 1px 0 #ffe7a11f,0 0 12px #e6b54533,0 2px 8px #0006}\n\n/* ---- the mission list and the briefing */\n.mis{background:linear-gradient(180deg,#293127,#1f251d);box-shadow:inset 0 1px 0 #ffffff0f,0 3px 10px #0005;transition:transform .06s,filter .12s}\n.mis:active{transform:translateY(1px);filter:brightness(1.12)}\n.mis.done{background:linear-gradient(180deg,#273526,#1e281d)}\n.mis.next{box-shadow:0 0 0 1px var(--amber) inset,0 0 18px #e6b54538,0 3px 10px #0005}\n.mis:disabled{box-shadow:none;transform:none;filter:none}\n.stars{text-shadow:0 0 8px #e6b54566}\n.stars s{text-shadow:none}\n.cmdr{background:linear-gradient(180deg,#293127,#1f251d);box-shadow:inset 0 1px 0 #ffffff0f,0 3px 10px #0005}\n.cmdr .face{box-shadow:0 0 0 2px #0b0d09,0 0 12px #5b9bf066}\n.meet{box-shadow:inset 0 1px 0 #ffffff0d,0 3px 10px #0005}\n.card{background:linear-gradient(180deg,#293127,#20261e);box-shadow:inset 0 1px 0 #ffffff12,0 2px 8px #0006}\n.card.sel{box-shadow:0 0 0 1.5px var(--amber) inset,0 0 14px #e6b54547,0 6px 14px #000a}\n.pick .card.on{background:linear-gradient(180deg,#27405f,#1f3049);box-shadow:inset 0 1px 0 #ffffff1c,0 0 12px #5b9bf04d,0 2px 8px #0006}\n.card .cost{box-shadow:0 1px 4px #0009}\n\n/* ---- the battle screen */\ncanvas#cv{box-shadow:0 0 0 1px #000a,0 0 0 3px #2b3227,0 0 0 4px #000a,0 12px 28px #000b}\n#top .pts em{text-shadow:0 0 10px #8fc46a55}\n#top .pts em.mid{text-shadow:0 0 10px #e6b54566}\n#top .pts em.low{text-shadow:0 0 12px #e0604f88}\n#banner{background:linear-gradient(180deg,#333b2ef2,#252b21f2);box-shadow:inset 0 1px 0 #ffffff17,0 6px 18px #000a}\n#banner.bad{background:linear-gradient(180deg,#bd4334f2,#93301ff2);box-shadow:inset 0 1px 0 #ffffff2e,0 0 18px #e0604f66,0 6px 18px #000a}\n#banner.good{background:linear-gradient(180deg,#467c3af2,#33602af2);box-shadow:inset 0 1px 0 #ffffff2e,0 0 18px #8fc46a59,0 6px 18px #000a}\n.sp{box-shadow:inset 0 1px 0 #ffffff12,0 2px 8px #0006}\n.sp.none{box-shadow:none}\n.sp.ready{box-shadow:inset 0 1px 0 #ffffff12,0 0 12px #8fc46a59,0 2px 8px #0006}\n.sp.armed{box-shadow:0 0 0 1.5px var(--amber) inset,0 0 14px #e6b54566,0 2px 8px #0006}\n#supply .pips b{background:linear-gradient(180deg,#f6d27a,#e6b545 55%,#c9962b)}\n#insp .ia{box-shadow:inset 0 1px 0 #ffffff12,0 2px 8px #0006}\n#insp .ia.up{background:linear-gradient(180deg,#f4cb62,#e6b545 46%,#cc992c);box-shadow:inset 0 1px 0 #fff3c4b3,inset 0 -2px 0 #8d6a1acc,0 3px 10px #0008}\n#insp .ia:disabled{box-shadow:none}\n\n/* ---- the radio: the panel and its answers (the buttons a player presses most) */\n#radio{background:linear-gradient(180deg,#2b3227,#20261e);box-shadow:0 -2px 0 var(--line),inset 0 1px 0 #ffffff12,0 -12px 28px #000a}\n.rb{background:linear-gradient(180deg,#384133,#2a3126);box-shadow:inset 0 1px 0 #ffffff1a,0 2px 0 #11150e,0 5px 12px #0008;transition:transform .06s,filter .12s}\n.rb:active{transform:translateY(1px);filter:brightness(1.15)}\n.rb.ok{background:linear-gradient(180deg,#3d5e2c,#2b4520);box-shadow:inset 0 1px 0 #ffffff24,0 0 16px #8fc46a73,0 2px 0 #11150e}\n.rb.no{background:linear-gradient(180deg,#60302a,#43211d);box-shadow:inset 0 1px 0 #ffffff1c,0 0 14px #e0604f66,0 2px 0 #11150e}\n#radio .rbar i{background:linear-gradient(90deg,#c9962b,#f6d27a);box-shadow:0 0 8px #e6b54580}\n#radio .rbar.red i{background:linear-gradient(90deg,#b8402f,#f07a68);box-shadow:0 0 8px #e0604f80}\n.rchip{background:linear-gradient(180deg,#343c2f,#2a3126);box-shadow:inset 0 1px 0 #ffffff14,0 2px 8px #0006}\n\n/* ---- the result and the other boxes over the game */\n#ov .box{background:linear-gradient(180deg,#20251df2,#171b15f2);box-shadow:inset 0 1px 0 #ffffff12,0 18px 50px #000c;animation:lookin .22s ease-out}\n@keyframes lookin{from{opacity:0}}\n#ov.win .box{border-color:#4d6b3c;box-shadow:inset 0 1px 0 #ffffff12,0 0 36px #8fc46a33,0 18px 50px #000c}\n#ov.loss .box{border-color:#6b3a33;box-shadow:inset 0 1px 0 #ffffff12,0 0 36px #e0604f33,0 18px 50px #000c}\n#ov h2.ok{text-shadow:0 0 18px #8fc46a80}\n#ov h2.bad{text-shadow:0 0 18px #e0604f80}\n#ov h2.amb{text-shadow:0 0 18px #e6b54580}\n#ov .res .stars{text-shadow:0 0 14px #e6b545a6}\n\n@media (prefers-reduced-motion:reduce){\n  #ov .box{animation:none}\n  .go,.ghost,.ib,.mis,.rb{transition:none}\n  .go:active,.ghost:active,.ib:active,.mis:active,.rb:active{transform:none}\n}\n", TD_BODY = "<div id=\"app\">\n  <section id=\"load\">\n    <h1>Southern <span>Front</span></h1>\n    <p class=\"sub\">Hold the Line</p>\n    <div class=\"bar-wrap\"><i id=\"loadbar\"></i></div>\n    <button class=\"ghost\" id=\"lclose\" style=\"margin-top:14px;min-width:160px\">Close</button> <!-- HB H10: leave while the art loads -->\n  </section>\n  <section id=\"title\" hidden></section>\n  <section id=\"camp\" hidden></section>\n  <section id=\"brief\" hidden></section>\n  <section id=\"battle\" hidden>\n    <div id=\"top\"></div>\n    <div id=\"stage\">\n      <canvas id=\"cv\"></canvas>\n      <div id=\"banner\" hidden></div>\n      <div id=\"tip\" hidden></div>\n      <div id=\"rveil\" hidden></div> <!-- HB H10: the radio veil over the map -->\n      <div id=\"hqmk\" hidden></div><div id=\"combo\" hidden role=\"img\"></div> <!-- HB H18: the 3 points of an HQ order and the combo chip (SPEC-FUN 2.3, 4) -->\n    </div>\n    <div id=\"tray\"></div>\n  </section>\n  <div id=\"ov\" hidden></div>\n</div>\n";
+const TD_CSS = ":host{all:initial;display:block;height:100%}\n/* Southern Front's look: dark olive panels, amber for what you can act on, blue for your side, red for the enemy. */\n:host{ /* HB C1 */\n  color-scheme: dark;\n  --bg:#191d17; --panel:#242a21; --panel2:#2e3529; --line:#414a3a;\n  --fg:#ece8da; --muted:#a3ab98;\n  --blue:#5b9bf0; --red:#e0604f; --amber:#e6b545; --ok:#8fc46a;\n  --display:\"Barlow Condensed\",\"Roboto Condensed\",\"Avenir Next Condensed\",\"Arial Narrow\",\"sans-serif-condensed\",Arial,sans-serif;\n  --body:\"Barlow\",system-ui,-apple-system,\"Segoe UI\",sans-serif;\n  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);\n  --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);\n}\n*,*::before,*::after{box-sizing:border-box}\n:host{display:block;height:100%} /* HB C2 */\n[hidden]{display:none!important}\n:host{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.35;overflow:hidden; /* HB C3 */\n  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;\n  -webkit-text-size-adjust:100%;text-size-adjust:100%}\n#app{height:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;position:relative; /* HB C4 */\n  padding:calc(var(--sat) + 6px) max(10px,var(--sar)) calc(var(--sab) + 6px) max(10px,var(--sal))}\nbutton{font:inherit;color:inherit;cursor:pointer;-webkit-touch-callout:none}\nbutton:focus-visible{outline:2px solid var(--amber);outline-offset:2px}\nh1,h2,h3,.disp{font-family:var(--display);text-transform:uppercase;letter-spacing:.04em;margin:0;font-weight:700}\np{margin:0}\n.sub{color:var(--muted)}\n.go{background:var(--amber);color:#1b1a12;border:0;border-radius:8px;min-height:50px;padding:10px 14px;font-family:var(--display);font-weight:700;\n  font-size:21px;letter-spacing:.08em;text-transform:uppercase}\n.go:disabled{background:var(--panel2);color:var(--muted)}\n.ghost{background:var(--panel);border:1.5px solid var(--line);border-radius:8px;min-height:46px;padding:9px 12px;font-family:var(--display);font-weight:600;\n  font-size:18px;letter-spacing:.06em;text-transform:uppercase}\n.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}\n.scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding-bottom:6px}\n.scroll>*{flex:none}\nsection{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}\n\n/* loading */\n#load{justify-content:center;align-items:center;text-align:center;gap:8px;background:#12140f url(battle/assets/title.jpg?v=44d3bbdf) center/cover no-repeat;border-radius:10px;position:relative;overflow:hidden} /* HB H3 */\n#load::before{content:\"\";position:absolute;inset:0;background:#0b0d09b8}\n#load>*{position:relative}\n#load h1{font-size:46px;line-height:.95}\n#load h1 span,#title h1 span{color:var(--amber)}\n.bar-wrap{width:200px;height:6px;background:#0008;border-radius:3px;overflow:hidden;margin-top:14px}\n.bar-wrap i{display:block;height:100%;width:0;background:var(--amber);transition:width .2s}\n\n/* ---------- battle: status strip, battlefield, hint line, specials and Start, supply, tray ---------- */\n#battle{gap:5px}\n#top{display:flex;align-items:center;gap:8px;min-height:44px;flex:none}\n#top .mid{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;min-width:0}\n#top .post{flex:none;width:30px;height:30px;border-radius:50%;background:var(--panel2) url(battle/assets/cmd.jpg?v=44d3bbdf) 0 0/200% 100%;border:1.5px solid var(--blue)} /* HB H3 */\n#top .pts{display:flex;align-items:baseline;gap:4px}\n#top .pts em{font-style:normal;font-family:var(--display);font-weight:700;font-size:24px;font-variant-numeric:tabular-nums;color:var(--ok)}\n#top .pts em.mid{color:var(--amber)} #top .pts em.low{color:var(--red)}\n#top .pts small{color:var(--muted);font-size:13px}\n#top.shake .pts{animation:shake .5s}\n@keyframes shake{20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}\n#top .wave{font-family:var(--display);font-weight:700;font-size:19px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--fg);\n  padding-left:10px;border-left:1.5px solid var(--line)}\n.ib{flex:none;width:44px;height:44px;border-radius:8px;background:var(--panel);border:1.5px solid var(--line);display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:17px;padding:0}\n.ib.on{border-color:var(--amber);color:var(--amber)}\n.ib svg{width:18px;height:18px;fill:currentColor}\n#stage{flex:1;min-height:0;position:relative;display:grid;place-items:center}\ncanvas#cv{display:block;border-radius:8px;touch-action:none;box-shadow:0 0 0 1px #0006}\n#banner{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#2a3126f0;border:1.5px solid var(--line);color:var(--fg);font-family:var(--display);\n  font-weight:700;font-size:18px;letter-spacing:.08em;text-transform:uppercase;padding:4px 14px;border-radius:6px;white-space:nowrap;pointer-events:none;box-shadow:0 4px 14px #0008;z-index:3}\n#banner.bad{background:#a8392cf0;border-color:#e0604f;color:#fff}\n#banner.good{background:#3d6e33f0;border-color:var(--ok);color:#fff}\n#tip{position:absolute;top:46px;left:50%;transform:translateX(-50%);width:max-content;max-width:min(92%,340px);background:#101309ee;border:1.5px solid var(--amber);color:var(--fg);\n  padding:8px 10px 8px 12px;border-radius:9px;display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;line-height:1.3;box-shadow:0 6px 18px #000a;z-index:4}\n#tip button{flex:none;min-height:44px;min-width:44px;margin:-4px 0;background:transparent;border:1px solid var(--line);border-radius:6px;color:var(--muted);font-size:13px;padding:0 8px}\n#info{flex:none;height:18px;font-size:13px;line-height:18px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}\n/* tray */\n#tray{display:flex;flex-direction:column;gap:5px;flex:none}\n#cmdrow{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:6px}\n.sp{position:relative;overflow:hidden;min-height:48px;height:48px;background:#1d221a;border:1.5px solid var(--line);border-radius:8px;padding:0 8px 5px;display:flex;align-items:flex-end;\n  font-family:var(--display);font-weight:700;font-size:clamp(12.5px,3.7vw,15px);letter-spacing:.02em;text-transform:uppercase;line-height:1;text-align:left;touch-action:none;min-width:0;color:#fff}\n.sp.none{background:transparent;border:1.5px dashed #2f362b}\n.sp .sa{position:absolute;inset:0;z-index:0;opacity:.75}\n.sp .sa .ai{position:absolute;left:0;top:50%;width:100%;aspect-ratio:16/9;transform:translateY(-50%);background-repeat:no-repeat}\n.sp::after{content:\"\";position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,#0b0d09e0 18%,#0b0d0930 70%)}\n.sp .sn{position:relative;z-index:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000}\n.sp i{position:absolute;inset:0;z-index:3;background:#000b;transform-origin:right;pointer-events:none}\n.sp.ready{border-color:var(--ok)}\n.sp.armed{border-color:var(--amber);color:var(--amber);box-shadow:0 0 0 1.5px var(--amber) inset}\n.card .art .ai,.meet .art .ai,#ghost .ai{position:absolute;top:0;left:50%;height:100%;aspect-ratio:16/9;transform:translateX(-50%);background-repeat:no-repeat}\n#go{min-height:48px;font-size:19px;border-radius:8px;padding:6px 8px}\n#go.busy{background:var(--panel2);color:var(--muted)}\n#go:disabled{opacity:1}\n#supply{display:flex;align-items:center;gap:8px;min-height:20px}\n#supply .n{font-family:var(--display);font-size:22px;font-weight:700;color:var(--amber);min-width:24px;text-align:center;font-variant-numeric:tabular-nums;line-height:1}\n#supply .pips{flex:1;height:10px;background:var(--panel);border-radius:5px;overflow:hidden;position:relative}\n#supply .pips b{position:absolute;inset:0 auto 0 0;background:var(--amber);border-radius:5px;transition:width .15s linear}\n#supply .pips::after{content:\"\";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),var(--bg) calc(10% - 2px) 10%)}\n#supply.full .pips b{box-shadow:0 0 8px var(--amber)}\n#hand{display:grid;gap:5px;min-height:56px}\n.card{position:relative;background:var(--panel);border:1.5px solid var(--line);border-radius:7px;padding:3px 3px 5px;text-align:left;display:flex;flex-direction:column;gap:2px;min-width:0;touch-action:none;\n  transition:transform .12s}\n.card .art{display:block;position:relative;overflow:hidden;width:100%;aspect-ratio:16/10;border-radius:4px;background:#0003}\n.card .nm{font-family:var(--display);font-size:clamp(10px,3vw,13px);line-height:1.05;font-weight:600;text-transform:uppercase;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.card .cost{position:absolute;top:-1px;right:-1px;z-index:2;background:var(--amber);color:#1b1a12;font-family:var(--display);font-weight:700;font-size:15px;min-width:20px;height:20px;border-radius:0 6px 0 6px;display:grid;place-items:center;padding:0 4px}\n.card.poor .art,.card.poor .nm{opacity:.5}\n.card.poor .cost{background:var(--panel2);color:var(--muted)}\n.card.sel{border-color:var(--amber);box-shadow:0 0 0 1.5px var(--amber) inset;transform:translateY(-4px)}\n#hand .card::after{content:\"\";position:absolute;left:0;bottom:0;height:3px;width:calc(var(--f,1)*100%);background:var(--amber);border-radius:0 0 0 6px}\n#ghost{position:fixed;z-index:50;width:76px;aspect-ratio:16/10;border:2px solid var(--amber);border-radius:7px;overflow:hidden;transform:translate(-50%,-125%);pointer-events:none;box-shadow:0 6px 16px #000a;background:#0006}\n/* the inspect bar: replaces the cards while something is selected */\n#insp{display:flex;gap:6px;align-items:stretch}\n#insp .who{flex:1.05;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px}\n#insp .who b{font-family:var(--display);font-size:17px;text-transform:uppercase;letter-spacing:.03em;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n#insp .hb{height:7px;background:var(--panel);border-radius:4px;overflow:hidden}\n#insp .hb b{display:block;height:100%;background:var(--ok);border-radius:4px}\n#insp .hb b.mid{background:var(--amber)} #insp .hb b.low{background:var(--red)}\n#insp .who .row{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;white-space:nowrap}\n#insp .hpt{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}\n#insp .acts{flex:2.3;display:flex;gap:5px;min-width:0}\n#insp .ia{flex:1;min-width:0;min-height:52px;border-radius:8px;background:var(--panel2);border:1.5px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 3px;line-height:1.05}\n#insp .ia b{font-family:var(--display);font-size:15px;text-transform:uppercase;letter-spacing:.02em;text-align:center}\n#insp .ia small{font-size:11.5px;color:var(--muted);text-align:center}\n#insp .ia.up{background:var(--amber);border-color:var(--amber);color:#1b1a12}\n#insp .ia.up small{color:#3b3420}\n#insp .ia:disabled{background:var(--panel);border-color:var(--line);color:var(--muted)}\n#insp .ia:disabled small{color:#6f7768}\n#insp .ia.off{flex:1.3}\n#insp .note{flex:2;color:var(--muted);font-size:13px;align-self:center}\n#insp .x{flex:none;width:44px;min-height:52px;border-radius:8px;background:var(--panel);border:1.5px solid var(--line);font-size:18px;padding:0}\n.stars{color:var(--amber);letter-spacing:.06em;font-size:13px}\n.stars s{text-decoration:none;color:#4a5242}\n.tuthl{animation:hl 1s ease-in-out infinite;position:relative;z-index:3}\n@keyframes hl{50%{box-shadow:0 0 0 3px var(--amber),0 0 16px var(--amber)}}\n/* the narrowest phones: the portrait icon makes room for \"Wave 10/10\"; inspect-bar labels get the button's full width */\n@media (max-width:340px){#top .post{display:none}}\n@media (max-width:370px){#insp .ia{padding:4px 1px} #insp .ia b{font-size:12px;letter-spacing:0}}\n@media (orientation:portrait) and (max-height:640px) and (max-width:340px){#info{max-width:calc(100% + 12px);padding:0 6px}}\n/* short phones (an iPhone SE in Safari): the hint line floats on the map's bottom edge, the action row is 44 px and the cards are flatter */\n@media (orientation:portrait) and (max-height:640px){\n  .sp,#go{height:44px;min-height:44px} #insp .ia,#insp .x{min-height:44px}\n  #hand{min-height:46px}\n  #hand .card .art{aspect-ratio:2/1;max-height:30px}\n  #hand .card .art .ai{top:50%;width:100%;height:auto;transform:translate(-50%,-50%)}\n  #tray{position:relative}\n  #info{position:absolute;left:50%;bottom:calc(100% + 9px);transform:translateX(-50%);max-width:calc(100% + 16px);padding:0 8px;border-radius:9px;background:#0b0d09d0;pointer-events:none;z-index:2}\n  #info:empty{display:none}\n}\n/* a phone on its side: the map at full height on the left, the strip and the tray on the right */\n@media (orientation:landscape) and (max-height:540px){\n  #app:has(> #battle:not([hidden])){max-width:none}\n  #battle{display:grid;grid-template-columns:minmax(min(70vh,calc(100% - 330px)),1fr) minmax(320px,380px);grid-template-rows:auto minmax(0,1fr);grid-template-areas:\"stage top\" \"stage tray\";column-gap:10px}\n  #top{grid-area:top} #stage{grid-area:stage} #tray{grid-area:tray;align-self:end}\n}\n\n/* ---------- title, mission list, briefing, overlays ---------- */\n#title{justify-content:space-between;background:#12140f url(battle/assets/title.jpg?v=44d3bbdf) center/cover no-repeat;border-radius:10px;padding:22px 16px 16px;position:relative;overflow:hidden} /* HB H3 */\n#title::before{content:\"\";position:absolute;inset:0;background:linear-gradient(#0b0d09c0,#0b0d0900 36%,#0b0d0900 56%,#0b0d09e6);pointer-events:none}\n#title>*{position:relative}\n#title h1{font-size:50px;line-height:.92}\n#title .tag{font-size:17px;color:#e2dccb;margin-top:6px}\n#title .tb{display:flex;flex-direction:column;gap:9px}\n#title .ghost{background:#191d17d8}\n.ghost.amber{color:var(--amber);border-color:var(--amber);background:var(--panel2)}\n.ghost small,.go small{display:block;font-family:var(--body);font-size:12px;letter-spacing:0;text-transform:none;font-weight:500;color:var(--muted)}\n.ghost:disabled{opacity:.6}\n.mh{flex:none;border-radius:10px;padding:14px 14px 12px;background:linear-gradient(90deg,#191d17f5 40%,#191d1780),#191d17 url(battle/assets/banner.jpg?v=44d3bbdf) right center/cover} /* HB H3 */\n.mh h1{font-size:28px;line-height:1}\n.mh h1 span{color:var(--amber)}\n.mh .sub{margin-top:4px;font-size:14px}\n.ch{font-size:16px;color:var(--amber);margin:6px 2px 0;display:flex;justify-content:space-between;align-items:baseline}\n.ch small{font-family:var(--body);text-transform:none;letter-spacing:0;color:var(--muted);font-size:13px;font-weight:500}\n.mis{display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:left;background:var(--panel);border:1.5px solid var(--line);border-radius:9px;padding:10px 12px;min-height:56px}\n.mis b{font-family:var(--display);font-size:19px;font-weight:700;letter-spacing:.02em;text-transform:uppercase}\n.mis i{font-style:normal;font-family:var(--display);font-weight:600;color:var(--amber);align-self:center;text-transform:uppercase;letter-spacing:.04em}\n.mis span{grid-column:1/-1;color:var(--muted);font-size:13.5px}\n.mis span.stars{grid-column:auto;color:var(--amber);font-size:15px}\n.mis.done{border-color:#4d6b3c}\n.mis.next{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber) inset}\n.mis:disabled{opacity:.5}\n.foot{flex:none;display:flex;gap:8px}\n.foot>*{flex:1}\n.foot .go{flex:2}\n.cmdr{display:flex;gap:12px;align-items:center;background:var(--panel);border:1.5px solid var(--line);border-radius:9px;padding:10px}\n.cmdr .face{flex:none;width:58px;height:58px;border-radius:50%;background:#000 url(battle/assets/cmd.jpg?v=44d3bbdf) 0 0/200% 100%;border:2px solid var(--blue)} /* HB H3 */\n.cmdr p{font-size:15.5px;line-height:1.35}\n.meet{display:flex;gap:10px;align-items:center;background:#2c2220;border:1.5px solid #6b3a33;border-radius:9px;padding:8px}\n.meet .art{flex:none;position:relative;overflow:hidden;width:84px;aspect-ratio:16/9;border-radius:5px}\n.meet p{font-size:14.5px}\n.meet b{color:#ff9c8c;font-family:var(--display);text-transform:uppercase;letter-spacing:.04em}\n.meet.rew{background:#22301f;border-color:#4d6b3c}\n.meet.rew b{color:var(--ok)}\n.pick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}\n.pick.sp2{grid-template-columns:repeat(4,1fr)}\n.pick .card{min-height:70px}\n.pick .card.on{border-color:var(--blue);background:#22344d}\n.pick .card:disabled{opacity:1}\n.pick .card.spc .nm{white-space:normal;font-size:12.5px}\n.small{font-size:13px}\n.bnote{flex:none;text-align:center}\n/* overlays */\n/* the box is centred by its auto margins, so a box taller than the screen starts at the top and scrolls */\n#ov{position:absolute;inset:0;z-index:40;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;overscroll-behavior:contain;padding:calc(var(--sat) + 16px) 16px calc(var(--sab) + 16px);background:#0b0d09c4}\n#ov.win{background:linear-gradient(#0d100b70,#0d100bd0),#0d100b url(battle/assets/res_win.jpg?v=44d3bbdf) center/cover} /* HB H3 */\n#ov.loss{background:linear-gradient(#0d100b70,#0d100bd0),#0d100b url(battle/assets/res_loss.jpg?v=44d3bbdf) center/cover} /* HB H3 */\n#ov .box{width:min(100%,360px);margin:auto;display:flex;flex-direction:column;gap:10px;background:#191d17e8;border:1.5px solid var(--line);border-radius:12px;padding:18px 16px;text-align:center}\n#ov h2{font-size:38px;line-height:1}\n#ov h2.ok{color:var(--ok)} #ov h2.bad{color:var(--red)} #ov h2.amb{color:var(--amber)}\n#ov .res .stars{font-size:34px;letter-spacing:.1em}\n#ov .res p{font-size:16px}\n#ov .btns{display:flex;flex-direction:column;gap:8px;margin-top:4px}\n#ov .meet{text-align:left}\n\n/* The radio panel (notes/battle/SPEC.md 3.1, H12): absolutely placed inside #tray, so the canvas and every other box\n   keep their place; the veil covers #stage. Sizes at the phone sizes: SPEC 3.2; heights by state: SPEC 3.3. The bottom\n   corners are square: at round ones the amber edges of the tray's cards showed (X69 for the order card, X75 for every panel). */\n#tray{position:relative}\n#tray.rad #info{visibility:hidden}\n#rveil{position:absolute;inset:0;background:rgba(11,13,9,.2);z-index:10}\n#rveil[hidden],#radio[hidden]{display:none}\n#radio{position:absolute;left:0;right:0;bottom:0;min-height:100%;max-height:calc(100% + 45vh);overflow-y:auto;\n  z-index:20;display:flex;flex-direction:column;box-sizing:border-box;padding:6px 8px;border:0;border-radius:10px 10px 0 0;\n  background:var(--panel);box-shadow:0 -2px 0 var(--line);color:var(--fg);animation:rin .12s ease-out}\n@keyframes rin{from{transform:translateY(12px);opacity:0}}\n#radio .rintro{margin:0 0 4px;font:500 13px/16px var(--body);color:var(--muted)}\n#radio .rh{display:flex;align-items:center;gap:8px;min-height:56px}\n#radio .rq{flex:1;min-width:0;font:600 15px/1.2 var(--body)}\n#radio .rhe{font-family:var(--he,\"Frank Ruhl Libre\",serif);font-weight:700;font-size:26px;line-height:1.2;direction:rtl;white-space:nowrap}\n#radio .rtr{font:500 13px/16px var(--body);color:var(--muted)}\n#radio .rmean{font:700 18px/1.2 var(--body)}\n#rrep{flex:none;width:44px;height:44px}\n#radio .rt{height:16px;display:flex;align-items:center}\n#radio .rbar{flex:1;height:4px;background:var(--line);border-radius:2px;overflow:hidden}\n#radio .rbar i{display:block;height:100%;background:var(--amber)}\n#radio .rbar.red i{background:var(--red)}\n#radio .rs{font:600 13px/16px var(--body)}\n#radio .ra{flex:1 0 50px;display:flex;gap:6px}\n.rb{flex:1 1 0;min-width:0;min-height:50px;padding:4px 6px;border-radius:8px;border:1px solid var(--line);\n  background:var(--panel2);color:var(--fg);font:600 15px/1.15 var(--body);text-transform:none;letter-spacing:0;\n  overflow-wrap:normal;word-break:normal;white-space:normal}\n.rb.sm{font-size:13px}\n.rb.em{font-size:34px;line-height:1}\n/* the English word under a picture: a picture never stands alone */\n.rb small{display:block;margin-top:2px;font:600 13px/1.1 var(--body)} .rb.sm small{font-size:11px}\n.rb.ok{background:#2f4a22;border-color:var(--ok)} .rb.no{background:#4a2420;border-color:var(--red)}\n#rgot{min-height:44px;width:100%}\n/* The memory card (SPEC 2.8, A-B3): row 2 \"tr \u00b7 meaning\" 14 px, row 3 the hook 13 px with its hot parts bold amber,\n   row 4 Got it (44 px, full width) with a 2 px drain bar. The panel grows upward (SPEC 3.3). */\n#radio .rcard{display:flex;flex-direction:column}\n#radio .rtm{margin:2px 0 0;font:500 14px/18px var(--body)}\n#radio .rhook{margin:2px 0 4px;font:400 13px/16px var(--body);color:var(--muted)}\n#radio .rhook .hot{font-weight:700;color:var(--amber)}\n#rgot{padding:4px 14px;font-size:18px}\n#radio .rgbar{height:2px;margin-top:2px;background:var(--line);border-radius:1px;overflow:hidden}\n#radio .rgbar i{display:block;height:100%;background:var(--amber)}\n/* Answer labels sit in an inner block span, so the fit rule (SPEC 3.4) can count their lines (height / font size). */\n.rb>span{display:block}\n/* The voice-dead card (SPEC 2.11): the status line, the Hebrew, \"tr \u00b7 meaning\", Got it (about 130 px, SPEC 3.3). */\n#radio .rdead .rs{margin:0 0 2px}\n#radio .rdead .rh{min-height:40px}\n/* The briefing's radio block (SPEC 1.5, 3.5): p.sub.small lines; the one offer is a .ghost (46 px), full width. */\n.rbrief{display:flex;flex-direction:column;gap:6px}\n.rbrief .ghost{width:100%}\n/* The result's radio block (SPEC 6.4, 3.5): its lines, then the practice chips (min 44 px tall; Hebrew 20 px, the\n   meaning 14 px and a speaker glyph), two per row at 360 px; the box scrolls inside #ov. */\n#ov .rres{display:flex;flex-direction:column;gap:6px}\n#ov .rres .rline{font-size:15px;line-height:1.3}\n.rchips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}\n/* A chip is a 2-column grid: the Hebrew over the meaning, the speaker beside both (A-B4 fix C1). Its flex basis is\n   its one-line width (auto = max-content), at least half the row and at most all of it: two short chips share a row;\n   a chip whose Hebrew or meaning does not fit on one line in half the row takes the full row, so nothing is squeezed\n   or broken inside a word. Measured over the app's 2,500 words: no chip taller than 68 px at 320x568, no Hebrew\n   outside its chip (no single word is wider than a full row). */\n.rchip{flex:1 1 auto;min-width:calc(50% - 3px);max-width:100%;min-height:44px;display:grid;grid-template-columns:1fr auto;\n  align-items:center;justify-items:center;column-gap:6px;row-gap:0;text-align:center;\n  padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--fg);text-transform:none;letter-spacing:0}\n.rchip .rche{grid-column:1;grid-row:1;max-width:100%;font-family:var(--he,\"Frank Ruhl Libre\",serif);font-weight:700;font-size:20px;line-height:1.2;direction:rtl;white-space:normal;overflow-wrap:break-word}\n.rchip .rcm{grid-column:1;grid-row:2;max-width:100%;font:500 14px/1.2 var(--body);white-space:normal;overflow-wrap:break-word}\n/* the speaker sign with its word \"hear\" under it: one narrow column, so the Hebrew and the meaning keep their room */\n.rchip .rcs{grid-column:2;grid-row:1 / span 2;font-size:14px;line-height:1.1;display:flex;flex-direction:column;align-items:center;gap:1px}\n.rchip .rcs small{font:600 11px/1.1 var(--body)}\n@media (prefers-reduced-motion:reduce){#radio{animation:none}}\n@media (orientation:portrait) and (max-height:640px){#radio .rh{min-height:44px} #radio .rhe{font-size:22px} .rb.em{font-size:26px;padding:2px 6px} .rb.em small{margin-top:1px}}\n\n/* The fun layer's styles (notes/battle/SPEC-FUN.md 15.3, patch H15): the order's 3 points (#hqmk .mk), the combo chip\n   (#combo), the HQ meter ring around the commander portrait (#top .pw), the order lines in the radio panel, the daily\n   block and medal pips on Battle home, the capped order card and the result's sticky buttons. A new file with no TD\n   original: joined after 40-radio.css by name order. Step A-F-B5 (the first build that shows the daily block) added\n   its place at the top of the list and its pressed look. */\n#hqmk{position:absolute;inset:0;z-index:15;pointer-events:none}\n#hqmk[hidden],#combo[hidden]{display:none}\n.mk{position:absolute;width:44px;height:44px;margin:0;padding:0;border-radius:50%;border:2px solid var(--amber);\n  background:rgba(11,13,9,.78);color:var(--fg);font-size:26px;line-height:40px;text-align:center;pointer-events:auto;\n  box-shadow:0 0 0 3px rgba(11,13,9,.35);animation:mkp 1.2s ease-in-out infinite}\n@keyframes mkp{50%{box-shadow:0 0 0 7px rgba(232,177,74,.25)}}\n.mk.ok{border-color:var(--ok);background:#2f4a22;animation:none} .mk.no{border-color:var(--red);background:#4a2420;animation:none}\n.mk:disabled{opacity:1}\n.mk span{white-space:nowrap} .mk .two{font-size:15px;letter-spacing:-.5px}\n/* the word of the picture (hqWords in 61-hq.js says where it stands): a dark plate, part of the button, so a tap on the word counts too */\n.mk small{position:absolute;left:0;top:-19px;white-space:nowrap;padding:0 6px;border-radius:8px;background:rgba(11,13,9,.88);color:var(--fg);font:700 14px/17px var(--display);letter-spacing:.02em}\n.mk.ok small{background:#2f4a22} .mk.no small{background:#4a2420}\n.mk small::after{content:\"\";position:absolute;left:var(--lx,0);top:var(--ly,0);width:var(--lw,0);height:var(--lh,0);background:var(--amber)}   /* the line from a word that stands off to its own point */\n.mk.ok small::after{background:var(--ok)} .mk.no small::after{background:var(--red)}\n#stage.ord #banner,#stage.ord #tip,#stage.ord #combo{visibility:hidden}\n#combo{position:absolute;top:8px;right:8px;z-index:11;min-width:44px;height:26px;box-sizing:border-box;\n  padding:0 8px;border-radius:13px;border:1.5px solid var(--line);background:#101309d9;color:var(--fg);\n  font:700 18px/23px var(--display);text-align:center}\n#combo .he{font-size:13px;font-weight:600;line-height:0} #combo .he bdi{font-size:18px}   /* \"5 in a row\" in Hebrew */\n#combo.hot{border-color:var(--amber);color:var(--amber)}\n#combo::before{content:\"\";position:absolute;inset:-8px 0 -10px -8px}   /* 44 px high for a finger: a tap says what the chip means; nothing to the right, where the bump would push it past the edge */\n#combo.bump{animation:cbump .16s ease-out}\n@keyframes cbump{50%{transform:scale(1.15)}}\n/* On phones up to 389 px wide the chip (up to 57 px, 8 px from the edge) lies over the end of a long banner (\"Heavy vehicle\n   stopped\" by 25 px at 320, T97, T97b). While it shows, the banner is centred in the room left of it (X69, A-F-B6). */\n@media (max-width:389px){#stage:has(#combo:not([hidden])) #banner{left:calc(50% - 32px)} #combo{padding:0 6px}}\n/* A phone on its side (20-battle.css) draws the map 210 to 270 px wide: no room beside the chip for most banners. While it\n   shows, the banner stands below it (X75), and a tip below the banner. */\n@media (orientation:landscape) and (max-height:540px){#stage:has(#combo:not([hidden])) #banner{left:50%;top:40px} #stage:has(#combo:not([hidden])) #tip{top:78px}}\n#top .pw{position:relative;display:flex;flex:none;width:30px;height:30px} /* display:flex: the portrait inside (an <i>, sized as a flex item by 20-battle.css) keeps its 30 px box */\n#top .pwr{position:absolute;left:0;top:0;width:30px;height:30px;overflow:visible;pointer-events:none} /* the 38 px ring is painted 4 px outside the portrait's box, but its box is the portrait's own: nothing scrolls sideways (A-F-B4) */\n#top .pwr .seg{fill:none;stroke:var(--line);stroke-width:3;stroke-linecap:round}\n#top .pwr .seg.on{stroke:var(--amber)}\n#top .pw.full .pwr{animation:pwp 1s ease-in-out infinite}\n@keyframes pwp{50%{opacity:.55}}\n#top .pw.off .pwr{display:none}\n/* up to 340 px there is no room for the commander, but the tips speak of the meter around them: both stand there small as long as the meter counts (X78) */\n@media (max-width:340px){#top .pw.off{display:none} #top .mid{gap:6px} #top .wave{font-size:18px}\n  #top .pw,#top .pwr,#top .pw .post{width:18px;height:18px} #top .pw .post{display:block;border-width:1px} #top .pwr .seg{stroke-width:4}}\n#radio .rord{margin:0;align-self:center;font:600 15px/18px var(--body);color:var(--fg)}\n#radio .rhe.hq{font-size:22px;white-space:normal}\n#radio .rnote{margin:2px 0 0;font:500 13px/16px var(--body);color:var(--muted)}\n/* the daily block (\u00a71.2): the TD's .mis look (30-screens.css:18-21), amber border; not a .mis, so the TD's .mis loop never binds it (CR2) */\n.dly{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;text-align:left;background:var(--panel);color:var(--fg);\n  border:1.5px solid var(--amber);border-radius:9px;padding:10px 12px;min-height:56px}\n.dly b{font-family:var(--display);font-size:19px;font-weight:700;letter-spacing:.02em;text-transform:uppercase}\n.dly i{font-style:normal;font-family:var(--display);font-weight:600;color:var(--amber);align-self:center;text-transform:uppercase;letter-spacing:.04em}\n.dly>span{grid-column:1/-1;color:var(--muted);font-size:13.5px}\n/* The daily block stays in view at the top of the mission list (X66). Battle home scrolls the next mission into the middle\n   (SPEC 1.4), which carried the block, the first thing in the list, out of view for every player with 3 to 11 missions won.\n   It sticks only where the list is tall enough to show it and the next mission clear of each other: not at 320x568, not on\n   a phone on its side. The band of the page's colour under it is the list's own 10 px gap, so no row touches it.\n   A mission reached with the keyboard is scrolled clear of the block, not under it (X68): scroll-padding-top is the tallest\n   block (Hebrew with its English: 100 px; 135 px where a run of days takes a second row, up to 400 px wide), its band (10 px)\n   and the focus ring (4 px, 00-base.css), and 2 px more. */\n@media (min-height:600px){.dly{position:sticky;top:0;z-index:2;box-shadow:0 10px 0 var(--bg)} #camp .scroll{scroll-padding-top:116px}}\n@media (min-height:600px) and (max-width:400px){#camp .scroll{scroll-padding-top:151px}}\n/* pressed, it answers as a mission row does (50-look.css gives .mis this and has no rule for .dly); a repaint, no box changes */\n.dly{transition:transform .06s,filter .12s}\n.dly:active{transform:translateY(1px);filter:brightness(1.12)}\n.mis i .md{display:inline-flex;flex-direction:column;align-items:center;gap:1px;margin-left:6px;font-style:normal;line-height:1;vertical-align:middle}\n.mis i .md small{font:600 12px/1 var(--display);letter-spacing:.02em;color:var(--fg)}\n/* the order card under its cap (\u00a72.9, \u00a715.2): it scrolls inside #radio (SPEC's overflow-y:auto); Got it and its drain bar\n   stay on screen. The button's shadow fades the text that scrolls under it, so the last row keeps 10 px clear of it: the\n   half-strength line (AFB4-C7) and, on a right answer, the meaning. Its second shadow covers the panel's 6 px below the\n   button, where the scrolled text showed again: 14 px deep, so that its round corners (8 px) end below the panel. The\n   drain bar sticks 2 px under the button, above that shadow. The panel's bottom corners are square (40-radio.css). */\n#radio.hqc #rgot{position:sticky;bottom:0;z-index:1;margin-top:10px;box-shadow:0 -6px 6px var(--panel),0 14px 0 #20261e}\n#radio.hqc .rgbar{position:sticky;bottom:-4px;z-index:2}\n/* the result's buttons stay in view (\u00a71.5, P11): #ov scrolls (30-screens.css:48), the buttons stick to its bottom: to the\n   screen's own edge, past #ov's bottom padding, where a cut line of the result showed below the last button. Their bar is\n   opaque, so none shows through it either, and has the round corners of the box's inside: 12 px less its 1.5 px border (X69) */\n#ov .res .btns{position:sticky;bottom:calc(-16px - var(--sab));z-index:1;margin:4px -16px -18px;padding:10px 16px calc(var(--sab) + 18px);\n  background:#191d17;border-top:1px solid var(--line);border-radius:0 0 10.5px 10.5px}\n/* on a low screen (a small phone, a phone on its side) the quiet buttons stand side by side under the amber one: four rows of\n   them hid the medal, the rank and the stars (X78) */\n@media (max-height:760px){#ov .res .btns{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding-top:8px}\n  #ov .res .btns .go{grid-column:1/-1} #ov .res .btns .ghost{min-width:0;padding:4px 2px;font-size:13px;letter-spacing:0}}\n/* on its side there is width and no height: the buttons are a column of their own at the right, the result reads beside them (X78) */\n@media (orientation:landscape) and (max-height:540px){#ov .box.res{width:min(100%,640px);display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:0 14px;align-content:start}\n  #ov .box.res>*{grid-column:1;margin-top:7px} #ov .box.res>h2{margin-top:0}\n  #ov .box.res>.btns{grid-column:2;grid-row:1/span 14;align-self:start;display:flex;gap:8px;position:sticky;top:0;bottom:auto;margin:0;padding:0;background:none;border:0;border-radius:0}\n  #ov .res .btns .ghost{padding:8px 14px;font-size:inherit}}\n.meet.rv{border-style:dashed}\n@media (prefers-reduced-motion:reduce){.mk,#combo.bump,#top .pw.full .pwr{animation:none} .dly{transition:none} .dly:active{transform:none}}\n\n/* Hebrew-first Battle (notes/battle/SPEC-HEB.md \u00a7L8). Copied verbatim to battle/src/css/45-heb.css (loaded after\n   40-radio.css). Measured by notes/battle/heb/shots.js at 360x640, 375x667, 390x844 and 430x932. */\n:host{--heb:\"Rubik\",\"Barlow\",system-ui,-apple-system,\"Segoe UI\",sans-serif;--hew:\"Frank Ruhl Libre\",\"Rubik\",serif}\n/* one Hebrew phrase = one span with dir=\"rtl\" (UA style: unicode-bidi isolate); numbers inside it are <bdi> */\n.he{font-family:var(--heb);font-weight:500;letter-spacing:0;text-transform:none;font-synthesis:none;font-variant-numeric:normal}\nh1 .he,h2 .he,b .he,strong .he,button .he,#banner .he,#wv .he,.nm .he,.sn .he,.mis i .he,#tip .he,.rq .he{font-weight:600}\n.he bdi{font-family:var(--display);font-weight:700;letter-spacing:0;font-variant-numeric:tabular-nums}\np .he bdi,.gl bdi,.rs .he bdi{font-family:var(--body);font-weight:600}\n/* the English gloss under (block) or after (.i) the Hebrew; data-l: 0 full, 1 fading, 2 faint (\u00a7L4.1) */\n.gl{display:block;font:500 12px/14px var(--body);letter-spacing:0;text-transform:none;color:var(--muted);white-space:normal}\n.gl.i{display:inline;font-size:inherit;line-height:inherit;white-space:inherit}\n.gl[data-l=\"1\"]{opacity:.55}\n.gl[data-l=\"2\"]{opacity:.3}\np .gl,.cmdr .gl,.meet .gl,#tip .gl,.rbrief .gl{font-size:13px;line-height:17px}\n#go .gl,.mis i .gl,#banner .gl,.rq .gl{font-size:10.5px;line-height:12px}\n.go:not(.busy):not(:disabled) .gl{color:#3b3420}\n#banner .gl{color:#e2dccb;font-weight:500}\n#banner .he{font-size:19px;line-height:24px}\n/* a banner has two rows now, the Hebrew and its English: the tip stands below both (T112) */\n#tip{top:58px}\n@media (max-width:350px) and (orientation:portrait){#banner:has(.gl){top:3px;padding-top:2px;padding-bottom:2px}}   /* clear of the heavy vehicle's arrow on the smallest phones (T87) */\n@media (orientation:landscape) and (max-height:540px){#stage:has(#combo:not([hidden])) #tip{top:90px}}\n/* tight boxes keep their TD height: the Hebrew line may not grow them (line-height 0: the strut alone sets the line; the\n   ink of the points may pass the line box, so these two boxes stop clipping; every name fits its card, T-HEB-2) */\n.card .nm .he,.sp .sn .he{font-size:1.06em;line-height:0}\n.card .nm,.sp .sn{overflow:visible}\n#top .pts{flex-direction:row-reverse}   /* \"20 \u05e0\u05b0\u05e7\u05d5\u05bc\u05d3\u05bc\u05d5\u05b9\u05ea\" reads number first, right to left */\n#top .wave .he{font-size:18px}\n#go .he{display:block;line-height:22px}\n#go .he[data-k=\"nextwave\"],#go .he[data-k=\"held\"]{font-size:15px;white-space:nowrap}   /* the two longest: on two lines the first made the tray taller and the map jumped between the waves */\n@media (max-width:350px),(max-height:350px){#go .he[data-k=\"nextwave\"],#go .he[data-k=\"held\"]{font-size:13px}}\n#go .he,#go .gl,#go bdi{pointer-events:none}   /* the countdown re-renders them each second: a press lands on the button (\u00a7L4.4) */\n#insp .who b .he{line-height:17px}\n#insp .who b{padding-bottom:3px;margin-bottom:-3px}   /* this box cuts off what is too wide; the points under the letters stay whole */\n#insp .ia b .he{line-height:15px}\n#info .gl.i{color:var(--muted)}\n#info .he{font-weight:600;color:var(--fg)}\n/* a long line there (an enemy's name and what it does) takes two rows, over the map's edge: nothing is cut off, and the map stays where it is */\n#info.long{height:36px;margin-top:-18px;white-space:normal;position:relative;z-index:2;border-radius:9px;background:#0b0d09e6;pointer-events:none}\n@media (orientation:portrait) and (max-height:640px){#info.long{position:absolute;margin-top:0;width:calc(100% + 16px);max-width:none}}\n/* the radio in Hebrew (\u00a7L6) */\n#radio .rq .he{font-size:17px;line-height:22px}\n.rb.hw{font:700 20px/25px var(--hew);direction:rtl;unicode-bidi:isolate;text-transform:none;letter-spacing:0}\n.rb.hw.sm{font-size:16px;line-height:20px}\n#radio .rs .gl.i{font-weight:500;color:var(--muted)}\n/* while a call is open no gloss outside the radio panel shows, and no peek: a game word may be the asked word (\u00a7L6.8) */\n#app.hcall .gl,#app.hcall #peek{visibility:hidden}\n#app.hcall #radio .gl{visibility:visible}\n#app.hcall .he.ask{visibility:hidden}   /* the asked word, wherever it shows outside the radio: top bar, banner (\u00a7L6.8) */\n/* meaning on demand (\u00a7L4.4): no selection, no callout, no double-tap zoom on anything that peeks */\n[data-k],button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}\n/* a hold: hehold on the pressed thing is the clock (58-heb.js waits for its end), hebar draws the bar on a layer of its own, so the button keeps its colours */\n.hold{animation:hehold .45s linear forwards}\n@keyframes hehold{from{--hh:0}to{--hh:1}}\nbutton.hold:not(.dly){position:relative}   /* the bar's frame; the daily block has its own place already (sticky) and must keep it */\nbutton.hold:not(:disabled)::after{content:\"\";position:absolute;left:6px;right:6px;bottom:2px;height:3px;border-radius:2px;background:var(--amber);transform-origin:0 50%;\n  pointer-events:none;animation:hebar .45s linear forwards}\n@keyframes hebar{from{transform:scaleX(0)}to{transform:scaleX(1)}}\n.go.hold:not(:disabled)::after,#insp .ia.up.hold:not(:disabled)::after{background:#1b1a12}   /* gold buttons: the bar in their text colour */\n#peek{position:absolute;z-index:40;max-width:min(300px,calc(100% - 20px));padding:8px 12px 9px;border-radius:10px;background:#101309f4;\n  border:1.5px solid var(--amber);box-shadow:0 6px 18px #000a;pointer-events:none;animation:hepeek 4s linear forwards}\n@keyframes hepeek{0%{opacity:0}4%,90%{opacity:1}to{opacity:0}}\n#peek .ph{display:block;font:600 24px/30px var(--heb);direction:rtl;unicode-bidi:isolate;text-align:left}\n#peek .pt{display:block;font:500 13px/16px var(--body);color:var(--muted)}\n#peek .pe{display:block;font:600 15px/19px var(--body);color:var(--fg)}\n#peek .pd{display:block;font:500 13px/17px var(--body);color:var(--muted);margin-top:2px}\n/* headings: the Hebrew in the heading's own colour, a mission's or map's name in amber */\n.mh h1 .he{color:var(--fg)} .mh h1 .he b{color:var(--amber);font-weight:inherit} .mh h1 .gl{color:var(--muted)}\n.mh h1 .gl.i{font-size:15px;line-height:18px}\n.ch .gl.i{font-size:13px;color:var(--muted)}\n/* a row of the lists: .mis span (30-screens.css) makes every span small and grey, so the name and the tag say their own */\n.mis b .he{font-size:19px;line-height:24px;color:var(--fg)}\n.mis i .he{font-size:16px;line-height:20px;color:var(--amber)}\n.mis .gl{font-size:12.5px;line-height:15px;letter-spacing:0;color:var(--muted)}\n.mis i .gl{text-align:center}\n.foot .ghost small .he{font-size:12.5px} .foot .ghost small .gl{font-size:10.5px;line-height:12px}\n/* the mission of the day (.dly, 41-hq.css); a medal's word under its sign; the lines and lesson texts of a briefing's blocks */\n.dly b .he{font-size:19px;line-height:24px} .dly i .he{font-size:16px;line-height:20px} .dly>span .he{font-size:15px;line-height:20px;color:var(--fg)}\n.dly .gl{font-size:12.5px;line-height:15px;letter-spacing:0} .dly i .gl{text-align:center}\n.mis i .md .he{font-size:13px;line-height:15px;color:var(--fg)} .mis i .md .gl{font-size:10.5px;line-height:12px}\n.meet .l2,.meet .les{display:block;margin-top:3px} .meet .les{font:500 13.5px/17px var(--body);color:var(--fg)}\n/* Battle home: the help row; the Game words list (\u00a7L7.3) */\n.hrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}\n.hrow .ghost{min-height:44px;padding:5px 8px;font-size:16px;line-height:1.15}\n#ov .gw{text-align:left;max-height:calc(100% - 20px);overflow-y:auto;overscroll-behavior:contain;scroll-padding:40px 0 96px}   /* the keyboard's place is never under the heading or Close */\n/* the way out stays in view, and so does the name of the group that is being read */\n#ov .gw .btns{position:sticky;bottom:-18px;z-index:2;margin:4px -16px -18px;padding:10px 16px 18px;background:#191d17;border-top:1px solid var(--line)}\n.gwh{flex:none;position:sticky;top:-18px;z-index:1;margin:8px -16px 0;padding:8px 16px 5px;background:#191d17;border-bottom:1px solid var(--line);\n  font:700 14px/18px var(--display);letter-spacing:.04em;text-transform:uppercase;color:var(--amber);text-align:left}\n.gw .gwtip{flex:none;margin:0 0 6px;font:500 13px/17px var(--body);color:var(--fg)}   /* the peek tip, always (HL-3) */\n.gwr{flex:none;display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:6px;width:100%;min-height:44px;padding:3px 0 3px 2px;\n  background:none;border:0;border-bottom:1px solid var(--line);text-align:left;color:var(--fg)}\n.gwr .ph{font:600 20px/26px var(--heb);direction:rtl;unicode-bidi:isolate}\n.gwr .pt{font:500 12px/15px var(--body);color:var(--muted)}\n.gwr .pe{font:500 14px/17px var(--body)}\n.gwr .ok{color:var(--ok);font-weight:700}\n.gwr .spk{width:44px;height:44px;display:grid;place-items:center;align-content:center;padding:0;background:var(--panel);border:1.5px solid var(--line);border-radius:8px;color:var(--fg)}\n.gwr .spk small{font:500 11px/13px var(--body);color:var(--muted)}\n@media (orientation:portrait) and (max-height:640px){#go .he{line-height:20px} #banner .he{font-size:17px;line-height:21px} #radio .rord .gl{font-size:12px;line-height:15px}}\n/* the bar of a chosen unit is never taller than the cards' row, so choosing one does not move the map. A hurt unit has three buttons: then the upgrade says its name and its\n   price, and what it brings stands in the hint line (T-HEB-2) */\n#insp .ia{min-width:44px}\n#insp .acts:has(.rep:not([hidden])):has(.sell) .up .hf{display:none}\n@media (max-width:400px){#insp .ia b .he{font-size:13px;line-height:14px} #insp .ia.up{flex:1.5}}\n@media (max-width:370px){#insp .ia b .he{font-size:12.5px}}\n@media (max-width:350px){#insp .ia b .he{font-size:12px;line-height:13.5px} #insp .ia.up{flex:1.7}}\n@media (orientation:portrait) and (max-height:640px){#insp .who{gap:1px} #insp .ia{padding-top:2px;padding-bottom:2px;gap:0}}\n/* room for the points under a big title */\n#ov h2 .gl:not(.i){margin-top:4px}\n\n/* SPEC-FUN in Hebrew (\u00a7L11.3): the order instruction row fills the answer row; the one-line status drops its gloss */\n#radio .rord{flex:1;margin:0;display:flex;flex-direction:column;justify-content:center;min-width:0}\n#radio .rord .he{align-self:flex-start;font-size:15px;line-height:19px;font-weight:600}\n#radio .rs{min-width:0;white-space:nowrap;overflow:hidden}\n#radio .rs.nogl .gl{display:none}\n.cmdr .les{display:block;margin-top:4px;font:500 13px/17px var(--body);color:var(--fg)}   /* the brief: a lesson line (HL-15) */\n/* the result on low screens: on a phone on its side the English stands beside its Hebrew, on one row; on a short phone the lines stand closer (T117) */\n@media (orientation:landscape) and (max-height:540px){#ov .box.res .gl:not(.i){display:inline;margin-left:8px} #ov .res .btns .gl:not(.i){display:block;margin-left:0}\n  #ov .box.res>*{margin-top:5px} #ov .box.res .rres>*{margin-top:3px} #ov .res .stars{line-height:36px} #ov .box.res .meet{padding-top:5px;padding-bottom:5px}}\n@media (orientation:portrait) and (max-height:660px){#ov .box.res{gap:6px} #ov .box.res .rres{gap:4px}}\n@media (orientation:portrait) and (max-height:624px){#ov .box.res{padding-top:8px;gap:4px} #ov .box.res>h2 .he{line-height:36px} #ov .box.res>h2 .gl{margin-top:4px} #ov .res .stars{font-size:28px;line-height:32px} #ov .box.res .rres{gap:3px} #ov .box.res .rres>*{margin-top:0} #ov .box.res .meet{padding-top:4px;padding-bottom:4px}\n  #ov .res .rline .he,#ov .res>p .he{line-height:19px} #ov .res .rline .gl,#ov .res>p .gl{line-height:14px;font-size:12.5px}}\n@media (orientation:portrait) and (max-height:566px){#ov:has(.box.res){padding-top:calc(var(--sat) + 6px)}}\n@media (orientation:landscape) and (max-height:340px){#ov{padding-top:calc(var(--sat) + 6px)} #ov .box.res{padding-top:8px;grid-template-columns:minmax(0,1fr) 164px} #ov .res .btns .go{font-size:20px} #ov .box.res .gl:not(.i){font-size:12px;margin-left:5px} #ov .res .btns .gl:not(.i){margin-left:0}}\n\n/* The look layer's styles (step G4, notes/battle/SPEC-LOOK.md): depth, light and press feedback for the screens and\n   buttons. This sheet is joined last and only repaints. No rule here gives a box another size or place: no padding,\n   border width, margin, font size or line height (battle/tests/layout.js measures the boxes). A pressed button moves\n   1 px by a transform, which changes no layout. */\n\n/* ---- buttons */\n.go{background:linear-gradient(180deg,#f4cb62 0%,#e6b545 46%,#cc992c 100%);box-shadow:inset 0 1px 0 #fff3c4b3,inset 0 -2px 0 #8d6a1acc,0 4px 12px #0008;text-shadow:0 1px 0 #ffe7a180;transition:transform .06s,filter .12s}\n.go:active{transform:translateY(1px);filter:brightness(.93)}\n.go:disabled,#go.busy{box-shadow:inset 0 1px 0 #ffffff0d;text-shadow:none;filter:none;transform:none}\n.ghost{background:linear-gradient(180deg,#2d3429,#21271f);box-shadow:inset 0 1px 0 #ffffff14,0 3px 10px #0006;transition:transform .06s,filter .12s}\n.ghost:active{transform:translateY(1px);filter:brightness(1.18)}\n.ghost.amber{background:linear-gradient(180deg,#3a3524,#2a291e);box-shadow:inset 0 1px 0 #ffe7a11f,0 0 14px #e6b54526,0 3px 10px #0006}\n.ghost:disabled{box-shadow:none;transform:none;filter:none}\n.ib{background:linear-gradient(180deg,#2d3429,#21271f);box-shadow:inset 0 1px 0 #ffffff14,0 2px 8px #0006;transition:transform .06s,filter .12s}\n.ib:active{transform:translateY(1px);filter:brightness(1.18)}\n.ib.on{box-shadow:inset 0 1px 0 #ffe7a11f,0 0 12px #e6b54533,0 2px 8px #0006}\n\n/* ---- the mission list and the briefing */\n.mis{background:linear-gradient(180deg,#293127,#1f251d);box-shadow:inset 0 1px 0 #ffffff0f,0 3px 10px #0005;transition:transform .06s,filter .12s}\n.mis:active{transform:translateY(1px);filter:brightness(1.12)}\n.mis.done{background:linear-gradient(180deg,#273526,#1e281d)}\n.mis.next{box-shadow:0 0 0 1px var(--amber) inset,0 0 18px #e6b54538,0 3px 10px #0005}\n.mis:disabled{box-shadow:none;transform:none;filter:none}\n.stars{text-shadow:0 0 8px #e6b54566}\n.stars s{text-shadow:none}\n.cmdr{background:linear-gradient(180deg,#293127,#1f251d);box-shadow:inset 0 1px 0 #ffffff0f,0 3px 10px #0005}\n.cmdr .face{box-shadow:0 0 0 2px #0b0d09,0 0 12px #5b9bf066}\n.meet{box-shadow:inset 0 1px 0 #ffffff0d,0 3px 10px #0005}\n.card{background:linear-gradient(180deg,#293127,#20261e);box-shadow:inset 0 1px 0 #ffffff12,0 2px 8px #0006}\n.card.sel{box-shadow:0 0 0 1.5px var(--amber) inset,0 0 14px #e6b54547,0 6px 14px #000a}\n.pick .card.on{background:linear-gradient(180deg,#27405f,#1f3049);box-shadow:inset 0 1px 0 #ffffff1c,0 0 12px #5b9bf04d,0 2px 8px #0006}\n.card .cost{box-shadow:0 1px 4px #0009}\n\n/* ---- the battle screen */\ncanvas#cv{box-shadow:0 0 0 1px #000a,0 0 0 3px #2b3227,0 0 0 4px #000a,0 12px 28px #000b}\n#top .pts em{text-shadow:0 0 10px #8fc46a55}\n#top .pts em.mid{text-shadow:0 0 10px #e6b54566}\n#top .pts em.low{text-shadow:0 0 12px #e0604f88}\n#banner{background:linear-gradient(180deg,#333b2ef2,#252b21f2);box-shadow:inset 0 1px 0 #ffffff17,0 6px 18px #000a}\n#banner.bad{background:linear-gradient(180deg,#bd4334f2,#93301ff2);box-shadow:inset 0 1px 0 #ffffff2e,0 0 18px #e0604f66,0 6px 18px #000a}\n#banner.good{background:linear-gradient(180deg,#467c3af2,#33602af2);box-shadow:inset 0 1px 0 #ffffff2e,0 0 18px #8fc46a59,0 6px 18px #000a}\n.sp{box-shadow:inset 0 1px 0 #ffffff12,0 2px 8px #0006}\n.sp.none{box-shadow:none}\n.sp.ready{box-shadow:inset 0 1px 0 #ffffff12,0 0 12px #8fc46a59,0 2px 8px #0006}\n.sp.armed{box-shadow:0 0 0 1.5px var(--amber) inset,0 0 14px #e6b54566,0 2px 8px #0006}\n#supply .pips b{background:linear-gradient(180deg,#f6d27a,#e6b545 55%,#c9962b)}\n#insp .ia{box-shadow:inset 0 1px 0 #ffffff12,0 2px 8px #0006}\n#insp .ia.up{background:linear-gradient(180deg,#f4cb62,#e6b545 46%,#cc992c);box-shadow:inset 0 1px 0 #fff3c4b3,inset 0 -2px 0 #8d6a1acc,0 3px 10px #0008}\n#insp .ia:disabled{box-shadow:none}\n\n/* ---- the radio: the panel and its answers (the buttons a player presses most) */\n#radio{background:linear-gradient(180deg,#2b3227,#20261e);box-shadow:0 -2px 0 var(--line),inset 0 1px 0 #ffffff12,0 -12px 28px #000a}\n.rb{background:linear-gradient(180deg,#384133,#2a3126);box-shadow:inset 0 1px 0 #ffffff1a,0 2px 0 #11150e,0 5px 12px #0008;transition:transform .06s,filter .12s}\n.rb:active{transform:translateY(1px);filter:brightness(1.15)}\n.rb.ok{background:linear-gradient(180deg,#3d5e2c,#2b4520);box-shadow:inset 0 1px 0 #ffffff24,0 0 16px #8fc46a73,0 2px 0 #11150e}\n.rb.no{background:linear-gradient(180deg,#60302a,#43211d);box-shadow:inset 0 1px 0 #ffffff1c,0 0 14px #e0604f66,0 2px 0 #11150e}\n#radio .rbar i{background:linear-gradient(90deg,#c9962b,#f6d27a);box-shadow:0 0 8px #e6b54580}\n#radio .rbar.red i{background:linear-gradient(90deg,#b8402f,#f07a68);box-shadow:0 0 8px #e0604f80}\n.rchip{background:linear-gradient(180deg,#343c2f,#2a3126);box-shadow:inset 0 1px 0 #ffffff14,0 2px 8px #0006}\n\n/* ---- the result and the other boxes over the game */\n#ov .box{background:linear-gradient(180deg,#20251df2,#171b15f2);box-shadow:inset 0 1px 0 #ffffff12,0 18px 50px #000c;animation:lookin .22s ease-out}\n@keyframes lookin{from{opacity:0}}\n#ov.win .box{border-color:#4d6b3c;box-shadow:inset 0 1px 0 #ffffff12,0 0 36px #8fc46a33,0 18px 50px #000c}\n#ov.loss .box{border-color:#6b3a33;box-shadow:inset 0 1px 0 #ffffff12,0 0 36px #e0604f33,0 18px 50px #000c}\n#ov h2.ok{text-shadow:0 0 18px #8fc46a80}\n#ov h2.bad{text-shadow:0 0 18px #e0604f80}\n#ov h2.amb{text-shadow:0 0 18px #e6b54580}\n#ov .res .stars{text-shadow:0 0 14px #e6b545a6}\n\n@media (prefers-reduced-motion:reduce){\n  #ov .box{animation:none}\n  .go,.ghost,.ib,.mis,.rb{transition:none}\n  .go:active,.ghost:active,.ib:active,.mis:active,.rb:active{transform:none}\n}\n", TD_BODY = "<div id=\"app\">\n  <section id=\"load\">\n    <h1><span class=\"he\" lang=\"he\" dir=\"rtl\" data-k=\"south\" data-e=\"Southern Front\">\u05d4\u05b7\u05d7\u05b2\u05d6\u05b4\u05d9\u05ea \u05d4\u05b7\u05d3\u05b0\u05bc\u05e8\u05d5\u05b9\u05de\u05b4\u05d9\u05ea</span><span class=\"gl\">Southern Front</span></h1> <!-- HB L18: Hebrew first; it is shown before any count is read, so its English never fades -->\n    <p class=\"sub\"><span class=\"he\" lang=\"he\" dir=\"rtl\" data-k=\"holdline\" data-e=\"Hold the Line\">\u05dc\u05b0\u05d4\u05b7\u05d7\u05b0\u05d6\u05b4\u05d9\u05e7 \u05de\u05b7\u05e2\u05b2\u05de\u05b8\u05d3</span><span class=\"gl i\"> \u00b7 Hold the Line</span></p> <!-- HB L18 -->\n    <div class=\"bar-wrap\"><i id=\"loadbar\"></i></div>\n    <button class=\"ghost\" id=\"lclose\" style=\"margin-top:14px;min-width:160px\"><span class=\"he\" lang=\"he\" dir=\"rtl\" data-k=\"close\" data-e=\"Close\">\u05dc\u05b4\u05e1\u05b0\u05d2\u05bc\u05d5\u05b9\u05e8</span><span class=\"gl\">Close</span></button> <!-- HB H10 L18: leave while the art loads -->\n  </section>\n  <section id=\"title\" hidden></section>\n  <section id=\"camp\" hidden></section>\n  <section id=\"brief\" hidden></section>\n  <section id=\"battle\" hidden>\n    <div id=\"top\"></div>\n    <div id=\"stage\">\n      <canvas id=\"cv\"></canvas>\n      <div id=\"banner\" hidden></div>\n      <div id=\"tip\" hidden></div>\n      <div id=\"rveil\" hidden></div> <!-- HB H10: the radio veil over the map -->\n      <div id=\"hqmk\" hidden></div><div id=\"combo\" hidden role=\"img\"></div> <!-- HB H18: the 3 points of an HQ order and the combo chip (SPEC-FUN 2.3, 4) -->\n    </div>\n    <div id=\"tray\"></div>\n  </section>\n  <div id=\"ov\" hidden></div>\n</div>\n";
+const HEB_T = {"battle":["\u05e7\u05b0\u05e8\u05b8\u05d1","KRAV","battle","title",0,0,0,0,0],"missions":["\u05de\u05b0\u05e9\u05b4\u05c2\u05d9\u05de\u05d5\u05b9\u05ea","me-si-MOT","missions","nav",0,0,0,0,0],"mission":["\u05de\u05b0\u05e9\u05b4\u05c2\u05d9\u05de\u05b8\u05d4","me-si-MA","mission","title","s053",0,0,0,0],"mission_n":["\u05de\u05b0\u05e9\u05b4\u05c2\u05d9\u05de\u05b8\u05d4 {n}","me-si-MA","mission {n}","banner","s053","\u05de\u05b0\u05e9\u05b4\u05c2\u05d9\u05de\u05b8\u05d4",0,0,0],"stars":["\u05db\u05bc\u05d5\u05b9\u05db\u05b8\u05d1\u05b4\u05d9\u05dd","ko-kha-VIM","stars","label",0,0,0,0,0],"holdline":["\u05dc\u05b0\u05d4\u05b7\u05d7\u05b0\u05d6\u05b4\u05d9\u05e7 \u05de\u05b7\u05e2\u05b2\u05de\u05b8\u05d3","le-hakh-ZIK ma-a-MAD","hold the line (hold out)","title",0,0,0,0,0],"endless":["\u05d2\u05b7\u05bc\u05dc\u05b4\u05bc\u05d9\u05dd \u05d1\u05b0\u05bc\u05dc\u05b4\u05d9 \u05e1\u05d5\u05b9\u05e3","ga-LIM bli SOF","waves without end","line",0,0,0,0,0],"farms":["\u05d7\u05b7\u05d5\u05bc\u05d5\u05b9\u05ea \u05d4\u05b7\u05d2\u05b0\u05bc\u05d1\u05d5\u05bc\u05dc","kha-VOT ha-GVUL","border farms","map",0,0,0,0,0],"industry":["\u05d0\u05b5\u05d6\u05d5\u05b9\u05e8 \u05d4\u05b7\u05ea\u05b7\u05bc\u05e2\u05b2\u05e9\u05b4\u05c2\u05d9\u05b8\u05bc\u05d4","e-ZOR ha-ta-a-si-YA","industrial zone","map",0,0,0,0,0],"camp":["\u05d4\u05b7\u05de\u05b7\u05bc\u05d7\u05b2\u05e0\u05b6\u05d4","ha-ma-kha-NE","the camp","map",0,0,0,0,0],"ruins":["\u05d4\u05b7\u05d4\u05b2\u05e8\u05b4\u05d9\u05e1\u05d5\u05b9\u05ea","ha-ha-ri-SOT","the ruins","map",0,0,0,0,0],"m1":["\u05de\u05b7\u05d2\u05b8\u05bc\u05e2 \u05e8\u05b4\u05d0\u05e9\u05c1\u05d5\u05b9\u05df","ma-GA ri-SHON","first contact","mission",0,0,0,0,0],"m2":["\u05d0\u05b5\u05e9\u05c1 \u05d7\u05d5\u05b9\u05d6\u05b6\u05e8\u05b6\u05ea","ESH kho-ZE-ret","return fire","mission",0,0,0,0,0],"m3":["\u05e6\u05b6\u05d1\u05b7\u05e2 \u05d0\u05b8\u05d3\u05d5\u05b9\u05dd","TZE-va a-DOM","red alert (lit. color red)","mission",0,0,0,0,0],"m4":["\u05e4\u05b4\u05bc\u05e8\u05b0\u05e6\u05b8\u05d4","pir-TZA","breach","mission",0,0,0,0,0],"m5":["\u05e4\u05b0\u05bc\u05dc\u05b8\u05d3\u05b8\u05d4 \u05d1\u05b7\u05bc\u05db\u05b0\u05bc\u05d1\u05b4\u05d9\u05e9\u05c1","pla-DA ba-KVISH","steel on the road","mission",0,0,0,0,0],"m6":["\u05de\u05b4\u05ea\u05b7\u05bc\u05d7\u05b7\u05ea \u05dc\u05b8\u05d0\u05b2\u05d3\u05b8\u05de\u05b8\u05d4","mi-TA-khat la-a-da-MA","under the ground","mission",0,0,0,0,0],"m7":["\u05e2\u05b5\u05d9\u05e0\u05b7\u05d9\u05b4\u05dd \u05d1\u05b7\u05bc\u05e9\u05b8\u05bc\u05c1\u05de\u05b7\u05d9\u05b4\u05dd","ei-NA-yim ba-sha-MA-yim","eyes in the sky","mission",0,0,0,0,0],"m8":["\u05d1\u05b0\u05bc\u05dc\u05b4\u05d9 \u05d3\u05b6\u05bc\u05e8\u05b6\u05da\u05b0 \u05d7\u05b2\u05d6\u05b8\u05e8\u05b8\u05d4","bli DE-rekh kha-za-RA","no way back (one-way)","mission",0,0,0,0,0],"m9":["\u05d9\u05b8\u05d3 \u05d0\u05b2\u05e8\u05d5\u05bc\u05db\u05b8\u05bc\u05d4","YAD a-ru-KA","long reach (lit. long arm)","mission",0,0,0,0,0],"ditch":["\u05d4\u05b7\u05ea\u05b0\u05bc\u05e2\u05b8\u05dc\u05b8\u05d4","ha-te-a-LA","the ditch","mission",0,0,0,0,0],"m11":["\u05e6\u05b7\u05d9\u05b8\u05bc\u05d3\u05b5\u05d9 \u05d4\u05b7\u05db\u05b4\u05bc\u05e4\u05b8\u05bc\u05d4","tza-ya-DEI ha-ki-PA","dome hunters","mission",0,0,0,0,0],"south":["\u05d4\u05b7\u05d7\u05b2\u05d6\u05b4\u05d9\u05ea \u05d4\u05b7\u05d3\u05b0\u05bc\u05e8\u05d5\u05b9\u05de\u05b4\u05d9\u05ea","ha-kha-ZIT ha-dro-MIT","the southern front","mission",0,0,0,0,0],"o1":["\u05dc\u05b4\u05d1\u05b0\u05e0\u05d5\u05b9\u05ea \u05d5\u05bc\u05dc\u05b0\u05d4\u05b7\u05d7\u05b0\u05d6\u05b4\u05d9\u05e7","liv-NOT u-le-hakh-ZIK","build and hold","order",0,0,0,0,0],"o2":["\u05dc\u05b0\u05ea\u05b7\u05e7\u05b5\u05bc\u05df \u05e2\u05b2\u05de\u05b8\u05d3\u05d5\u05b9\u05ea","le-ta-KEN a-ma-DOT","repair positions","order",0,0,0,0,0],"o3":["\u05dc\u05b0\u05d4\u05b7\u05e6\u05b4\u05bc\u05d9\u05d1 \u05db\u05b4\u05bc\u05e4\u05b7\u05bc\u05ea \u05d1\u05b7\u05bc\u05e8\u05b0\u05d6\u05b6\u05dc","le-ha-TZIV ki-PAT bar-ZEL","deploy the Iron Dome","order",0,0,0,0,0],"o4":["\u05dc\u05b0\u05d7\u05b7\u05d6\u05b5\u05bc\u05e7 \u05e9\u05b0\u05c1\u05e2\u05b8\u05e8\u05b4\u05d9\u05dd","le-kha-ZEK she-a-RIM","reinforce gates","order",0,0,0,0,0],"o5":["\u05dc\u05b7\u05e2\u05b2\u05e6\u05d5\u05b9\u05e8 \u05e8\u05b0\u05db\u05b8\u05d1\u05b4\u05d9\u05dd","la-a-TZOR re-kha-VIM","stop vehicles","order",0,0,0,0,0],"o6":["\u05dc\u05b0\u05de\u05d5\u05b9\u05d8\u05b5\u05d8 \u05de\u05b4\u05e0\u05b0\u05d4\u05b8\u05e8\u05d5\u05b9\u05ea","le-mo-TET min-ha-ROT","collapse tunnels","order",0,0,0,0,0],"o7":["\u05dc\u05b0\u05d4\u05b7\u05e4\u05b4\u05bc\u05d9\u05dc \u05e8\u05b7\u05d7\u05b0\u05e4\u05b8\u05e0\u05b4\u05d9\u05dd","le-ha-PIL rakh-fa-NIM","shoot down drones","order",0,0,0,0,0],"o8":["\u05dc\u05b4\u05e9\u05b0\u05c1\u05de\u05d5\u05b9\u05e8 \u05e2\u05b7\u05dc \u05d4\u05b7\u05de\u05bc\u05d5\u05bc\u05e6\u05b8\u05bc\u05d1","lish-MOR al ha-mu-TZAV","guard the outpost","order",0,0,0,0,0],"o9":["\u05e6\u05b7\u05dc\u05b8\u05bc\u05e4\u05b4\u05d9\u05dd \u05e7\u05d5\u05b9\u05d3\u05b6\u05dd","tza-la-FIM KO-dem","snipers first","order",0,0,0,0,0],"o10":["\u05dc\u05b4\u05d1\u05b0\u05e0\u05d5\u05b9\u05ea \u05dc\u05b0\u05d9\u05b7\u05d3 \u05d4\u05b7\u05de\u05b7\u05bc\u05e2\u05b2\u05d1\u05b8\u05e8","liv-NOT le-YAD ha-ma-a-VAR","build by the crossing","order",0,0,0,0,0],"o11":["\u05dc\u05b4\u05e9\u05b0\u05c1\u05de\u05d5\u05b9\u05e8 \u05e2\u05b7\u05dc \u05d4\u05b7\u05db\u05b4\u05bc\u05e4\u05b8\u05bc\u05d4","lish-MOR al ha-ki-PA","guard the dome","order",0,0,0,0,0],"start":["\u05dc\u05b0\u05d4\u05b7\u05ea\u05b0\u05d7\u05b4\u05d9\u05dc","le-hat-KHIL","to start","button","b042",0,0,0,0],"resume":["\u05dc\u05b0\u05d4\u05b7\u05de\u05b0\u05e9\u05b4\u05c1\u05d9\u05da\u05b0","le-ham-SHIKH","to continue","button","h005",0,0,0,0],"resume_w":["\u05dc\u05b0\u05d4\u05b7\u05de\u05b0\u05e9\u05b4\u05c1\u05d9\u05da\u05b0 \u05de\u05b4\u05d2\u05b7\u05bc\u05dc {n}","le-ham-SHIKH mi-GAL","to continue from wave {n}","button",0,"\u05dc\u05b0\u05d4\u05b7\u05de\u05b0\u05e9\u05b4\u05c1\u05d9\u05da\u05b0 \u05de\u05b4\u05d2\u05b7\u05bc\u05dc",0,0,0],"close":["\u05dc\u05b4\u05e1\u05b0\u05d2\u05bc\u05d5\u05b9\u05e8","lis-GOR","to close","button","b041",0,0,0,0],"back":["\u05dc\u05b7\u05d7\u05b0\u05d6\u05d5\u05b9\u05e8","lakh-ZOR","to go back","button","b037",0,0,0,0],"over":["\u05de\u05b5\u05d4\u05b7\u05d4\u05b7\u05ea\u05b0\u05d7\u05b8\u05dc\u05b8\u05d4","me-ha-hat-kha-LA","from the beginning","button",0,0,0,0,0],"again":["\u05e2\u05d5\u05b9\u05d3 \u05e4\u05b7\u05bc\u05e2\u05b7\u05dd","OD PA-am","one more time","button","i010",0,0,0,0],"pick":["\u05dc\u05b4\u05d1\u05b0\u05d7\u05d5\u05b9\u05e8 \u05e7\u05b0\u05dc\u05b8\u05e4\u05b4\u05d9\u05dd","liv-KHOR kla-FIM","to choose cards","button",0,0,0,0,0],"repair":["\u05dc\u05b0\u05ea\u05b7\u05e7\u05b5\u05bc\u05df","le-ta-KEN","to fix","button","b079",0,0,0,0],"sell":["\u05dc\u05b4\u05de\u05b0\u05db\u05bc\u05d5\u05b9\u05e8","lim-KOR","to sell","button","b021",0,0,0,0],"collapse":["\u05dc\u05b0\u05de\u05d5\u05b9\u05d8\u05b5\u05d8","le-mo-TET","to collapse (bring down)","button",0,0,0,0,0],"leave":["\u05dc\u05b8\u05e6\u05b5\u05d0\u05ea","la-TZET","to go out","button","b038",0,0,0,0],"skip":["\u05dc\u05b0\u05d3\u05b7\u05dc\u05b5\u05bc\u05d2","le-da-LEG","to skip","button",0,0,0,0,0],"gotit":["\u05d4\u05b5\u05d1\u05b7\u05e0\u05b0\u05ea\u05b4\u05bc\u05d9","he-VAN-ti","I understood","button","zb015",0,0,0,0],"check":["\u05dc\u05b4\u05d1\u05b0\u05d3\u05bc\u05d5\u05b9\u05e7 \u05de\u05b4\u05dc\u05b4\u05bc\u05d9\u05dd","liv-DOK mi-LIM","to check words","button",0,0,0,0,0],"learn2":["\u05dc\u05b4\u05dc\u05b0\u05de\u05d5\u05b9\u05d3 \u05de\u05b4\u05dc\u05b4\u05bc\u05d9\u05dd","lil-MOD mi-LIM","to learn words","button",0,0,0,0,0],"learn1":["\u05dc\u05b4\u05dc\u05b0\u05de\u05d5\u05b9\u05d3 \u05de\u05b4\u05dc\u05b8\u05bc\u05d4","lil-MOD mi-LA","to learn a word","button",0,0,0,0,0],"practice":["\u05dc\u05b0\u05ea\u05b7\u05e8\u05b0\u05d2\u05b5\u05bc\u05dc","le-tar-GEL","to practice","label","t020",0,0,0,0],"maps":["\u05de\u05b7\u05e4\u05bc\u05d5\u05b9\u05ea","ma-POT","maps","nav",0,0,0,0,0],"nextmis":["\u05d4\u05b7\u05de\u05b0\u05bc\u05e9\u05b4\u05c2\u05d9\u05de\u05b8\u05d4 \u05d4\u05b7\u05d1\u05b8\u05bc\u05d0\u05b8\u05d4","ha-me-si-MA ha-ba-A","the next mission","nav",0,0,0,0,0],"words":["\u05de\u05b4\u05dc\u05bc\u05d5\u05b9\u05ea \u05e7\u05b0\u05e8\u05b8\u05d1","mi-LOT KRAV","battle words","nav",0,0,0,0,0],"nexttag":["\u05d4\u05b7\u05d1\u05b8\u05bc\u05d0\u05b8\u05d4","ha-ba-A","the next one (f)","label",0,0,0,0,0],"locked":["\u05e0\u05b0\u05e2\u05d5\u05bc\u05dc\u05b8\u05d4","ne-u-LA","locked (f)","label",0,0,0,0,0],"winfirst":["\u05d0\u05b7\u05d7\u05b2\u05e8\u05b5\u05d9 \u05de\u05b0\u05e9\u05b4\u05c2\u05d9\u05de\u05b8\u05d4 {n}","a-kha-REI me-si-MA","after mission {n}","line",0,"\u05d0\u05b7\u05d7\u05b2\u05e8\u05b5\u05d9 \u05de\u05b0\u05e9\u05b4\u05c2\u05d9\u05de\u05b8\u05d4",0,0,0],"best":["\u05e9\u05b4\u05c2\u05d9\u05d0","SI","record (best)","label",0,0,0,0,0],"norec":["\u05e2\u05d5\u05b9\u05d3 \u05d0\u05b5\u05d9\u05df \u05e9\u05b4\u05c2\u05d9\u05d0","od ein SI","no record yet","label",0,0,0,0,0],"allcards":["\u05db\u05b8\u05bc\u05dc \u05d4\u05b7\u05e7\u05b0\u05bc\u05dc\u05b8\u05e4\u05b4\u05d9\u05dd","kol ha-kla-FIM","all the cards","line",0,0,0,0,0],"new":["\u05d7\u05b8\u05d3\u05b8\u05e9\u05c1","kha-DASH","new","label","e005",0,0,0,0],"cards":["\u05e7\u05b0\u05dc\u05b8\u05e4\u05b4\u05d9\u05dd","kla-FIM","cards","label","t103",0,0,0,0],"fixed":["\u05e7\u05b0\u05d1\u05d5\u05bc\u05e2\u05b4\u05d9\u05dd","kvu-IM","fixed (set)","label",0,0,0,0,0],"specials":["\u05e1\u05b4\u05d9\u05bc\u05d5\u05bc\u05e2\u05b7","si-YU-a","support (specials)","label",0,0,0,0,0],"dragbuild":["\u05dc\u05b4\u05d2\u05b0\u05e8\u05d5\u05b9\u05e8 \u05d5\u05b0\u05dc\u05b4\u05d1\u05b0\u05e0\u05d5\u05b9\u05ea","lig-ROR ve-liv-NOT","drag and build","line",0,0,0,0,0],"onlyover":["\u05e8\u05b7\u05e7 \u05de\u05b5\u05d4\u05b7\u05d4\u05b7\u05ea\u05b0\u05d7\u05b8\u05dc\u05b8\u05d4","rak me-ha-hat-kha-LA","only from the beginning","line",0,0,0,0,0],"wavesn":["{n} \u05d2\u05b7\u05bc\u05dc\u05b4\u05bc\u05d9\u05dd","ga-LIM","{n} waves","label",0,"\u05d2\u05b7\u05bc\u05dc\u05b4\u05bc\u05d9\u05dd","wave1",0,0],"wave1":["\u05d2\u05b7\u05bc\u05dc \u05d0\u05b6\u05d7\u05b8\u05d3","GAL e-KHAD","one wave","label",0,0,0,0,0],"heldn":["\u05d4\u05b6\u05d7\u05b0\u05d6\u05b7\u05e7\u05b0\u05e0\u05d5\u05bc \u05de\u05b7\u05e2\u05b2\u05de\u05b8\u05d3 {n} \u05d2\u05b7\u05bc\u05dc\u05b4\u05bc\u05d9\u05dd","hekh-ZAK-nu ma-a-MAD ga-LIM","we held out {n} waves","line",0,"\u05d4\u05b6\u05d7\u05b0\u05d6\u05b7\u05e7\u05b0\u05e0\u05d5\u05bc \u05de\u05b7\u05e2\u05b2\u05de\u05b8\u05d3","held1","wavesn",0],"held1":["\u05d4\u05b6\u05d7\u05b0\u05d6\u05b7\u05e7\u05b0\u05e0\u05d5\u05bc \u05de\u05b7\u05e2\u05b2\u05de\u05b8\u05d3 \u05d2\u05b7\u05bc\u05dc \u05d0\u05b6\u05d7\u05b8\u05d3","hekh-ZAK-nu ma-a-MAD GAL e-KHAD","we held out one wave","line",0,0,0,0,0],"wave":["\u05d2\u05b7\u05bc\u05dc","GAL","wave","hud","v009",0,0,0,0],"points":["\u05e0\u05b0\u05e7\u05d5\u05bc\u05d3\u05bc\u05d5\u05b9\u05ea","ne-ku-DOT","points","hud",0,0,0,0,0],"nextwave":["\u05d4\u05b7\u05d2\u05b7\u05bc\u05dc \u05d4\u05b7\u05d1\u05b8\u05bc\u05d0 \u05d1\u05b0\u05bc\u05e2\u05d5\u05b9\u05d3 {n}","ha-GAL ha-BA be-OD","the next wave in {n}","hud",0,"\u05d4\u05b7\u05d2\u05b7\u05bc\u05dc \u05d4\u05b7\u05d1\u05b8\u05bc\u05d0 \u05d1\u05b0\u05bc\u05e2\u05d5\u05b9\u05d3",0,0,0],"left":["\u05e0\u05b4\u05e9\u05b0\u05c1\u05d0\u05b2\u05e8\u05d5\u05bc {n}","nish-a-RU","{n} left","hud",0,"\u05e0\u05b4\u05e9\u05b0\u05c1\u05d0\u05b2\u05e8\u05d5\u05bc","left1",0,0],"left1":["\u05e0\u05b4\u05e9\u05b0\u05c1\u05d0\u05b7\u05e8 \u05d0\u05b6\u05d7\u05b8\u05d3","nish-AR e-KHAD","one left","hud",0,0,0,0,0],"ptsleft":["\u05e0\u05b4\u05e9\u05b0\u05c1\u05d0\u05b2\u05e8\u05d5\u05bc {n} \u05e0\u05b0\u05e7\u05d5\u05bc\u05d3\u05bc\u05d5\u05b9\u05ea","nish-a-RU ne-ku-DOT","{n} points left","line",0,"\u05e0\u05b4\u05e9\u05b0\u05c1\u05d0\u05b2\u05e8\u05d5\u05bc \u05e0\u05b0\u05e7\u05d5\u05bc\u05d3\u05bc\u05d5\u05b9\u05ea","ptsleft1",0,0],"ptsleft1":["\u05e0\u05b4\u05e9\u05b0\u05c1\u05d0\u05b2\u05e8\u05b8\u05d4 \u05e0\u05b0\u05e7\u05d5\u05bc\u05d3\u05b8\u05bc\u05d4 \u05d0\u05b7\u05d7\u05b7\u05ea","nish-a-RA ne-ku-DA a-KHAT","one point left","line",0,0,0,0,0],"held":["\u05d4\u05b6\u05d7\u05b0\u05d6\u05b7\u05e7\u05b0\u05e0\u05d5\u05bc \u05de\u05b7\u05e2\u05b2\u05de\u05b8\u05d3","hekh-ZAK-nu ma-a-MAD","we held out","hud",0,0,0,0,0],"won":["\u05e0\u05b4\u05e6\u05b7\u05bc\u05d7\u05b0\u05e0\u05d5\u05bc","ni-TZAKH-nu","we won","banner",0,0,0,0,0],"lost":["\u05d4\u05b4\u05e4\u05b0\u05e1\u05b7\u05d3\u05b0\u05e0\u05d5\u05bc","hif-SAD-nu","we lost","banner",0,0,0,0,0],"end":["\u05e1\u05d5\u05b9\u05e3","SOF","end","banner","x017",0,0,0,0],"paused":["\u05d4\u05b7\u05e4\u05b0\u05e1\u05b8\u05e7\u05b8\u05d4","haf-sa-KA","break (pause)","title","s030",0,0,0,0],"w1":["\u05d2\u05b7\u05bc\u05dc \u05e8\u05b4\u05d0\u05e9\u05c1\u05d5\u05b9\u05df","GAL ri-SHON","first wave","banner",0,0,0,0,0],"w2":["\u05d2\u05b7\u05bc\u05dc \u05e9\u05b5\u05c1\u05e0\u05b4\u05d9","GAL she-NI","second wave","banner",0,0,0,0,0],"w3":["\u05d2\u05b7\u05bc\u05dc \u05e9\u05b0\u05c1\u05dc\u05b4\u05d9\u05e9\u05b4\u05c1\u05d9","GAL shli-SHI","third wave","banner",0,0,0,0,0],"w4":["\u05d2\u05b7\u05bc\u05dc \u05e8\u05b0\u05d1\u05b4\u05d9\u05e2\u05b4\u05d9","GAL re-vi-I","fourth wave","banner",0,0,0,0,0],"w5":["\u05d2\u05b7\u05bc\u05dc \u05d7\u05b2\u05de\u05b4\u05d9\u05e9\u05b4\u05c1\u05d9","GAL kha-mi-SHI","fifth wave","banner",0,0,0,0,0],"w6":["\u05d2\u05b7\u05bc\u05dc \u05e9\u05b4\u05c1\u05e9\u05b4\u05bc\u05c1\u05d9","GAL shi-SHI","sixth wave","banner",0,0,0,0,0],"w7":["\u05d2\u05b7\u05bc\u05dc \u05e9\u05b0\u05c1\u05d1\u05b4\u05d9\u05e2\u05b4\u05d9","GAL shvi-I","seventh wave","banner",0,0,0,0,0],"w8":["\u05d2\u05b7\u05bc\u05dc \u05e9\u05b0\u05c1\u05de\u05b4\u05d9\u05e0\u05b4\u05d9","GAL shmi-NI","eighth wave","banner",0,0,0,0,0],"w9":["\u05d2\u05b7\u05bc\u05dc \u05ea\u05b0\u05bc\u05e9\u05b4\u05c1\u05d9\u05e2\u05b4\u05d9","GAL tshi-I","ninth wave","banner",0,0,0,0,0],"w10":["\u05d2\u05b7\u05bc\u05dc \u05e2\u05b2\u05e9\u05b4\u05c2\u05d9\u05e8\u05b4\u05d9","GAL a-si-RI","tenth wave","banner",0,0,0,0,0],"wlast":["\u05d2\u05b7\u05bc\u05dc \u05d0\u05b7\u05d7\u05b2\u05e8\u05d5\u05b9\u05df","GAL a-kha-RON","last wave","banner",0,0,0,0,0],"wnew":["\u05d2\u05b7\u05bc\u05dc \u05d7\u05b8\u05d3\u05b8\u05e9\u05c1","GAL kha-DASH","a new wave","banner",0,0,0,0,0],"cleared":["\u05d4\u05b7\u05d2\u05b7\u05bc\u05dc \u05e0\u05b4\u05d2\u05b0\u05de\u05b7\u05e8","ha-GAL nig-MAR","the wave is over","banner",0,0,0,0,0],"rockets":["\u05e8\u05b8\u05e7\u05b5\u05d8\u05d5\u05b9\u05ea","ra-ke-TOT","rockets","banner",0,0,0,0,0],"gatew":["\u05e9\u05b7\u05c1\u05e2\u05b7\u05e8 \u05de\u05b7\u05e2\u05b2\u05e8\u05b8\u05d1\u05b4\u05d9","SHA-ar ma-a-ra-VI","west gate","label",0,0,0,0,0],"gatec":["\u05e9\u05b7\u05c1\u05e2\u05b7\u05e8 \u05d0\u05b6\u05de\u05b0\u05e6\u05b8\u05e2\u05b4\u05d9","SHA-ar em-tza-I","middle gate","label",0,0,0,0,0],"gatee":["\u05e9\u05b7\u05c1\u05e2\u05b7\u05e8 \u05de\u05b4\u05d6\u05b0\u05e8\u05b8\u05d7\u05b4\u05d9","SHA-ar miz-ra-KHI","east gate","label",0,0,0,0,0],"downw":["\u05d4\u05b7\u05e9\u05b7\u05bc\u05c1\u05e2\u05b7\u05e8 \u05d4\u05b7\u05de\u05b7\u05bc\u05e2\u05b2\u05e8\u05b8\u05d1\u05b4\u05d9 \u05e0\u05b8\u05e4\u05b7\u05dc","ha-SHA-ar ha-ma-a-ra-VI na-FAL","the west gate fell","banner",0,0,0,0,0],"downc":["\u05d4\u05b7\u05e9\u05b7\u05bc\u05c1\u05e2\u05b7\u05e8 \u05d4\u05b8\u05d0\u05b6\u05de\u05b0\u05e6\u05b8\u05e2\u05b4\u05d9 \u05e0\u05b8\u05e4\u05b7\u05dc","ha-SHA-ar ha-em-tza-I na-FAL","the middle gate fell","banner",0,0,0,0,0],"downe":["\u05d4\u05b7\u05e9\u05b7\u05bc\u05c1\u05e2\u05b7\u05e8 \u05d4\u05b7\u05de\u05b4\u05bc\u05d6\u05b0\u05e8\u05b8\u05d7\u05b4\u05d9 \u05e0\u05b8\u05e4\u05b7\u05dc","ha-SHA-ar ha-miz-ra-KHI na-FAL","the east gate fell","banner",0,0,0,0,0],"fixw":["\u05d4\u05b7\u05e9\u05b7\u05bc\u05c1\u05e2\u05b7\u05e8 \u05d4\u05b7\u05de\u05b7\u05bc\u05e2\u05b2\u05e8\u05b8\u05d1\u05b4\u05d9 \u05ea\u05bc\u05d5\u05bc\u05e7\u05b7\u05bc\u05df","ha-SHA-ar ha-ma-a-ra-VI tu-KAN","the west gate was fixed","banner",0,0,0,0,0],"fixc":["\u05d4\u05b7\u05e9\u05b7\u05bc\u05c1\u05e2\u05b7\u05e8 \u05d4\u05b8\u05d0\u05b6\u05de\u05b0\u05e6\u05b8\u05e2\u05b4\u05d9 \u05ea\u05bc\u05d5\u05bc\u05e7\u05b7\u05bc\u05df","ha-SHA-ar ha-em-tza-I tu-KAN","the middle gate was fixed","banner",0,0,0,0,0],"fixe":["\u05d4\u05b7\u05e9\u05b7\u05bc\u05c1\u05e2\u05b7\u05e8 \u05d4\u05b7\u05de\u05b4\u05bc\u05d6\u05b0\u05e8\u05b8\u05d7\u05b4\u05d9 \u05ea\u05bc\u05d5\u05bc\u05e7\u05b7\u05bc\u05df","ha-SHA-ar ha-miz-ra-KHI tu-KAN","the east gate was fixed","banner",0,0,0,0,0],"fell":["\u05e0\u05b8\u05e4\u05b7\u05dc","na-FAL","fell (is down)","status",0,0,0,0,0],"fixedv":["\u05ea\u05bc\u05d5\u05bc\u05e7\u05b7\u05bc\u05df","tu-KAN","was fixed","status",0,0,0,0,0],"poslost":["\u05e2\u05b6\u05de\u05b0\u05d3\u05b8\u05bc\u05d4 \u05e0\u05b8\u05e4\u05b0\u05dc\u05b8\u05d4","em-DA naf-LA","a position fell","banner",0,0,0,0,0],"teamlost":["\u05e6\u05b6\u05d5\u05b6\u05ea \u05d4\u05b7\u05d4\u05b7\u05e0\u05b0\u05d3\u05b8\u05bc\u05e1\u05b8\u05d4 \u05e0\u05b4\u05e4\u05b0\u05d2\u05b7\u05bc\u05e2","TZE-vet ha-han-da-SA nif-GA","the engineer team was hit","banner",0,0,0,0,0],"digging":["\u05d7\u05d5\u05b9\u05e4\u05b0\u05e8\u05b4\u05d9\u05dd","khof-RIM","digging","banner",0,0,0,0,0],"tunopen":["\u05de\u05b4\u05e0\u05b0\u05d4\u05b8\u05e8\u05b8\u05d4 \u05e0\u05b4\u05e4\u05b0\u05ea\u05b0\u05bc\u05d7\u05b8\u05d4","min-ha-RA nif-te-KHA","a tunnel opened","banner",0,0,0,0,0],"tundown":["\u05de\u05b4\u05e0\u05b0\u05d4\u05b8\u05e8\u05b8\u05d4 \u05e7\u05b8\u05e8\u05b0\u05e1\u05b8\u05d4","min-ha-RA kar-SA","a tunnel collapsed","banner",0,0,0,0,0],"spready":["\u05e1\u05b4\u05d9\u05bc\u05d5\u05bc\u05e2\u05b7 \u05de\u05d5\u05bc\u05db\u05b8\u05df","si-YU-a mu-KHAN","support is ready","banner",0,0,0,0,0],"rifles":["\u05e8\u05d5\u05b9\u05d1\u05b8\u05d0\u05b4\u05d9\u05dd","ro-va-IM","riflemen","unit",0,0,0,0,0],"negev":["\u05e0\u05b6\u05d2\u05b6\u05d1","NE-gev","Negev (machine gun; also the desert)","unit",0,0,0,0,0],"sniper":["\u05e6\u05b7\u05dc\u05b8\u05bc\u05e3","tza-LAF","sniper","unit",0,0,0,0,0],"spike":["\u05e1\u05b0\u05e4\u05b7\u05bc\u05d9\u05d9\u05e7","SPAIK","Spike (missile)","unit",0,0,0,0,0],"mortar":["\u05de\u05b7\u05e8\u05b0\u05d2\u05b5\u05bc\u05de\u05b8\u05d4","mar-ge-MA","mortar","unit",0,0,0,0,0],"dome":["\u05db\u05b4\u05bc\u05e4\u05b8\u05bc\u05d4","ki-PA","dome (the same word as kippah)","unit",0,0,0,0,0],"irondome":["\u05db\u05b4\u05bc\u05e4\u05b7\u05bc\u05ea \u05d1\u05b7\u05bc\u05e8\u05b0\u05d6\u05b6\u05dc","ki-PAT bar-ZEL","Iron Dome (lit. dome of iron)","unit",0,0,0,0,0],"merkava":["\u05de\u05b6\u05e8\u05b0\u05db\u05b8\u05bc\u05d1\u05b8\u05d4","mer-ka-VA","Merkava (lit. chariot)","unit",0,0,0,0,0],"dogs":["\u05db\u05b0\u05bc\u05dc\u05b8\u05d1\u05b4\u05d9\u05dd","kla-VIM","dogs","unit",0,0,0,0,0],"eng2":["\u05e6\u05b6\u05d5\u05b6\u05ea \u05d4\u05b7\u05e0\u05b0\u05d3\u05b8\u05bc\u05e1\u05b8\u05d4 \u05e9\u05b5\u05c1\u05e0\u05b4\u05d9","TZE-vet han-da-SA she-NI","a second engineer team","unit",0,0,0,0,0],"arty":["\u05ea\u05bc\u05d5\u05b9\u05ea\u05b8\u05d7\u05b4\u05d9\u05dd","to-ta-KHIM","artillery (cannons)","special",0,0,0,0,0],"drone":["\u05e8\u05b7\u05d7\u05b0\u05e4\u05b8\u05df","rakh-FAN","drone (quadcopter)","foe",0,0,0,0,1],"uav":["\u05db\u05b7\u05bc\u05d8\u05b0\u05d1\u05b7\u05bc\u05f4\u05dd","kat-BAM","armed drone (UAV)","special",0,0,0,0,0],"heli":["\u05de\u05b7\u05e1\u05bc\u05d5\u05b9\u05e7","ma-SOK","helicopter","special",0,0,0,0,0],"plane":["\u05de\u05b8\u05d8\u05d5\u05b9\u05e1","ma-TOS","airplane","special","d034",0,0,0,0],"armed":["\u05d7\u05b2\u05de\u05d5\u05bc\u05e9\u05b4\u05c1\u05d9\u05dd","kha-mu-SHIM","armed men (fighters)","foe",0,0,0,0,0],"rpg":["\u05e6\u05b6\u05d5\u05b6\u05ea \u05d0\u05b7\u05e8\u05b0\u05e4\u05b4\u05bc\u05d9\u05d2\u05b4'\u05d9","TZE-vet ar-pi-JI","RPG team","foe",0,0,0,0,0],"kornet":["\u05e6\u05b6\u05d5\u05b6\u05ea \u05e7\u05d5\u05b9\u05e8\u05b0\u05e0\u05b6\u05d8","TZE-vet KOR-net","Kornet team","foe",0,0,0,0,0],"nukhba":["\u05d7\u05d5\u05bc\u05dc\u05b0\u05d9\u05b7\u05ea \u05e0\u05d5\u05bc\u05d7\u05b0\u05d1\u05b8\u05bc\u05d4","khul-YAT NUKH-ba","Nukhba squad","foe",0,0,0,0,0],"mcrew":["\u05e6\u05b6\u05d5\u05b6\u05ea \u05de\u05b7\u05e8\u05b0\u05d2\u05b5\u05bc\u05de\u05b8\u05d4","TZE-vet mar-ge-MA","mortar crew","foe",0,0,0,0,0],"pickup":["\u05d8\u05b6\u05e0\u05b0\u05d3\u05b6\u05bc\u05e8","TEN-der","pickup truck","foe",0,0,0,0,0],"raiders":["\u05e4\u05bc\u05d5\u05b9\u05e9\u05b0\u05c1\u05d8\u05b4\u05d9\u05dd","posh-TIM","raiders","foe",0,0,0,0,0],"oneway":["\u05e8\u05b7\u05d7\u05b0\u05e4\u05b7\u05df \u05e0\u05b6\u05e4\u05b6\u05e5","rakh-FAN NE-fetz","exploding drone (one-way)","foe",0,0,0,0,0],"glider":["\u05d3\u05b0\u05bc\u05d0\u05d5\u05b9\u05df \u05e0\u05b6\u05e4\u05b6\u05e5","de-ON NE-fetz","exploding glider","foe",0,0,0,0,0],"salvos":["\u05de\u05b7\u05d8\u05b7\u05bc\u05d7 \u05e8\u05b8\u05e7\u05b5\u05d8\u05d5\u05b9\u05ea","ma-TAKH ra-ke-TOT","rocket salvo","foe",0,0,0,0,0],"tunnels":["\u05de\u05b4\u05e0\u05b0\u05d4\u05b8\u05e8\u05d5\u05b9\u05ea","min-ha-ROT","tunnels","foe",0,0,0,0,0],"tunnel":["\u05de\u05b4\u05e0\u05b0\u05d4\u05b8\u05e8\u05b8\u05d4","min-ha-RA","tunnel","label","u104",0,0,0,0],"outpost":["\u05de\u05d5\u05bc\u05e6\u05b8\u05bc\u05d1","mu-TZAV","outpost","label",0,0,0,0,0],"minus":["\u05de\u05b4\u05d9\u05e0\u05d5\u05bc\u05e1 \u05e0\u05b0\u05e7\u05d5\u05bc\u05d3\u05b8\u05bc\u05d4","MI-nus ne-ku-DA","minus a point","line",0,0,0,0,0],"upgrade":["\u05e9\u05b4\u05c1\u05d3\u05b0\u05e8\u05d5\u05bc\u05d2","shid-RUG","upgrade","label","s041",0,0,0,0],"maxlvl":["\u05de\u05b7\u05e7\u05b0\u05e1\u05b4\u05d9\u05de\u05d5\u05bc\u05dd","MAK-si-mum","maximum","label",0,0,0,0,0],"health":["\u05d7\u05d5\u05b9\u05d6\u05b6\u05e7","KHO-zek","strength (health)","label",0,0,0,0,0],"concrete":["\u05e7\u05d5\u05bc\u05d1\u05b4\u05bc\u05d9\u05bc\u05d5\u05b9\u05ea \u05d1\u05b6\u05bc\u05d8\u05d5\u05b9\u05df","ku-bi-YOT BE-ton","concrete blocks","upgrade",0,0,0,0,0],"steelg":["\u05e9\u05b7\u05c1\u05e2\u05b7\u05e8 \u05e4\u05b0\u05bc\u05dc\u05b8\u05d3\u05b8\u05d4","SHA-ar pla-DA","steel gate","upgrade",0,0,0,0,0],"sandbags":["\u05e9\u05b7\u05c2\u05e7\u05b5\u05bc\u05d9 \u05d7\u05d5\u05b9\u05dc","sa-KEI KHOL","sandbags","upgrade",0,0,0,0,0],"rifle4":["\u05e8\u05d5\u05b9\u05d1\u05b7\u05d0\u05d9 \u05e8\u05b0\u05d1\u05b4\u05d9\u05e2\u05b4\u05d9","ro-VAI re-vi-I","a fourth rifleman","upgrade",0,0,0,0,0],"beltbox":["\u05d0\u05b7\u05e8\u05b0\u05d2\u05b7\u05bc\u05d6 \u05ea\u05b7\u05bc\u05d7\u05b0\u05de\u05d5\u05b9\u05e9\u05b6\u05c1\u05ea","ar-GAZ takh-MO-shet","ammo box","upgrade",0,0,0,0,0],"bunker":["\u05d1\u05bc\u05d5\u05bc\u05e0\u05b0\u05e7\u05b6\u05e8","BUN-ker","bunker","upgrade",0,0,0,0,0],"spotter":["\u05ea\u05b7\u05bc\u05e6\u05b0\u05e4\u05b4\u05bc\u05d9\u05ea\u05b8\u05df","tatz-pi-TAN","spotter","upgrade",0,0,0,0,0],"camo":["\u05d4\u05b7\u05e1\u05b0\u05d5\u05b8\u05d0\u05b8\u05d4","has-va-A","camouflage","upgrade",0,0,0,0,0],"reload":["\u05d8\u05b0\u05e2\u05b4\u05d9\u05e0\u05b8\u05d4 \u05de\u05b0\u05d4\u05b4\u05d9\u05e8\u05b8\u05d4","te-i-NA me-hi-RA","fast reload","upgrade",0,0,0,0,0],"tandem":["\u05d8\u05b7\u05e0\u05b0\u05d3\u05b6\u05bc\u05dd","TAN-dem","tandem","upgrade",0,0,0,0,0],"heavy":["\u05e4\u05b0\u05bc\u05d2\u05b8\u05d6\u05b4\u05d9\u05dd \u05db\u05b0\u05bc\u05d1\u05b5\u05d3\u05b4\u05d9\u05dd","pga-ZIM kve-DIM","heavy shells","upgrade",0,0,0,0,0],"pit":["\u05d1\u05bc\u05d5\u05b9\u05e8 \u05de\u05b7\u05e8\u05b0\u05d2\u05b5\u05bc\u05de\u05b8\u05d4","BOR mar-ge-MA","mortar pit","upgrade",0,0,0,0,0],"launch2":["\u05de\u05b7\u05e9\u05b0\u05c1\u05d2\u05b5\u05bc\u05e8 \u05e9\u05b5\u05c1\u05e0\u05b4\u05d9","mash-GER she-NI","a second launcher","upgrade",0,0,0,0,0],"dronekill":["\u05e6\u05b7\u05d9\u05b7\u05bc\u05d3 \u05e8\u05b7\u05d7\u05b0\u05e4\u05b8\u05e0\u05b4\u05d9\u05dd","tza-YAD rakh-fa-NIM","drone hunter","upgrade",0,0,0,0,0],"trophy":["\u05de\u05b0\u05e2\u05b4\u05d9\u05dc \u05e8\u05d5\u05bc\u05d7\u05b7","me-IL RU-akh","Trophy (lit. windbreaker)","upgrade",0,0,0,0,0],"barak":["\u05d1\u05b8\u05bc\u05e8\u05b8\u05e7","ba-RAK","Barak (lit. lightning)","upgrade","v028",0,0,0,0],"stronger":["\u05d7\u05b8\u05d6\u05b8\u05e7 \u05d9\u05d5\u05b9\u05ea\u05b5\u05e8","kha-ZAK yo-TER","stronger","fx",0,0,0,0,0],"faster":["\u05de\u05b8\u05d4\u05b4\u05d9\u05e8 \u05d9\u05d5\u05b9\u05ea\u05b5\u05e8","ma-HIR yo-TER","faster","fx",0,0,0,0,0],"farther":["\u05e8\u05b8\u05d7\u05d5\u05b9\u05e7 \u05d9\u05d5\u05b9\u05ea\u05b5\u05e8","ra-KHOK yo-TER","farther","fx",0,0,0,0,0],"dronestoo":["\u05d2\u05b7\u05bc\u05dd \u05e8\u05b7\u05d7\u05b0\u05e4\u05b8\u05e0\u05b4\u05d9\u05dd","gam rakh-fa-NIM","drones too","fx",0,0,0,0,0],"shield":["\u05de\u05b8\u05d2\u05b5\u05df","ma-GEN","shield","fx",0,0,0,0,0],"onway":["\u05d1\u05b7\u05bc\u05d3\u05b6\u05bc\u05e8\u05b6\u05da\u05b0","ba-DE-rekh","on the way","status",0,0,0,0,0],"busy":["\u05e2\u05b8\u05e1\u05d5\u05bc\u05e7","a-SUK","busy","status","e030",0,0,0,0],"supply":["\u05d0\u05b7\u05e1\u05b0\u05e4\u05b8\u05bc\u05e7\u05b8\u05d4","as-pa-KA","supply","hud",0,0,0,0,0],"nosupply":["\u05d0\u05b5\u05d9\u05df \u05de\u05b7\u05e1\u05b0\u05e4\u05b4\u05bc\u05d9\u05e7 \u05d0\u05b7\u05e1\u05b0\u05e4\u05b8\u05bc\u05e7\u05b8\u05d4","ein mas-PIK as-pa-KA","not enough supply","hint",0,0,0,0,0],"supfull":["\u05d0\u05b7\u05e1\u05b0\u05e4\u05b8\u05bc\u05e7\u05b8\u05d4 \u05de\u05b0\u05dc\u05b5\u05d0\u05b8\u05d4","as-pa-KA me-le-A","supply is full","hint",0,0,0,0,0],"dogsdrop":["\u05db\u05b0\u05bc\u05dc\u05b8\u05d1\u05b4\u05d9\u05dd \u05de\u05b5\u05d0\u05b2\u05d7\u05d5\u05b9\u05e8\u05b5\u05d9 \u05d4\u05b7\u05d2\u05b8\u05bc\u05d3\u05b5\u05e8","kla-VIM me-a-kho-REI ha-ga-DER","dogs behind the fence","hint",0,0,0,0,0],"target":["\u05dc\u05b0\u05e1\u05b7\u05de\u05b5\u05bc\u05df \u05de\u05b7\u05d8\u05b8\u05bc\u05e8\u05b8\u05d4","le-sa-MEN ma-ta-RA","to mark a target","hint",0,0,0,0,0],"cancel":["\u05dc\u05b0\u05d1\u05b7\u05d8\u05b5\u05bc\u05dc","le-va-TEL","to cancel","hint","g083",0,0,0,0],"green":["\u05e2\u05b7\u05dc \u05e0\u05b0\u05e7\u05d5\u05bc\u05d3\u05b8\u05bc\u05d4 \u05d9\u05b0\u05e8\u05d5\u05bc\u05e7\u05b8\u05bc\u05d4","al ne-ku-DA ye-ru-KA","on a green spot","hint",0,0,0,0,0],"notyet":["\u05e2\u05d5\u05b9\u05d3 \u05dc\u05b9\u05d0","od LO","not yet","hint",0,0,0,0,0],"nothouses":["\u05dc\u05b9\u05d0 \u05dc\u05b0\u05d9\u05b7\u05d3 \u05d1\u05b8\u05bc\u05ea\u05b4\u05bc\u05d9\u05dd","lo le-YAD ba-TIM","not near houses","hint",0,0,0,0,0],"open":["\u05e8\u05b7\u05e7 \u05d1\u05b7\u05bc\u05e9\u05b6\u05bc\u05c1\u05d8\u05b7\u05d7 \u05d4\u05b7\u05e4\u05b8\u05bc\u05ea\u05d5\u05bc\u05d7\u05b7","rak ba-SHE-takh ha-pa-TU-akh","only in the open ground","hint",0,0,0,0,0],"fence":["\u05d2\u05b8\u05bc\u05d3\u05b5\u05e8","ga-DER","fence","hint","o075",0,0,0,0],"rcall":["\u05e7\u05b0\u05e8\u05b4\u05d9\u05d0\u05b8\u05d4 \u05d1\u05b7\u05bc\u05e7\u05b6\u05bc\u05e9\u05b6\u05c1\u05e8","kri-A ba-KE-sher","a call on the radio","radio",0,0,0,0,0],"radio":["\u05e7\u05b6\u05e9\u05b6\u05c1\u05e8","KE-sher","radio (lit. connection)","radio","x041",0,0,0,0],"rhear":["\u05de\u05b8\u05d4 \u05d4\u05b7\u05e4\u05b5\u05bc\u05e8\u05d5\u05bc\u05e9\u05c1?","ma ha-pe-RUSH","what does it mean?","radio",0,0,0,0,0],"rpic":["\u05d0\u05b5\u05d9\u05d6\u05d5\u05b9 \u05ea\u05b0\u05bc\u05de\u05d5\u05bc\u05e0\u05b8\u05d4?","EY-zo tmu-NA","which picture?","radio",0,0,0,0,0],"rsay":["\u05d0\u05b5\u05d9\u05da\u05b0 \u05d0\u05d5\u05b9\u05de\u05b0\u05e8\u05b4\u05d9\u05dd","EKH om-RIM","how do you say","radio","i013",0,0,0,0],"rheb":["\u05d0\u05b5\u05d9\u05da\u05b0 \u05db\u05bc\u05d5\u05b9\u05ea\u05b0\u05d1\u05b4\u05d9\u05dd?","EKH kot-VIM","how do you write it?","radio",0,0,0,0,0],"rhheb":["\u05d0\u05b5\u05d9\u05d6\u05d5\u05b9 \u05de\u05b4\u05dc\u05b8\u05bc\u05d4?","EY-zo mi-LA","which word?","radio",0,0,0,0,0],"copy":["\u05e7\u05b4\u05d1\u05b7\u05bc\u05dc\u05b0\u05ea\u05b4\u05bc\u05d9","ki-BAL-ti","I received (copy that)","radio","zb035",0,0,0,0],"sooner":["\u05e1\u05b4\u05d9\u05bc\u05d5\u05bc\u05e2\u05b7 \u05de\u05b7\u05d4\u05b5\u05e8 \u05d9\u05d5\u05b9\u05ea\u05b5\u05e8","si-YU-a ma-HER yo-TER","support sooner","radio",0,0,0,0,0],"notquite":["\u05dc\u05b9\u05d0 \u05d1\u05b0\u05bc\u05d3\u05b4\u05d9\u05bc\u05d5\u05bc\u05e7","lo be-di-YUK","not exactly","radio",0,0,0,0,0],"timeup":["\u05e0\u05b4\u05d2\u05b0\u05de\u05b7\u05e8 \u05d4\u05b7\u05d6\u05b0\u05bc\u05de\u05b7\u05df","nig-MAR ha-ZMAN","time is over","radio",0,0,0,0,0],"nosound":["\u05d0\u05b5\u05d9\u05df \u05e7\u05d5\u05b9\u05dc","ein KOL","no sound","radio",0,0,0,0,0],"rtests":["\u05d4\u05b7\u05e7\u05b6\u05bc\u05e9\u05b6\u05c1\u05e8 \u05d1\u05bc\u05d5\u05b9\u05d3\u05b5\u05e7 \u05de\u05b4\u05dc\u05b4\u05bc\u05d9\u05dd","ha-KE-sher bo-DEK mi-LIM","the radio checks words","radio",0,0,0,0,0],"rwords":["{n} \u05de\u05b4\u05dc\u05b4\u05bc\u05d9\u05dd \u05d1\u05b7\u05bc\u05e7\u05b6\u05bc\u05e9\u05b6\u05c1\u05e8","mi-LIM ba-KE-sher","{n} words on the radio","radio",0,"\u05de\u05b4\u05dc\u05b4\u05bc\u05d9\u05dd \u05d1\u05b7\u05bc\u05e7\u05b6\u05bc\u05e9\u05b6\u05c1\u05e8",0,0,0],"rquiet":["\u05d4\u05b7\u05e7\u05b6\u05bc\u05e9\u05b6\u05c1\u05e8 \u05e9\u05b8\u05c1\u05e7\u05b5\u05d8","ha-KE-sher sha-KET","the radio is quiet","radio",0,0,0,0,0],"stamp":["\u05d7\u05d5\u05b9\u05ea\u05b6\u05de\u05b6\u05ea","kho-TE-met","stamp","radio",0,0,0,0,0],"sounds":["\u05e6\u05b0\u05dc\u05b4\u05d9\u05dc\u05b4\u05d9\u05dd","tzli-LIM","sounds","setting",0,0,0,0,0],"yes":["\u05db\u05b5\u05bc\u05df","ken","yes","setting","a003",0,0,0,0],"no":["\u05dc\u05b9\u05d0","lo","no","setting","a004",0,0,0,0],"english":["\u05d0\u05b7\u05e0\u05b0\u05d2\u05b0\u05bc\u05dc\u05b4\u05d9\u05ea","ang-LIT","English","setting","t008",0,0,0,0],"always":["\u05ea\u05b8\u05bc\u05de\u05b4\u05d9\u05d3","ta-MID","always","setting","a050",0,0,0,0],"slowly":["\u05dc\u05b0\u05d0\u05b7\u05d8 \u05dc\u05b0\u05d0\u05b7\u05d8","le-AT le-AT","little by little","setting",0,0,0,0,0],"hqorder":["\u05e4\u05b0\u05bc\u05e7\u05d5\u05bc\u05d3\u05b8\u05bc\u05d4","pe-ku-DA","order (from HQ)","radio",0,0,0,0,0],"hqorders":["\u05e4\u05b0\u05bc\u05e7\u05d5\u05bc\u05d3\u05bc\u05d5\u05b9\u05ea","pe-ku-DOT","orders (from HQ)","radio",0,0,0,0,0],"smoke":["\u05e2\u05b8\u05e9\u05b8\u05c1\u05df","a-SHAN","smoke","special","v104",0,0,0,0],"engteam":["\u05e6\u05b6\u05d5\u05b6\u05ea \u05d4\u05b7\u05e0\u05b0\u05d3\u05b8\u05bc\u05e1\u05b8\u05d4","TZE-vet han-da-SA","engineer team","special",0,0,0,0,0],"airsup":["\u05e1\u05b4\u05d9\u05bc\u05d5\u05bc\u05e2\u05b7 \u05d0\u05b2\u05d5\u05b4\u05d9\u05e8\u05b4\u05d9","si-YU-a a-vi-RI","air support","special",0,0,0,0,0],"ordline":["\u05dc\u05b0\u05d4\u05b7\u05e7\u05b0\u05e9\u05b4\u05c1\u05d9\u05d1 \u05d5\u05b0\u05dc\u05b8\u05d2\u05b7\u05e2\u05b7\u05ea \u05d1\u05b7\u05bc\u05e0\u05b0\u05bc\u05e7\u05d5\u05bc\u05d3\u05b8\u05bc\u05d4","le-hak-SHIV ve-la-GA-at ba-ne-ku-DA","to listen and touch the point","hint",0,0,0,0,0],"tappt":["\u05dc\u05b8\u05d2\u05b7\u05e2\u05b7\u05ea \u05d1\u05b7\u05bc\u05e0\u05b0\u05bc\u05e7\u05d5\u05bc\u05d3\u05b8\u05bc\u05d4","la-GA-at ba-ne-ku-DA","to touch the point","hint",0,0,0,0,0],"prio":["\u05e7\u05b0\u05e8\u05b4\u05d9\u05d0\u05b8\u05d4 \u05d3\u05b0\u05bc\u05d7\u05d5\u05bc\u05e4\u05b8\u05d4","kri-A de-khu-FA","an urgent call (priority call)","radio",0,0,0,0,0],"half":["\u05d7\u05b2\u05e6\u05b4\u05d9 \u05db\u05bc\u05d5\u05b9\u05d7\u05b7","kha-TZI KO-akh","half strength","status",0,0,0,0,0],"hvy":["\u05e8\u05b6\u05db\u05b6\u05d1 \u05db\u05b8\u05bc\u05d1\u05b5\u05d3","RE-khev ka-VED","heavy vehicle","foe",0,0,0,0,0],"hvystop":["\u05e2\u05b8\u05e6\u05b7\u05e8\u05b0\u05e0\u05d5\u05bc \u05e8\u05b6\u05db\u05b6\u05d1 \u05db\u05b8\u05bc\u05d1\u05b5\u05d3","a-TZAR-nu RE-khev ka-VED","we stopped a heavy vehicle","banner",0,0,0,0,0],"hqmeter":["\u05de\u05b7\u05d3 \u05d4\u05b7\u05de\u05b4\u05bc\u05e4\u05b0\u05e7\u05b8\u05d3\u05b8\u05d4","mad ha-mif-ka-DA","the HQ meter","hud",0,0,0,0,0],"inarow":["\u05d1\u05b0\u05bc\u05e8\u05b6\u05e6\u05b6\u05e3","be-RE-tzef","in a row","label",0,0,0,0,0],"daily":["\u05de\u05b0\u05e9\u05b4\u05c2\u05d9\u05de\u05b7\u05ea \u05d4\u05b7\u05d9\u05bc\u05d5\u05b9\u05dd","me-si-MAT ha-YOM","mission of the day","title",0,0,0,0,0],"today":["\u05d4\u05b7\u05d9\u05bc\u05d5\u05b9\u05dd","ha-YOM","today","label","a047",0,0,0,0],"done":["\u05d1\u05bc\u05d5\u05bc\u05e6\u05b7\u05bc\u05e2","bu-TZA","done (carried out)","status",0,0,0,0,0],"tough":["\u05d0\u05d5\u05b9\u05d9\u05b0\u05d1\u05b4\u05d9\u05dd \u05d7\u05b2\u05d6\u05b8\u05e7\u05b4\u05d9\u05dd","oy-VIM kha-za-KIM","strong enemies (tough enemies)","line",0,0,0,0,0],"medal":["\u05de\u05b6\u05d3\u05b7\u05dc\u05b0\u05d9\u05b8\u05d4","me-DAL-ya","medal","label",0,0,0,0,0],"mdpts":["\u05e0\u05b0\u05e7\u05d5\u05bc\u05d3\u05bc\u05d5\u05b9\u05ea \u05de\u05b6\u05d3\u05b7\u05dc\u05b0\u05d9\u05b8\u05d4","ne-ku-DOT me-DAL-ya","medal points","label",0,0,0,0,0],"nextrank":["\u05d4\u05b7\u05d3\u05b7\u05bc\u05e8\u05b0\u05d2\u05b8\u05bc\u05d4 \u05d4\u05b7\u05d1\u05b8\u05bc\u05d0\u05b8\u05d4","ha-dar-GA ha-ba-A","the next rank","label",0,0,0,0,0],"toprank":["\u05d3\u05b7\u05bc\u05e8\u05b0\u05d2\u05b8\u05bc\u05d4 \u05e2\u05b6\u05dc\u05b0\u05d9\u05d5\u05b9\u05e0\u05b8\u05d4","dar-GA el-yo-NA","the top rank","label",0,0,0,0,0],"onceday":["\u05e4\u05b7\u05bc\u05e2\u05b7\u05dd \u05d1\u05b0\u05bc\u05d9\u05d5\u05b9\u05dd","PA-am be-YOM","once a day","line",0,0,0,0,0],"rich":["\u05d4\u05b7\u05e8\u05b0\u05d1\u05b5\u05bc\u05d4 \u05d0\u05b7\u05e1\u05b0\u05e4\u05b8\u05bc\u05e7\u05b8\u05d4","har-BE as-pa-KA","lots of supply (rich supply)","line",0,0,0,0,0],"fasthq":["\u05de\u05b4\u05e4\u05b0\u05e7\u05b8\u05d3\u05b8\u05d4 \u05de\u05b0\u05d4\u05b4\u05d9\u05e8\u05b8\u05d4","mif-ka-DA me-hi-RA","a fast HQ","line",0,0,0,0,0],"short":["\u05de\u05b0\u05e2\u05b7\u05d8 \u05d0\u05b7\u05e1\u05b0\u05e4\u05b8\u05bc\u05e7\u05b8\u05d4","me-AT as-pa-KA","little supply (short supply)","line",0,0,0,0,0],"gold":["\u05d6\u05b8\u05d4\u05b8\u05d1","za-HAV","gold","label","p053",0,0,0,0],"silver":["\u05db\u05b6\u05bc\u05e1\u05b6\u05e3","KE-sef","silver (the same word as money)","label",0,0,0,0,0],"bronze":["\u05d0\u05b8\u05e8\u05b8\u05d3","a-RAD","bronze","label",0,0,0,0,0],"mgold":["\u05de\u05b6\u05d3\u05b7\u05dc\u05b0\u05d9\u05b7\u05ea \u05d6\u05b8\u05d4\u05b8\u05d1","me-dal-YAT za-HAV","gold medal","label",0,0,0,0,0],"msilver":["\u05de\u05b6\u05d3\u05b7\u05dc\u05b0\u05d9\u05b7\u05ea \u05db\u05b6\u05bc\u05e1\u05b6\u05e3","me-dal-YAT KE-sef","silver medal","label",0,0,0,0,0],"mbronze":["\u05de\u05b6\u05d3\u05b7\u05dc\u05b0\u05d9\u05b7\u05ea \u05d0\u05b8\u05e8\u05b8\u05d3","me-dal-YAT a-RAD","bronze medal","label",0,0,0,0,0],"newbest":["\u05e9\u05b4\u05c2\u05d9\u05d0 \u05d7\u05b8\u05d3\u05b8\u05e9\u05c1","SI kha-DASH","a new record","label",0,0,0,0,0],"rank":["\u05d3\u05b7\u05bc\u05e8\u05b0\u05d2\u05b8\u05bc\u05d4","dar-GA","rank","label",0,0,0,0,0],"newrank":["\u05d3\u05b7\u05bc\u05e8\u05b0\u05d2\u05b8\u05bc\u05d4 \u05d7\u05b2\u05d3\u05b8\u05e9\u05b8\u05c1\u05d4","dar-GA kha-da-SHA","a new rank","label",0,0,0,0,0],"r1":["\u05d8\u05d5\u05bc\u05e8\u05b7\u05d0\u05d9","tu-RAI","private (rank)","label",0,0,0,0,0],"r2":["\u05e8\u05b7\u05d1\u05be\u05d8\u05d5\u05bc\u05e8\u05b7\u05d0\u05d9","rav-tu-RAI","corporal (rank)","label",0,0,0,0,0],"r3":["\u05e1\u05b7\u05de\u05b8\u05bc\u05dc","sa-MAL","sergeant (rank)","label",0,0,0,0,0],"r4":["\u05e1\u05b7\u05de\u05b8\u05bc\u05dc \u05e8\u05b4\u05d0\u05e9\u05c1\u05d5\u05b9\u05df","sa-MAL ri-SHON","staff sergeant (rank)","label",0,0,0,0,0],"r5":["\u05e8\u05b7\u05d1\u05be\u05e1\u05b7\u05de\u05b8\u05bc\u05dc","rav-sa-MAL","sergeant first class (rank)","label",0,0,0,0,0]};
 /* === 00-core.js === */
 // Core: the world's size and small helpers shared by every module.
 // The battlefield is a 360 x 520 world (the painted map is 1080 x 1560, so 3 image px per world unit).
@@ -64,39 +65,40 @@ const FUN = Object.freeze({
   DAILY: Object.freeze({FROM: 2}),           // mission index that opens it, and the first one it can pick
   MODS: Object.freeze(['pay3', 'hq3', 'tough', 'dry']), PAY3: 3, HQ3: 2, TOUGH: 1.2, DRY: 7,   // HQ3: Fast HQ's bars, one fewer than FILL; the key hq3 is saved with the day's pick, so it keeps its name
 });
+// The texts are the small English of the fun layer: its Hebrew is in HEB_T, found by the keys (\u2026_K, or the last of a row). HB L22 (SPEC-HEB L11)
 const FUN_TXT = Object.freeze({
-  TYPE: {smoke: 'Smoke', repair: 'Engineers', air: 'Air support'},
+  TYPE: {smoke: 'Smoke', repair: 'Engineers', air: 'Air support'}, TYPE_K: {smoke: 'smoke', repair: 'engteam', air: 'airsup'},
   HEAD: 'HQ order: {t}', LINE: 'Listen for the code word. Tap that point on the map.',
   FIRST_LINE: 'HQ will name one of the 3 points on the map. Listen, then tap that point.',
   TEXT_LINE: "HQ order: {t}. Tap the point with this word's picture.", POINT: 'Point {n}: {e}',
   OK: 'Copy that. {t} on the way.', MEAN: '{t} to point \u201c{m}\u201d.',
   HALF_TAP: 'Half strength, where you tapped.', HALF_TIME: 'Half strength, at the point HQ named.',
-  PAY: 'Copy that. +{n} supply', PRIO: '\u26a1 Priority call. A right answer sends +4 supply.',
-  METER: 'HQ meter {b} of {n}', COMBO: '{n}', COMBO_WORD: 'right', COMBO_ARIA: '{n} right in a row', REPAIRED: 'Repaired',
-  HVY_BANNER: 'Heavy vehicle', HVY_DOWN: 'Heavy vehicle stopped', HVY_LINE: 'Heavy armour. Rams the gate. Spike stops it.',
+  PAY: 'Copy that. +{n} supply', PRIO: 'Urgent call: +4 supply',
+  METER: 'HQ meter {b} of {n}', COMBO: '{n} in a row', COMBO_ARIA: '{n} right in a row',
+  HVY_BANNER: 'Heavy vehicle', HVY_DOWN: 'We stopped a heavy vehicle', HVY_LINE: 'Heavy armour. Rams the gate. Spike stops it.',
   MEET_HVY: ['tec', 'Heavy vehicle', 'Comes in the last wave. Rams the gates. Stopping it wins back up to 2 lost points.'],
-  FIRST: {hvy: 'Heavy vehicle. Spike missiles stop it. Stopping it wins back up to 2 lost points.',
-    hqmeter: 'Right answers fill the HQ meter. When it is full, HQ sends an order.',
-    combohq: '5 right in a row: each right answer fills 2 HQ bars.',
-    combo: 'Answers in a row: every third one speeds up your specials.'},
-  MEDAL: ['', '\ud83e\udd49 Bronze radio medal', '\ud83e\udd48 Silver radio medal', '\ud83e\udd47 Gold radio medal'],
-  MEDAL_ARIA: ['', 'Bronze radio medal', 'Silver radio medal', 'Gold radio medal'], PIP: ['', '\ud83e\udd49', '\ud83e\udd48', '\ud83e\udd47'], PIP_WORD: ['', 'Bronze', 'Silver', 'Gold'],
-  NEW_BEST: ' \u00b7 New best', HINT: 'Half right earns a radio medal.',
+  FIRST: {hvy: '{hvy} (Heavy vehicle). {spike} (Spike) missiles stop it. Stopping it wins back up to 2 lost points.',   // lesson lines (hebLes): English with the Hebrew in it
+    hqmeter: 'Right answers fill the {hqmeter} (HQ meter). When it is full, HQ sends {hqorder} (an order).',
+    combohq: '5 right answers {inarow} (in a row): each one more fills 2 HQ bars.',
+    combo: 'Right answers {inarow} (in a row): every third one speeds up your {specials} (support).'},
+  MEDAL_ARIA: ['', 'Bronze radio medal', 'Silver radio medal', 'Gold radio medal'], MEDAL_K: ['', 'mbronze', 'msilver', 'mgold'],
+  PIP: ['', '\ud83e\udd49', '\ud83e\udd48', '\ud83e\udd47'], PIP_WORD: ['', 'Bronze', 'Silver', 'Gold'], PIP_K: ['', 'bronze', 'silver', 'gold'],
+  NEW_BEST: ' \u00b7 New record', HINT: 'Half right earns a radio medal.',
   RULES: 'Bronze: half right. Silver: 3 in 4. Gold: 9 in 10 and no missed order.',
   RANKS: [['Private', '\u05d8\u05d5\u05bc\u05e8\u05b7\u05d0\u05d9', 'tu-RAI'], ['Corporal', '\u05e8\u05b7\u05d1\u05be\u05d8\u05d5\u05bc\u05e8\u05b7\u05d0\u05d9', 'rav-tu-RAI'], ['Sergeant', '\u05e1\u05b7\u05de\u05b8\u05bc\u05dc', 'sa-MAL'],
     ['Staff sergeant', '\u05e1\u05b7\u05de\u05b8\u05bc\u05dc \u05e8\u05b4\u05d0\u05e9\u05c1\u05d5\u05b9\u05df', 'sa-MAL ri-SHON'], ['Sergeant first class', '\u05e8\u05b7\u05d1\u05be\u05e1\u05b7\u05de\u05b8\u05bc\u05dc', 'rav-sa-MAL']],
-  RANK: '\ud83c\udf96\ufe0f Rank: {r} \u00b7 {he} ({tr})', RANK_UP: '\ud83c\udf96\ufe0f New rank: {r} \u00b7 {he} ({tr})',
-  POINTS: 'Medal points: {p} of 36. Next rank at {q}.', POINTS_TOP: 'Medal points: {p} of 36. Top rank.',
-  DAILY: '\ud83d\udcc5 Mission of the day', DAILY_STARS: '+{s} stars', DAILY_DONE: 'Done', DAILY_SPAN: 'Mission {n}: {name} \u00b7 {mod}',
+  RANK: 'Rank: {r} ({tr})', RANK_UP: 'New rank: {r} ({tr})',
+  POINTS: 'Medal points: {p} of 36 \u00b7 Next rank: {q}', POINTS_TOP: 'Medal points: {p} of 36 \u00b7 Top rank',
+  DAILY_STARS: '+{s} stars', DAILY_DONE: 'Done', DAILY_SPAN: 'Mission {n}: {name} \u00b7 {mod}',
   DAILY_RUN: ' \u00b7 In a row: {run}', DAILY_H1: 'Mission of the day', DAILY_TODAY: 'Today: {mod}',
-  DAILY_WIN: ' Win it for +{s} stars, once a day.', DAILY_AGAIN: ' Done today. Play it again for fun.',
-  DAILY_RES: '\ud83d\udcc5 Mission of the day: +{s} stars', ROW: 'In a row: {run}',
-  MODS: {pay3: ['Rich supply', 'Right answers send +3 supply.'], hq3: ['Fast HQ', 'The HQ meter is full after 2 right answers.'],
-    tough: ['Tough enemies', 'Enemies have 20% more health.'], dry: ['Short supply', 'Supply refills every 7 seconds.']},
-  RV: {rvorder: ['New: HQ orders', 'Right answers fill the HQ meter around the commander. When it is full, HQ names a point on the map in Hebrew. Tap that point: smoke lands there.'],
-    rvrepair: ['New: HQ engineers', 'An HQ order can now fix a gate. Its 3 points sit at the 3 gates.'],
-    rvair: ['New: HQ air support', 'An HQ order can now send an air strike to a point.']},
-  REW: {1: 'HQ orders (smoke)', 2: 'Mission of the day', 3: 'HQ engineers', 5: 'HQ air support'},   // first win of mission index i
+  DAILY_WIN: '+{s} stars, once a day', DAILY_AGAIN: 'Done today. Play it again for fun.',
+  DAILY_RES: 'Mission of the day: +{s} stars', ROW: 'In a row: {run}',
+  MODS: {pay3: ['Lots of supply', 'Right answers send +3 supply.', 'rich'], hq3: ['Fast HQ', 'The HQ meter is full after 2 right answers.', 'fasthq'],
+    tough: ['Strong enemies', 'Enemies have 20% more health.', 'tough'], dry: ['Little supply', 'Supply refills every 7 seconds.', 'short']},
+  RV: {rvorder: ['HQ orders', 'Right answers fill the {hqmeter} (HQ meter) around the commander. When it is full, HQ names a point on the map in Hebrew. Tap that point: {smoke} (smoke) lands there.', 'hqorders'],
+    rvrepair: ['HQ engineers', 'An HQ order can now fix a gate. Its 3 points sit at the 3 gates.', 'engteam'],
+    rvair: ['HQ air support', 'An HQ order can now send an air strike to a point.', 'airsup']},   // [the name's English, a lesson line, the name's key]
+  REW: {1: ['hqorders', 'HQ orders (smoke)'], 2: ['daily', 'Mission of the day'], 3: ['engteam', 'HQ engineers'], 5: ['airsup', 'HQ air support']},   // first win of mission index i
 });
 /* === 01-save.js === */
 // Saved progress, kept in localStorage under one key. Every read and write is guarded: private browsing or a full disk must not break play.
@@ -504,36 +506,37 @@ function routeNear(r, x, y) {
 // ---------- your positions ----------
 // rng in world units, dmg per shot, rate = seconds between shots, hp = health of the whole position.
 // men: soldiers drawn on the spot (they drop out as health falls). up: the two upgrades.
+// h: the Hebrew name, a key of HEB_T (58-heb.js); hs: the card face when it says another word; hf: the upgrade's effect.   /* HB L1 */
 const CARDS = {
-  inf: {id: 'inf', name: 'Rifle Squad', short: 'Rifles', cost: 3, rng: 62, dmg: 16, rate: .6, hp: 675, men: 3, aa: 1,
+  inf: {id: 'inf', h: 'rifles', name: 'Rifle Squad', short: 'Rifles', cost: 3, rng: 62, dmg: 16, rate: .6, hp: 675, men: 3, aa: 1,   /* HB L1 */
     mul: {inf: 1, veh: .15, air: 1, bld: 1}, spr: 'inf',
     line: 'Three riflemen. Hits fighters and drones.',
-    up: [{label: 'Sandbags', fx: 'More health', hp: 1020}, {label: '4th rifleman', fx: 'More fire', hp: 1360, men: 4}]},
-  mg: {id: 'mg', name: 'Negev MG', short: 'MG', cost: 3, rng: 80, dmg: 11, rate: .15, hp: 360, men: 1, aa: 1, pin: 1,
+    up: [{h: 'sandbags', hf: 'stronger', label: 'Sandbags', fx: 'More health', hp: 1020}, {h: 'rifle4', hf: 'faster', label: '4th rifleman', fx: 'More fire', hp: 1360, men: 4}]},   /* HB L1 */
+  mg: {id: 'mg', h: 'negev', name: 'Negev MG', short: 'MG', cost: 3, rng: 80, dmg: 11, rate: .15, hp: 360, men: 1, aa: 1, pin: 1,   /* HB L1 */
     mul: {inf: 1, veh: .15, air: 1, bld: .5}, spr: 'mg',
     line: 'Fast fire. Slows fighters. Hits drones.',
-    up: [{label: 'Belt box', fx: 'More damage', dmg: 14}, {label: 'MG bunker', fx: 'Much tougher', hp: 860, bunker: 'op0', armor: .5}]},
-  snp: {id: 'snp', name: 'Sniper Team', short: 'Sniper', cost: 3, rng: 115, dmg: 150, rate: 2, hp: 260, men: 2,
+    up: [{h: 'beltbox', hf: 'stronger', label: 'Belt box', fx: 'More damage', dmg: 14}, {h: 'bunker', hf: 'stronger', label: 'MG bunker', fx: 'Much tougher', hp: 860, bunker: 'op0', armor: .5}]},   /* HB L1 */
+  snp: {id: 'snp', h: 'sniper', name: 'Sniper Team', short: 'Sniper', cost: 3, rng: 115, dmg: 150, rate: 2, hp: 260, men: 2,   /* HB L1 */
     mul: {inf: 1, veh: .05, air: 0, bld: .1}, spr: 'snp', prefer: 'shooters',
     line: 'Goes for RPG, Kornet and mortar crews.',
-    up: [{label: 'Spotter', fx: 'Longer reach', rng: 135}, {label: 'Camo post', fx: 'Hits harder', hp: 660, dmg: 220, bunker: 'hq1'}]},
-  atgm: {id: 'atgm', name: 'Spike Missile Team', short: 'Spike', cost: 4, rng: 120, dmg: 300, rate: 3.2, hp: 240, men: 2, missile: 1,
+    up: [{h: 'spotter', hf: 'farther', label: 'Spotter', fx: 'Longer reach', rng: 135}, {h: 'camo', hf: 'stronger', label: 'Camo post', fx: 'Hits harder', hp: 660, dmg: 220, bunker: 'hq1'}]},   /* HB L1 */
+  atgm: {id: 'atgm', h: 'spike', name: 'Spike Missile Team', short: 'Spike', cost: 4, rng: 120, dmg: 300, rate: 3.2, hp: 240, men: 2, missile: 1,   /* HB L1 */
     mul: {inf: .4, veh: 1, air: 0, bld: .6}, spr: 'atgm', prefer: 'veh',
     line: 'Guided missiles. Stops pickups.',
-    up: [{label: 'Fast reload', fx: 'Fires faster', rate: 2.4}, {label: 'Tandem', fx: 'Hits harder', dmg: 420}]},
-  mort: {id: 'mort', name: '120mm Mortar', short: 'Mortar', cost: 4, rng: 130, min: 30, dmg: 90, rate: 2.8, splash: 26, hp: 260, men: 2, arc: 1,
+    up: [{h: 'reload', hf: 'faster', label: 'Fast reload', fx: 'Fires faster', rate: 2.4}, {h: 'tandem', hf: 'stronger', label: 'Tandem', fx: 'Hits harder', dmg: 420}]},   /* HB L1 */
+  mort: {id: 'mort', h: 'mortar', name: '120mm Mortar', short: 'Mortar', cost: 4, rng: 130, min: 30, dmg: 90, rate: 2.8, splash: 26, hp: 260, men: 2, arc: 1,   /* HB L1 */
     mul: {inf: 1, veh: .4, air: 0, bld: .5}, spr: 'mort',
     line: 'Shells land on groups. Long range.',
-    up: [{label: 'Heavy rounds', fx: 'Bigger blast', splash: 34}, {label: 'Mortar pit', fx: 'Fires faster', hp: 660, rate: 2.2, bunker: 'op1'}]},
-  dome: {id: 'dome', name: 'Iron Dome', short: 'Dome', cost: 4, rng: 150, rate: .3, hp: 600, dome: 1, hit: .9,
+    up: [{h: 'heavy', hf: 'stronger', label: 'Heavy rounds', fx: 'Bigger blast', splash: 34}, {h: 'pit', hf: 'faster', label: 'Mortar pit', fx: 'Fires faster', hp: 660, rate: 2.2, bunker: 'op1'}]},   /* HB L1 */
+  dome: {id: 'dome', h: 'irondome', hs: 'dome', name: 'Iron Dome', short: 'Dome', cost: 4, rng: 150, rate: .3, hp: 600, dome: 1, hit: .9,   /* HB L1 */
     mul: {inf: 0, veh: 0, air: 0, bld: 0}, spr: 'dome',
     line: 'Shoots down rockets near it.',
-    up: [{label: '2nd launcher', fx: 'Fires faster', rate: .24}, {label: 'Drone kill', fx: 'One-way drones too', drones: 1}]},
-  mrk: {id: 'mrk', name: 'Merkava Mk 4', short: 'Merkava', cost: 7, rng: 95, dmg: 170, rate: 2, splash: 14, hp: 1440, tank: 1,
+    up: [{h: 'launch2', hf: 'faster', label: '2nd launcher', fx: 'Fires faster', rate: .24}, {h: 'dronekill', hf: 'dronestoo', label: 'Drone kill', fx: 'One-way drones too', drones: 1}]},   /* HB L1 */
+  mrk: {id: 'mrk', h: 'merkava', name: 'Merkava Mk 4', short: 'Merkava', cost: 7, rng: 95, dmg: 170, rate: 2, splash: 14, hp: 1440, tank: 1,   /* HB L1 */
     mul: {inf: 1, veh: 1, air: 0, bld: .8}, spr: 'mrk',
     line: 'Tough tank. Its shells hit groups.',
-    up: [{label: 'Trophy', fx: 'Blocks missiles', trophy: 2}, {label: 'Barak', fx: 'Stronger tank', rng: 105, dmg: 185, hp: 1620, trophy: 3}]},
-  k9: {id: 'k9', name: 'Oketz K9', short: 'K9', cost: 2, action: 1, dogs: 2, dmg: 45, rate: .6, hp: 165, spd: 40, life: 15,
+    up: [{h: 'trophy', hf: 'shield', label: 'Trophy', fx: 'Blocks missiles', trophy: 2}, {h: 'barak', hf: 'stronger', label: 'Barak', fx: 'Stronger tank', rng: 105, dmg: 185, hp: 1620, trophy: 3}]},   /* HB L1 */
+  k9: {id: 'k9', h: 'dogs', name: 'Oketz K9', short: 'K9', cost: 2, action: 1, dogs: 2, dmg: 45, rate: .6, hp: 165, spd: 40, life: 15,   /* HB L1 */
     mul: {inf: 1, veh: 0, air: 0, bld: 0}, spr: 'k9',
     line: 'Two dogs chase fighters that got past the fence.'},
 };
@@ -544,37 +547,37 @@ const UPG_COST = [3, 4], JOB_COST = 2;
 // spd in world units per second (on your side; x1.5 in the city). gate = damage per second when cutting.
 // fire: [range, damage per shot, seconds between shots]; leak = outpost points lost if it reaches the outpost.
 const FOES = {
-  fgt: {id: 'fgt', name: 'Fighters', hp: 100, spd: 16, cls: 'inf', spr: 'fgt', gate: 8, fire: [55, 6, .6], bounty: .3, leak: 1, n: 4,
+  fgt: {id: 'fgt', h: 'armed', name: 'Fighters', hp: 100, spd: 16, cls: 'inf', spr: 'fgt', gate: 8, fire: [55, 6, .6], bounty: .3, leak: 1, n: 4,   /* HB L1 */
     line: 'Cut the gate and shoot your positions.'},
-  rpg: {id: 'rpg', name: 'RPG team', hp: 100, spd: 14, cls: 'inf', spr: 'rpg', gate: 0, fire: [70, 90, 3], stop: 1, rocket: 1, ammo: 4, bounty: .5, leak: 1, n: 2,
+  rpg: {id: 'rpg', h: 'rpg', name: 'RPG team', hp: 100, spd: 14, cls: 'inf', spr: 'rpg', gate: 0, fire: [70, 90, 3], stop: 1, rocket: 1, ammo: 4, bounty: .5, leak: 1, n: 2,   /* HB L1 */
     line: 'Stops to fire rockets at your positions.'},
-  krn: {id: 'krn', name: 'Kornet team', hp: 110, spd: 11, cls: 'inf', spr: 'krn', gate: 0, fire: [128, 200, 4], stop: 1, missile: 1, hold: 1, ammo: 5, bounty: 1, leak: 1, n: 1,
+  krn: {id: 'krn', h: 'kornet', name: 'Kornet team', hp: 110, spd: 11, cls: 'inf', spr: 'krn', gate: 0, fire: [128, 200, 4], stop: 1, missile: 1, hold: 1, ammo: 5, bounty: 1, leak: 1, n: 1,   /* HB L1 */
     line: 'Hits tanks and the Dome from far away.'},
-  nkb: {id: 'nkb', name: 'Nukhba squad', hp: 200, spd: 17, cls: 'inf', spr: 'nkb', gate: 8, charge: 400, fire: [62, 11, .5], bounty: .6, leak: 2, n: 3,
+  nkb: {id: 'nkb', h: 'nukhba', name: 'Nukhba squad', hp: 200, spd: 17, cls: 'inf', spr: 'nkb', gate: 8, charge: 400, fire: [62, 11, .5], bounty: .6, leak: 2, n: 3,   /* HB L1 */
     line: 'Tough. Blows the gate with a charge.'},
-  hmo: {id: 'hmo', name: 'Mortar crew', hp: 120, spd: 10, cls: 'inf', spr: 'hmo', gate: 0, fire: [140, 62, 2.8], splash: 24, stop: 1, arc: 1, hold: 1, ammo: 8, bounty: 1, leak: 1, n: 1,
+  hmo: {id: 'hmo', h: 'mcrew', name: 'Mortar crew', hp: 120, spd: 10, cls: 'inf', spr: 'hmo', gate: 0, fire: [140, 62, 2.8], splash: 24, stop: 1, arc: 1, hold: 1, ammo: 8, bounty: 1, leak: 1, n: 1,   /* HB L1 */
     line: 'Shells your positions from the strip.'},
-  tec: {id: 'tec', name: 'Pickup', hp: 360, spd: 23, cls: 'veh', spr: 'tec', gate: 0, ram: 200, fire: [78, 4, .15], bounty: 2, leak: 3, n: 1,
+  tec: {id: 'tec', h: 'pickup', name: 'Pickup', hp: 360, spd: 23, cls: 'veh', spr: 'tec', gate: 0, ram: 200, fire: [78, 4, .15], bounty: 2, leak: 3, n: 1,   /* HB L1 */
     line: 'Armoured. Rams the gate. Spike stops it.'},
-  hvy: {id: 'hvy', name: FUN_TXT.HVY_BANNER, hp: FUN.HVY.HP, spd: FUN.HVY.SPD, cls: 'veh', spr: 'tec', sc: FUN.HVY.SC, gate: 0, ram: FUN.HVY.RAM,   /* HB S20: the heavy vehicle (SPEC-FUN 8.1): the pickup's sprite drawn larger; FUN and FUN_TXT are 00-fun.js */
+  hvy: {id: 'hvy', h: 'hvy', name: FUN_TXT.HVY_BANNER, hp: FUN.HVY.HP, spd: FUN.HVY.SPD, cls: 'veh', spr: 'tec', sc: FUN.HVY.SC, gate: 0, ram: FUN.HVY.RAM,   /* HB S20 L1: the heavy vehicle (SPEC-FUN 8.1): the pickup's sprite drawn larger; FUN and FUN_TXT are 00-fun.js */
     fire: FUN.HVY.FIRE, bounty: FUN.HVY.BOUNTY, leak: FUN.HVY.LEAK, n: 1, big: 1, line: FUN_TXT.HVY_LINE},   /* HB S20: never in ENDLESS_JOIN, so never in Hold the Line */
-  mtr: {id: 'mtr', name: 'Raiders', hp: 80, spd: 40, cls: 'inf', spr: 'mtr', gate: 8, bounty: .3, leak: 1, n: 3, bike: 1,
+  mtr: {id: 'mtr', h: 'raiders', name: 'Raiders', hp: 80, spd: 40, cls: 'inf', spr: 'mtr', gate: 8, bounty: .3, leak: 1, n: 3, bike: 1,   /* HB L1 */
     line: 'Fast. Race for any gap in the fence.'},
-  qdc: {id: 'qdc', name: 'Quadcopter', hp: 90, spd: 22, cls: 'air', spr: 'qdc', air: 1, alt: 18, drop: [70, 18, 2.2], ammo: 6, bounty: .5, leak: 0, n: 1,
+  qdc: {id: 'qdc', h: 'drone', name: 'Quadcopter', hp: 90, spd: 22, cls: 'air', spr: 'qdc', air: 1, alt: 18, drop: [70, 18, 2.2], ammo: 6, bounty: .5, leak: 0, n: 1,   /* HB L1 */
     line: 'Drops grenades, then flies home.'},
-  shb: {id: 'shb', name: 'One-way drone', hp: 130, spd: 45, cls: 'air', spr: 'shb', air: 1, alt: 20, boom: 300, bounty: 1, leak: 2, n: 1, oneway: 1,
+  shb: {id: 'shb', h: 'oneway', name: 'One-way drone', hp: 130, spd: 45, cls: 'air', spr: 'shb', air: 1, alt: 20, boom: 300, bounty: 1, leak: 2, n: 1, oneway: 1,   /* HB L1 */
     line: 'Dives at the outpost. Shoot it down.'},
-  zou: {id: 'zou', name: 'Glider drone', hp: 100, spd: 34, cls: 'air', spr: 'shb', sc: .9, air: 1, alt: 20, boom: 260, bounty: 1, leak: 2, n: 1, oneway: 1, hunts: 1,
+  zou: {id: 'zou', h: 'glider', name: 'Glider drone', hp: 100, spd: 34, cls: 'air', spr: 'shb', sc: .9, air: 1, alt: 20, boom: 260, bounty: 1, leak: 2, n: 1, oneway: 1, hunts: 1,   /* HB L1 */
     line: 'Goes for your Iron Dome first.'},
 };
 const FOE_CODE = {F: 'fgt', R: 'rpg', K: 'krn', N: 'nkb', M: 'hmo', T: 'tec', B: 'mtr', Q: 'qdc', S: 'shb', Z: 'zou'};
 
 // ---------- specials: aimed on the map, recharge over time, cost nothing ----------
 const SPECIALS = {
-  arty: {id: 'arty', name: 'Artillery', r: 36, dmg: 240, delay: 1.6, cd: 40, art: 'arty', line: 'Shells land on the circle.'},
-  uav: {id: 'uav', name: 'Drone strike', short: 'Drone', r: 20, dmg: 480, delay: .7, cd: 30, art: 'uav', line: 'A precise missile. Small circle.'},
-  apa: {id: 'apa', name: 'Apache', r: 30, dmg: 38, rate: .3, rng: 95, life: 12, cd: 60, art: 'apa', line: 'Circles the spot for 12 seconds and fires.'},
-  air: {id: 'air', name: 'Air strike', short: 'Air strike', r: 50, dmg: 620, delay: 1.2, cd: 75, art: 'air', line: 'Bombs a wide circle.'},
+  arty: {id: 'arty', h: 'arty', name: 'Artillery', r: 36, dmg: 240, delay: 1.6, cd: 40, art: 'arty', line: 'Shells land on the circle.'},   /* HB L1 */
+  uav: {id: 'uav', h: 'uav', name: 'Drone strike', short: 'Drone', r: 20, dmg: 480, delay: .7, cd: 30, art: 'uav', line: 'A precise missile. Small circle.'},   /* HB L1 */
+  apa: {id: 'apa', h: 'heli', name: 'Apache', r: 30, dmg: 38, rate: .3, rng: 95, life: 12, cd: 60, art: 'apa', line: 'Circles the spot for 12 seconds and fires.'},   /* HB L1 */
+  air: {id: 'air', h: 'plane', name: 'Air strike', short: 'Air strike', r: 50, dmg: 620, delay: 1.2, cd: 75, art: 'air', line: 'Bombs a wide circle.'},   /* HB L1 */
 };
 const SPECIAL_ORDER = ['arty', 'uav', 'apa', 'air'];
 /* === 07-maps.js === */
@@ -585,7 +588,7 @@ const SPECIAL_ORDER = ['arty', 'uav', 'apa', 'air'];
 const FENCE = {y: 264, h: 15, w: 10.5, n: 35};
 const GATE_STOP = 258;
 const MAPS = [
-  {id: 'farms', name: 'Border Farms', img: 'map', stripTop: 227, laneY: 246,
+  {id: 'farms', h: 'farms', name: 'Border Farms', img: 'map', stripTop: 227, laneY: 246,   /* HB L2 */
     gates: [['W', 79], ['C', 182], ['E', 283]],
     north: [[[79, -12], [79, 246]], [[182, -12], [182, 246]], [[283, -12], [283, 246]],
       [[-12, 144], [79, 144], [79, 246]], [[372, 60], [283, 60], [283, 246]], [[-12, 60], [182, 60], [182, 246]]],
@@ -599,7 +602,7 @@ const MAPS = [
     homes: [[188, 352, 104, 62]], noBuild: [[54, 350, 30, 30]],
     props: [['p5', 163, 276], ['p5', 202, 276], ['t5', 320, 300], ['t4', 300, 332], ['t2', 96, 374], ['t3', 22, 402], ['t4', 332, 402],
       ['t5', 140, 412], ['t2', 192, 426], ['p0', 20, 448], ['p0', 112, 448], ['p0', 250, 448], ['p0', 340, 448], ['t1', 150, 474], ['t1', 234, 474], ['t0', 338, 472]]},
-  {id: 'industrial', name: 'Industrial Zone', img: 'map3', stripTop: 245, laneY: 254,
+  {id: 'industrial', h: 'industry', name: 'Industrial Zone', img: 'map3', stripTop: 245, laneY: 254,   /* HB L2 */
     gates: [['W', 79], ['C', 181], ['E', 281]],
     north: [[[79, -12], [79, 254]], [[181, -12], [181, 254]], [[281, -12], [281, 254]],
       [[-12, 145], [79, 145], [79, 254]], [[372, 145], [281, 145], [281, 254]], [[-12, 66], [181, 66], [181, 254]]],
@@ -612,7 +615,7 @@ const MAPS = [
     tunnels: [[40, 410], [240, 360], [332, 418]],
     homes: [], noBuild: [[0, 270, 62, 74], [217, 270, 50, 76]],
     props: [['p0', 20, 448], ['p0', 250, 448], ['p0', 340, 448]]},
-  {id: 'camp', name: 'The Camp', img: 'map2', stripTop: 227, laneY: 246,
+  {id: 'camp', h: 'camp', name: 'The Camp', img: 'map2', stripTop: 227, laneY: 246,   /* HB L2 */
     gates: [['W', 79], ['C', 182], ['E', 284]],
     north: [[[79, -12], [79, 246]], [[182, -12], [182, 246]], [[284, -12], [284, 246]],
       [[-12, 144], [79, 144], [79, 246]], [[372, 144], [284, 144], [284, 246]], [[-12, 60], [182, 60], [182, 246]]],
@@ -625,7 +628,7 @@ const MAPS = [
     tunnels: [[36, 428], [220, 330], [110, 500]],
     homes: [[188, 356, 102, 78]], noBuild: [],
     props: [['p0', 191, 92], ['p0', 191, 178], ['p1', 71, 170], ['p1', 291, 172]]},
-  {id: 'ruins', name: 'The Ruins', img: 'map4', stripTop: 227, laneY: 246,
+  {id: 'ruins', h: 'ruins', name: 'The Ruins', img: 'map4', stripTop: 227, laneY: 246,   /* HB L2 */
     gates: [['W', 79], ['C', 182], ['E', 284]],
     north: [[[79, -12], [79, 246]], [[182, -12], [182, 246]], [[284, -12], [284, 246]],
       [[-12, 144], [79, 144], [79, 246]], [[372, 144], [284, 144], [284, 246]], [[-12, 60], [182, 60], [182, 246]]],
@@ -654,41 +657,42 @@ MAPS.forEach(m => { m.blocks = m.id === 'industrial' ? BLOCKS_IND : BLOCKS_STD; 
 //   s2:4 = tunnel spot 2 digs at 20 s and its shaft sends 4 fighters
 //   @CW = groups only use the streets to gates C and W
 // hp: the mission's health factor. sup: starting supply. cards: what is in the tray. add: the card or special it unlocks.
+// h: the Hebrew name, ho: the Hebrew order, eo: what the order means. A brief is a lesson line (hebLes): {repair} is a Hebrew button.   /* HB L3 */
 const MISSIONS = [
-  {name: 'First Contact', map: 0, hp: 1, sup: 8, cards: ['inf', 'mg'], sp: [], tut: 1,
+  {h: 'm1', ho: 'o1', eo: 'Build and hold', name: 'First Contact', map: 0, hp: 1, sup: 8, cards: ['inf', 'mg'], sp: [], tut: 1,   /* HB L3 */
     brief: 'Fighters are coming for the fence. Build on the spots and hold the outpost.',
     waves: ['4F @C', '6F @CW', '8F @CE', '10F', '14F'], add: 'snp'},
-  {name: 'Return Fire', map: 0, hp: 1, sup: 8, cards: ['inf', 'mg', 'snp'], sp: [],
-    brief: 'They will hit back now. Tap a damaged position, then Repair: engineers fix it.', meet: ['rpg', 'hmo'],
+  {h: 'm2', ho: 'o2', eo: 'Repair positions', name: 'Return Fire', map: 0, hp: 1, sup: 8, cards: ['inf', 'mg', 'snp'], sp: [],   /* HB L3 */
+    brief: 'They will hit back now. Tap a damaged position, then {repair} (Repair): engineers fix it.', meet: ['rpg', 'hmo'],   /* HB L3 */
     waves: ['6F 1R @C', '6F 2R', '8F 1M @CW', '8F 2R 1M @WE', '10F 3R', '12F 2R 2M'], add: 'dome'},
-  {name: 'Red Alert', map: 0, hp: 1.05, sup: 8, cards: ['inf', 'mg', 'snp', 'dome'], sp: [], meet: ['rockets'],
+  {h: 'm3', ho: 'o3', eo: 'Deploy the Iron Dome', name: 'Red Alert', map: 0, hp: 1.05, sup: 8, cards: ['inf', 'mg', 'snp', 'dome'], sp: [], meet: ['rockets'],   /* HB L3 */
     brief: 'Put the Iron Dome where it covers your positions and the outpost.',
     waves: ['6F @C r4', '8F 1R r6', '8F 1M r6@8 r6@30', '10F 2R r8', '12F 1M r10', '14F 2R 1M r6 r12@35'], add: 'arty'},
-  {name: 'Breach', map: 1, hp: 1.1, sup: 10, cards: ['inf', 'mg', 'snp', 'dome'], sp: ['arty'], meet: ['nkb', 'mtr'],
-    brief: 'Tap a gate to reinforce it. Artillery is yours: drag it onto a group in the open.',
+  {h: 'm4', ho: 'o4', eo: 'Reinforce gates', name: 'Breach', map: 1, hp: 1.1, sup: 10, cards: ['inf', 'mg', 'snp', 'dome'], sp: ['arty'], meet: ['nkb', 'mtr'],   /* HB L3 */
+    brief: 'Tap a gate to reinforce it. {arty} (Artillery) is yours: drag it onto a group in the open.',   /* HB L3 */
     waves: ['8F 1N @C', '8F 2B @WE', '6F 2N 1R', '10F 3B r6', '8F 2N 2B 1M', '12F 2N 2R r8', '14F 3N 3B 1M'], add: 'atgm'},
-  {name: 'Steel on the Road', map: 1, hp: 1.15, sup: 10, cards: ['inf', 'mg', 'snp', 'dome', 'atgm'], sp: ['arty'], meet: ['tec', 'hvy'],   /* HB S21: Mission 5's briefing also meets the heavy vehicle (SPEC-FUN 8.1) */
-    brief: 'Rifles and MGs barely scratch vehicles. Spike missiles stop them.',
+  {h: 'm5', ho: 'o5', eo: 'Stop vehicles', name: 'Steel on the Road', map: 1, hp: 1.15, sup: 10, cards: ['inf', 'mg', 'snp', 'dome', 'atgm'], sp: ['arty'], meet: ['tec', 'hvy'],   /* HB S21 L3: Mission 5's briefing also meets the heavy vehicle (SPEC-FUN 8.1) */
+    brief: '{rifles} (Rifles) and {negev} (MGs) barely scratch vehicles. {spike} (Spike) missiles stop them.',   /* HB L3 */
     waves: ['8F 1T @C', '8F 1T 1R', '10F 2T r6', '8F 2N 1T 1M', '12F 2T 2B', '10F 3T 2R r8', '14F 3T 2N 1M r8'], add: 'mort'},
-  {name: 'Underground', map: 1, hp: 1.2, sup: 10, cards: ['inf', 'mg', 'snp', 'dome', 'atgm', 'mort'], sp: ['arty'], meet: ['tunnel'],
-    brief: 'Tap a shaft and send engineers to collapse it before it empties.',
+  {h: 'm6', ho: 'o6', eo: 'Collapse tunnels', name: 'Underground', map: 1, hp: 1.2, sup: 10, cards: ['inf', 'mg', 'snp', 'dome', 'atgm', 'mort'], sp: ['arty'], meet: ['tunnel'],   /* HB L3 */
+    brief: 'Tap a shaft, then {collapse} (Collapse): engineers bring it down before it empties.',   /* HB L3 */
     waves: ['8F @C s2:4', '10F 1T s1:4', '8F 2N r6 s3:6', '10F 2T 1M', '10F 2B s1:6 s3:6', '12F 2N 2T r8', '12F 2R 1M s1:6 s2:6', '16F 3N 2T r10 s2:8'], add: 'k9'},
-  {name: 'Eyes in the Sky', map: 2, hp: 1.25, sup: 10, sp: ['arty'], meet: ['qdc'],
+  {h: 'm7', ho: 'o7', eo: 'Shoot down drones', name: 'Eyes in the Sky', map: 2, hp: 1.25, sup: 10, sp: ['arty'], meet: ['qdc'],   /* HB L3 */
     brief: 'Only rifles, MGs and the outpost can shoot drones down. Spread them out.',
     waves: ['8F 2Q', '8F 1R 3Q', '10F 1T 3Q r6', '8F 2N 4Q', '12F 2T 1M 4Q', '12F 2B 5Q s1:6', '16F 2N 2T 6Q r8'], add: 'uav'},
-  {name: 'One-Way', map: 2, hp: 1.3, sup: 10, meet: ['shb'],
+  {h: 'm8', ho: 'o8', eo: 'Guard the outpost', name: 'One-Way', map: 2, hp: 1.3, sup: 10, meet: ['shb'],   /* HB L3 */
     brief: 'Keep rifles or an MG close to the outpost.',
     waves: ['8F 1S', '10F 2Q 1S', '8F 2N 2S r6', '10F 2T 3Q 1S', '12F 2R 1M 2S', '10F 3B 4Q 2S s2:6', '14F 2T 2N 3S r8', '16F 3T 4Q 3S r10'], add: 'mrk'},
-  {name: 'Long Reach', map: 2, hp: 1.35, sup: 10, meet: ['krn'],
-    brief: 'Snipers go for Kornet teams first. Kornets aim at tanks and the Iron Dome.',
+  {h: 'm9', ho: 'o9', eo: 'Snipers first', name: 'Long Reach', map: 2, hp: 1.35, sup: 10, meet: ['krn'],   /* HB L3 */
+    brief: '{sniper} (Snipers) go for Kornet teams first. Kornets aim at tanks and the Iron Dome.',   /* HB L3 */
     waves: ['8F 1K', '10F 2T 1K', '8F 2N 1K 1M r6', '12F 2K 3Q', '10F 3T 2K 1S', '12F 2N 1K 2M s1:6 s3:6', '14F 3T 2K 3Q r8', '18F 3N 3T 2K 1S r10'], add: 'apa'},
-  {name: 'The Ditch', map: 3, hp: 1.4, sup: 10, meet: ['ditch'],
+  {h: 'ditch', ho: 'o10', eo: 'Build by the crossing', name: 'The Ditch', map: 3, hp: 1.4, sup: 10, meet: ['ditch'],   /* HB L3 */
     brief: 'A new front with a ditch behind the fence. Build along the crossing.',
     waves: ['10F 1T', '10F 2R 1M r6', '12F 2N 2B', '10F 2T 1K 3Q', '12F 2N r8 s1:6 s2:6', '14F 3T 2S', '12F 2K 2M 4Q r8', '16F 3N 3B s3:8', '20F 3T 2K 3S r12'], add: 'eng2'},
-  {name: 'Dome Hunters', map: 3, hp: 1.45, sup: 10, meet: ['zou'],
+  {h: 'm11', ho: 'o11', eo: 'Guard the Dome', name: 'Dome Hunters', map: 3, hp: 1.45, sup: 10, meet: ['zou'],   /* HB L3 */
     brief: 'Guard your Iron Dome with rifles and MGs.',
     waves: ['10F 1Z r6', '12F 2T 1Z', '10F 2N 2Z r8', '12F 2K 4Q 1Z', '14F 2T 2M 2Z r8', '12F 3B 2S 2Z s1:6 s3:6', '16F 3N 2T 3Z r10', '16F 2K 4Q 2S 2Z', '22F 3N 3T 4Z r12'], add: 'air'},
-  {name: 'Southern Front', map: 3, hp: 1.5, sup: 10,
+  {h: 'south', ho: 'holdline', eo: 'Hold the line', name: 'Southern Front', map: 3, hp: 1.5, sup: 10,   /* HB L3 */
     brief: 'Everything at once. Hold the line.',
     waves: ['12F 1T r6', '12F 2N 2R 2Q', '14F 2T 1K 1Z r8', '12F 3B 2N s1:6 s2:6', '16F 3T 2M 3S r8', '14F 2K 4Q 2Z s3:8', '18F 3N 3T 2S r10', '18F 3B 2K 2M 3Z s1:6 s2:6', '20F 4T 3N 4Q 3S r12', '26F 3N 4T 3K 4Z 4S r14 s1:8 s3:8'], add: 'end'},
 ];
@@ -796,7 +800,7 @@ function stepBattle(dt) {
   for (let i = G.timers.length - 1; i >= 0; i--) { const tm = G.timers[i]; if ((tm.t -= dt) <= 0) { G.timers.splice(i, 1); tm.f(); } }
   if (G.inWave && !G.result) stepWave(dt);
   else if (G.countdown != null) { G.countdown -= dt; if (G.countdown <= 0) startWave(false); }
-  for (const s of G.specials) if (s.cd > 0) { s.cd = Math.max(0, s.cd - dt); if (s.cd === 0) s.ready = true; }
+  for (const s of G.specials) if (s.cd > 0) { s.cd = Math.max(0, s.cd - dt); if (s.cd === 0) { s.ready = true; hebVo('spready'); } }   /* HB L4 */
   funStep(dt);   /* HB S23: HQ's smoke, right before the enemies move (SPEC-FUN 3.1) */
   stepFoes(dt); stepUnits(dt); stepDogs(dt); stepEngineers(dt); stepBase(dt);
   stepShots(dt); stepRockets(dt); stepStrikes(dt); stepHelis(dt); stepSites(dt);
@@ -811,6 +815,7 @@ function stepBattle(dt) {
 function addSup(n) { G.sup = Math.min(SUP_MAX, G.sup + n); }
 function canPay(n) { return G.sup >= n - 1e-6; }
 function pay(n) { if (!canPay(n)) return false; G.sup -= n; return true; }
+// text is ready HTML: a Hebrew phrase with its small English (hebHG)   /* HB L4 */
 function banner(text, kind, t) { G.banners = [{text, kind: kind || 'info', t: t || 2.4}]; ev('banner', text, kind); }
 function ev(type, a, b) { const e = {type, a, b, t: Math.round(G.t * 100) / 100}; G.events.push(e); G.log.push(e); if (G.log.length > 300) G.log.shift(); }
 
@@ -826,7 +831,7 @@ function startWave(early) {
   if (G.wave === 0) for (const s of G.specials) { s.cd = s.max * .5; s.ready = false; }
   for (const u of G.units) if (u.st.trophy) u.trophy = u.st.trophy;
   sfx('wave'); ev('wave', G.wave + 1);
-  banner(G.endless ? 'Wave ' + (G.wave + 1) : (G.wave === G.nWaves - 1 ? 'Last wave' : 'Wave ' + (G.wave + 1) + ' of ' + G.nWaves), 'info', 2);
+  banner(hebWave(), 'info', 2); hebVo(hebWaveKey(), early);   /* HB L4 */
 }
 // Turn a wave into timed spawns. Groups of up to 4 soldiers leave a street every 3 s; vehicles, riders and drones are spread
 // through the wave; shooters (RPG, Kornet, mortar) come in the second half.
@@ -876,7 +881,7 @@ function stepWave(dt) {
     const e = G.queue.shift();
     if (e.kind === 'foe') spawnGroup(e.id, e.n, e.route);
     else if (e.kind === 'air') { warnEdge(e.x, 2); setTimeoutSim(2, () => spawnAir(e.id, e.x)); }
-    else if (e.kind === 'siren') { sfx('siren'); banner('Rockets', 'bad', 2.6); for (let i = 0; i < 4; i++) warnEdge(40 + G.rng() * 280, 3); ev('rockets'); }
+    else if (e.kind === 'siren') { sfx('siren'); banner(hebB('rockets', 'Rockets'), 'bad', 2.6); for (let i = 0; i < 4; i++) warnEdge(40 + G.rng() * 280, 3); ev('rockets'); }   /* HB L4 */
     else if (e.kind === 'salvo') fireSalvo(e.n);
     else if (e.kind === 'dig') startDig(e.spot, e.quota);
     else if (e.kind === 'hvywarn') funHeavyWarn(e.route);   /* HB S22 */
@@ -894,7 +899,7 @@ function waveCleared() {
   if (G.sel && G.sel.k === 'site' && !G.sites.includes(G.sel)) G.sel = null;
   if (G.wave >= G.nWaves) { endBattle('win'); return; }
   addSup(2); floater(G.base.x, G.base.y - 30, '+2', AMBER);
-  banner('Wave cleared', 'good', 2);
+  banner(hebB('cleared', 'Wave over'), 'good', 2); hebVo('cleared');   /* HB L4 */
   G.countdown = WAVE_GAP;
   saveCheckpoint();
   ev('cleared', G.wave);
@@ -916,6 +921,7 @@ function finishBattle() {
   G.over = true;
   const r = G.result;
   sfx(r === 'win' ? 'win' : 'lose'); ambient(0);
+  if (G.M) hebVo(r === 'win' ? 'won' : 'lost');   /* HB L4 */
   if (G.M) {
     const i = G.opt.mission, s = stars();
     G.firstWin = r === 'win' && !(SAVE.stars[i] > 0);
@@ -1109,7 +1115,7 @@ function damageGate(g, n) {
 }
 function openGate(g) {
   g.hp = 0; g.open = true; syncFence(g);
-  banner('Gate ' + g.id + ' down', 'bad', 2.4); sfx('ruin', g.x); ev('gate', g.id);
+  banner(hebB('down' + g.id.toLowerCase(), 'The ' + HEB_GATE[g.id] + ' gate fell'), 'bad', 2.4); hebVo('down' + g.id.toLowerCase()); sfx('ruin', g.x); ev('gate', g.id);   /* HB L5 */
   fxAdd({k: 'q', key: 'D', x: g.x, y: g.y + 2, s: 46, d: 1.4});
 }
 function syncFence(g) { for (const p of G.fence) if (p.gate === g) p.hp = g.open ? 0 : 1; }
@@ -1250,7 +1256,7 @@ function upgradeUnit(u) {
   if (c == null || !pay(c)) { sfx('deny'); return false; }
   u.lvl++; refreshStats(u);
   if (u.st.trophy) u.trophy = Math.max(u.trophy, u.st.trophy);
-  sfx('upg', u.x); floater(u.x, u.y - 30, u.def.up[u.lvl - 1].label, AMBER); puff(u.x, u.y + 2, 22);
+  sfx('upg', u.x); floater(u.x, u.y - 30, HEB_T[u.def.up[u.lvl - 1].h][0], AMBER); puff(u.x, u.y + 2, 22);   /* HB L6 */
   ev('upgrade', u.id, u.lvl); return true;
 }
 function spent(u) { let v = u.def.cost; for (let i = 0; i < u.lvl; i++) v += UPG_COST[i]; return v; }
@@ -1272,7 +1278,7 @@ function destroyUnit(u) {
   removeUnit(u); u.spot.rubble = 1; G.stats.lost++;
   if (u.st.tank) { G.wrecks.push({id: 'mrk_w', x: u.x, y: u.y, a: u.a0 || -Math.PI / 2, t: 0}); blast(u.x, u.y, 44, true); sfx('big', u.x); }
   else { blast(u.x, u.y - 4, 34, false); sfx('boom', u.x); decal(4, u.x, u.y + 2, 30, rnd(0, TAU), .8); }
-  banner(u.def.name + ' lost', 'bad', 2); ev('lost', u.id);
+  banner(hebB('poslost', 'A position fell'), 'bad', 2); ev('lost', u.id);   /* HB L6 */
 }
 // What a damage class does to a position. kind: small (rifles, MGs), rocket (salvo, RPG), missile (Kornet), grenade, blast (drone), shell (mortar).
 function hurtUnit(t, n, kind, src) {
@@ -1479,7 +1485,7 @@ function jobPos(type, tgt) {
 function startJob(type, tgt) {
   const tm = freeTeam();
   if (!tm || jobOn(tgt)) { sfx('deny'); return false; }
-  if (!pay(JOB_COST)) { sfx('deny'); hint('Not enough supply'); return false; }
+  if (!pay(JOB_COST)) { sfx('deny'); hint(hebHint('nosupply', 'Not enough supply')); return false; }   /* HB L6 */
   const p = jobPos(type, tgt), b = G.base;
   tm.job = {type, tgt, x: p.x, y: p.y, work: type === 'gate' ? 4 : type === 'shaft' ? 5 : 3, done: 0, state: 'out'};
   tm.men = [0, 1].map(k => ({k: 'eng', id: 'eng', team: tm, x: b.x + (k ? 5 : -5), y: b.y + 4, ox: k ? 5 : -5, oy: k ? 2 : -2, hp: 200, max: 200,
@@ -1491,7 +1497,7 @@ function startJob(type, tgt) {
 function cancelJobsOn(tgt) { for (const tm of G.teams || []) if (tm.job && tm.job.tgt === tgt && tm.job.state !== 'back') tm.job.state = 'back'; }
 function engineerDown(e) {
   const tm = e.team;
-  if (tm.men.every(m => m.dead) && tm.job) { tm.job = null; tm.cool = 5; banner('Engineers lost', 'bad', 2); ev('englost'); }
+  if (tm.men.every(m => m.dead) && tm.job) { tm.job = null; tm.cool = 5; banner(hebB('teamlost', 'Engineer team hit'), 'bad', 2); ev('englost'); }   /* HB L6 */
 }
 function stepEngineers(dt) {
   for (let i = G.engs.length - 1; i >= 0; i--) { const e = G.engs[i]; if (e.dead) { e.dieT += dt; if (e.dieT > 2.4) G.engs.splice(i, 1); } else if (e.flash > 0) e.flash -= dt; }
@@ -1524,7 +1530,7 @@ function stepEngineers(dt) {
 }
 function finishJob(j) {
   const t = j.tgt;
-  if (j.type === 'pos') { if (!t.dead) { t.hp = t.st.hp; floater(t.x, t.y - 30, 'Repaired', '#8fc46a'); } }
+  if (j.type === 'pos') { if (!t.dead) { t.hp = t.st.hp; floater(t.x, t.y - 30, HEB_T.fixedv[0], '#8fc46a'); } }   /* HB L6 */
   else if (j.type === 'gate') closeGate(t);
   else if (j.type === 'shaft') collapseShaft(t, true);
   sfx('upg', t.x); ev('jobdone', j.type);
@@ -1536,14 +1542,14 @@ function reinforceGate(g) {
   const c = gateUpCost(g);
   if (c == null || g.open || !pay(c)) { sfx('deny'); return false; }
   g.lvl++; const old = g.max; g.max = GATE_HP[g.lvl]; g.hp += g.max - old;
-  sfx('upg', g.x); floater(g.x, g.y - 22, g.lvl === 1 ? 'Concrete blocks' : 'Steel gate', AMBER); dustHit(g.x, g.y - 6, true);
+  sfx('upg', g.x); floater(g.x, g.y - 22, HEB_T[g.lvl === 1 ? 'concrete' : 'steelg'][0], AMBER); dustHit(g.x, g.y - 6, true);   /* HB L6 */
   ev('reinforce', g.id, g.lvl); return true;
 }
 // A repaired gate is whole again at its level. Anyone still north of the wire has to cut it again.
 function closeGate(g) {
   g.open = false; g.hp = g.max; syncFence(g);
   for (const f of G.foes) if (!f.dead && !f.air && f.phase === 'through' && f.gate === g.id && f.y < FENCE.y + 3) toGate(f, g);
-  banner('Gate ' + g.id + ' fixed', 'good', 2); ev('gatefixed', g.id);
+  banner(hebB('fix' + g.id.toLowerCase(), 'The ' + HEB_GATE[g.id] + ' gate was fixed'), 'good', 2); ev('gatefixed', g.id);   /* HB L6 */
 }
 
 // ---------- the outpost's own guns ----------
@@ -1618,7 +1624,7 @@ function stepShot(s, dt) {
       const dx = tx - s.x, dy = ty - s.y, dd = Math.hypot(dx, dy), v = s.spd * dt;
       s.a = Math.atan2(dy, dx);
       if (s.tgt && s.tgt.trophy > 0 && dd < 20 && !s.tgt.dead) { // Trophy on the tank knocks it down
-        s.tgt.trophy--; blast(s.x, s.y, 16, false); sfx('pop', s.x); floater(s.tgt.x, s.tgt.y - 28, 'Trophy', '#9fd3ff'); ev('trophy');
+        s.tgt.trophy--; blast(s.x, s.y, 16, false); sfx('pop', s.x); floater(s.tgt.x, s.tgt.y - 28, HEB_T.trophy[0], '#9fd3ff'); ev('trophy');   /* HB L7 */
         return true;
       }
       if (dd <= v) {
@@ -1772,7 +1778,7 @@ function startDig(spotIdx, quota) {
   const hp = Math.round(500 * (G.M ? G.M.hp : 1 + .06 * G.wave));
   G.sites.push({k: 'site', id: 'tun', cls: 'bld', x: p[0], y: p[1], hp, max: hp, active: true, open: false, hide: true, dig: 8, quota, sent: 0, cd: 0,
     spot: spotIdx, flash: 0, thud: 0, d: {name: 'Tunnel shaft'}});
-  banner('Digging', 'bad', 2.4); sfx('alarm'); ev('dig', spotIdx);
+  banner(hebB('digging', 'Digging'), 'bad', 2.4); hebVo('digging'); sfx('alarm'); ev('dig', spotIdx);   /* HB L8 */
 }
 function stepSites(dt) {
   for (const s of G.sites) {
@@ -1785,7 +1791,7 @@ function stepSites(dt) {
       if (s.dig <= 0) {
         s.open = true; s.hide = false; s.cd = .8;
         fxAdd({k: 'q', key: 'C', x: s.x, y: s.y + 2, s: 40, d: 1.2, al: .8}); decal(4, s.x, s.y + 2, 30, rnd(0, TAU), .7);
-        sfx('boom', s.x, .5); banner('Tunnel open', 'bad', 2); ev('shaft', s.spot);
+        sfx('boom', s.x, .5); banner(hebB('tunopen', 'Tunnel opened'), 'bad', 2); ev('shaft', s.spot);   /* HB L8 */
       }
       continue;
     }
@@ -1816,7 +1822,7 @@ function collapseShaft(s, byEngineers) {
   if (s.sent < s.quota) { addSup(2); floater(s.x, s.y - 18, '+2', AMBER); }
   fxAdd({k: 'q', key: 'C', x: s.x, y: s.y + 2, s: 44, d: 1.3, al: .85}); sfx('boom', s.x, .8);
   decal(4, s.x, s.y, 34, rnd(0, TAU), .8);
-  banner('Tunnel collapsed', 'good', 2); ev('collapsed', s.spot, byEngineers ? 1 : 0);
+  banner(hebB('tundown', 'Tunnel collapsed'), 'good', 2); /* HB L8 */ ev('collapsed', s.spot, byEngineers ? 1 : 0);
 }
 /* === 20-fx.js === */
 // Visual effects: blasts, smoke, dust, muzzle flashes, tracers and small floating labels.
@@ -1834,9 +1840,13 @@ function flash(x, y, a, size) { fxAdd({k: 'm', x, y, a, s: size || 10, d: .08, f
 function tracer(x0, y0, x1, y1, col) { fxAdd({k: 't', x: x0, y: y0, x1, y1, col: col || '#ffe9a8', d: .07}); }
 function floater(x, y, txt, col) { fxAdd({k: 'n', x, y, txt, col: col || AMBER, d: 1}); }
 // Text on the battlefield, with a dark edge: 12 css px however small the map gets (and never under 9 world units).
-function mapText(txt, x, y, col) {
-  const s = W / VIEW.w; ctx.font = '700 ' + Math.max(9, 12 * s).toFixed(1) + 'px "Barlow Condensed",Arial,sans-serif'; ctx.textAlign = 'center';
-  ctx.lineWidth = 3 * s; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.strokeText(txt, x, y); ctx.fillStyle = col; ctx.fillText(txt, x, y);
+function mapText(txt, x, y, col) {                                   /* HB L9 */
+  const s = W / VIEW.w, he = /[\u0590-\u05FF]/.test(txt);   /* HB L9 */
+  ctx.font = (he ? '600 ' : '700 ') + Math.max(9, 12 * s).toFixed(1) + (he ? 'px Rubik,"Barlow Condensed",Arial,sans-serif' : 'px "Barlow Condensed",Arial,sans-serif');   /* HB L9 */
+  ctx.textAlign = 'center'; if (he) ctx.direction = 'rtl';   /* HB L9 */
+  const w = ctx.measureText(txt).width; x = Math.max(w / 2 + 2, Math.min(W - w / 2 - 2, x));   // inside the map (HEB-C11)   /* HB L9 */
+  ctx.lineWidth = 3 * s; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.strokeText(txt, x, y); ctx.fillStyle = col; ctx.fillText(txt, x, y);   /* HB L9 */
+  if (he) ctx.direction = 'inherit';                                 // the default: no later text is drawn RTL   /* HB L9 */
 }
 function stepFx(dt) {
   const f = G.fx;
@@ -2075,7 +2085,7 @@ function drawEnemySite(s, now) {
     const p = .5 + .5 * Math.sin(now * 7);
     ctx.save(); ctx.strokeStyle = 'rgba(224,96,79,' + (.55 + .4 * p) + ')'; ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]); ctx.lineDashOffset = -now * 12;
     el(ctx, s.x, s.y, 16, 16 * SQ); ctx.stroke(); ctx.restore();
-    mapText(Math.ceil(s.dig) + 's', s.x, s.y - 14, 'rgba(224,96,79,.95)');
+    mapText(String(Math.ceil(s.dig)), s.x, s.y - 14, 'rgba(224,96,79,.95)');   /* HB L10: the number alone */
     return;
   }
   drawSite('tun', s.x, s.y + 6, 26, s.active ? 1 : .7);
@@ -2190,7 +2200,7 @@ const HUD = {};
 function buildHud() {
   $('top').innerHTML =
     '<button class="ib" id="bpause" aria-label="Pause"><svg viewBox="0 0 20 20"><rect x="4" y="3" width="4.4" height="14" rx="1"/><rect x="11.6" y="3" width="4.4" height="14" rx="1"/></svg></button>' +
-    '<div class="mid">' + hudMeterHtml() + '<div class="pts"><em id="pts">20</em><small>points</small></div><div class="wave" id="wv"></div></div>' +   /* HB S27: the commander portrait inside the HQ meter ring (hudMeterHtml, 61-hq.js; SPEC-FUN 3.3) */
+    '<div class="mid">' + hudMeterHtml() + '<div class="pts"><em id="pts">20</em><small>' + hebW('points', null, 'points') + '</small></div><div class="wave" id="wv"></div></div>' +   /* HB S27 L11: the commander portrait inside the HQ meter ring (hudMeterHtml, 61-hq.js; SPEC-FUN 3.3) */
     '<button class="ib" id="bspeed" aria-label="Game speed">1\u00d7</button>';
   const T = G.tray, sp = G.specials;
   $('tray').innerHTML =
@@ -2214,15 +2224,16 @@ function cardBtn(id) {
   const c = CARDS[id];
   return '<button class="card" id="c_' + id + '" data-id="' + id + '" aria-label="' + esc(c.name) + ', costs ' + c.cost + '">' +
     '<span class="art"><span class="ai" style="' + artStyle(id) + '"></span></span><span class="cost">' + c.cost + '</span>' +
-    '<span class="nm">' + esc(c.short) + '</span></button>';
+    '<span class="nm">' + hebName(c, c.hs) + '</span></button>';   /* HB L11 */
 }
 function spBtn(i) {
   const s = SPECIALS[G.specials[i].id];
-  return '<button class="sp" id="sp' + i + '" aria-label="' + esc(s.name) + '"><i></i><span class="sa"><span class="ai" style="' + artStyle(s.art) + '"></span></span><span class="sn">' + esc(s.short || s.name) + '</span></button>';
+  return '<button class="sp" id="sp' + i + '" aria-label="' + esc(s.name) + '"><i></i><span class="sa"><span class="ai" style="' + artStyle(s.art) + '"></span></span><span class="sn">' + hebName(s) + '</span></button>';   /* HB L11 */
 }
-// The hint line under the map: one line, the latest message wins, and it fades after a while unless pinned.
+// The hint line under the map: one line, the latest message wins, and it fades after a while unless pinned. Its text is ready HTML (hebHint).   /* HB L11 */
 function hint(text, secs) { HUD.hint = text || ''; HUD.hintT = text ? (secs || 3) : 0; }
 function setText(el, key, v) { if (HUD.last[key] !== v) { HUD.last[key] = v; el.textContent = v; } }
+function setHtml(el, key, v, html) { if (HUD.last[key] !== v) { HUD.last[key] = v; el.innerHTML = html ? html() : v; } }   /* HB L11: v alone when it is the HTML itself; html() makes it only when v changed */
 function setClass(el, key, v) { if (HUD.last[key] !== v) { HUD.last[key] = v; const hl = el.classList.contains('tuthl'); el.className = v; if (hl) el.classList.add('tuthl'); } }   // keeps the tutorial's highlight
 function hudBattle() {
   if (!G || !HUD.cards) return;
@@ -2231,16 +2242,17 @@ function hudBattle() {
   setText($('pts'), 'pts', String(G.pts));
   setClass($('pts'), 'ptsc', G.pts <= 6 ? 'low' : G.pts <= 12 ? 'mid' : '');
   if (HUD.last.shake !== (G.ptsShake > 0)) { HUD.last.shake = G.ptsShake > 0; $('top').classList.toggle('shake', G.ptsShake > 0); }
-  setText($('wv'), 'wv', G.endless ? 'Wave ' + Math.max(1, G.wave + (G.inWave ? 1 : 0)) : 'Wave ' + Math.min(G.nWaves, G.wave + (G.inWave || G.wave === 0 ? 1 : 1)) + '/' + G.nWaves);
+  const wn = G.endless ? String(Math.max(1, G.wave + (G.inWave ? 1 : 0))) : Math.min(G.nWaves, G.wave + (G.inWave || G.wave === 0 ? 1 : 1)) + '/' + G.nWaves;   /* HB L11 */
+  setHtml($('wv'), 'wv', wn, () => hebJ('wave', hebH('wave') + ' <bdi>' + wn + '</bdi>', 'Wave ' + wn));   /* HB L11 */
   setText($('bspeed'), 'spd', G.speed === 2 ? '2\u00d7' : '1\u00d7');
   setClass($('bspeed'), 'spdc', G.speed === 2 ? 'ib on' : 'ib');
   // banner
   const b = G.banners[0], bt = b ? b.text : '';
-  if (HUD.last.ban !== bt) { HUD.last.ban = bt; const e = $('banner'); e.hidden = !b; if (b) { e.textContent = b.text; e.className = b.kind; } }
+  if (HUD.last.ban !== bt) { HUD.last.ban = bt; const e = $('banner'); e.hidden = !b; if (b) { e.innerHTML = b.text; e.className = b.kind; } }   /* HB L11: ready HTML */
   // hint line: its timer counts real seconds, and a long gap (a hidden tab) counts as one frame
   const now = performance.now(), dt = Math.min(.1, (now - (HUD.now || now)) / 1000); HUD.now = now;
   if (HUD.hintT > 0) { HUD.hintT -= dt; if (HUD.hintT <= 0) HUD.hint = ''; }
-  setText($('info'), 'info', HUD.hint || defaultHint());
+  hebInfo($('info'), HUD.hint || defaultHint());   /* HB L11 */
   // supply
   setText($('supn'), 'sup', String(Math.floor(G.sup)));
   const sw = Math.round(G.sup / SUP_MAX * 1000) / 10 + '%';
@@ -2262,21 +2274,22 @@ function hudBattle() {
   }
   // Start / Next
   const go = $('go');
-  let gt, gc = 'go', dis = false;
-  if (G.result) { gt = G.result === 'win' ? 'Held' : 'Lost'; dis = true; }
-  else if (G.inWave) { const left = G.queue.reduce((a, e) => a + (e.kind === 'foe' ? e.n : e.kind === 'air' ? 1 : 0), 0) + G.foes.filter(f => !f.dead).length; gt = left + ' left'; gc = 'go busy'; dis = true; }
-  else if (G.wave === 0 && G.countdown == null) gt = 'Start';
-  else gt = 'Next ' + Math.ceil(G.countdown || 0);
-  setText(go, 'go', gt); setClass(go, 'goc', gc);
+  let gt, ge, gn = null, gc = 'go', dis = false;   /* HB L11: the Hebrew term, its English, its number */
+  if (G.result) { const w = G.result === 'win'; gt = w ? 'held' : 'lost'; ge = w ? 'We held out' : 'We lost'; dis = true; }   /* HB L11 */
+  else if (G.inWave) { const left = G.queue.reduce((a, e) => a + (e.kind === 'foe' ? e.n : e.kind === 'air' ? 1 : 0), 0) + G.foes.filter(f => !f.dead).length; gt = hebK('left', left); ge = left + ' left'; gn = left; gc = 'go busy'; dis = true; }   /* HB L11 */
+  else if (G.wave === 0 && G.countdown == null) { gt = 'start'; ge = 'Start'; }   /* HB L11 */
+  else { gn = Math.ceil(G.countdown || 0); gt = 'nextwave'; ge = 'Next wave in ' + gn; }   /* HB L11 */
+  setHtml(go, 'go', gt + ge, () => hebHG(gt, ge, gn)); setClass(go, 'goc', gc);   /* HB L11 */
   if (HUD.last.godis !== dis) { HUD.last.godis = dis; go.disabled = dis; }
   // inspect bar
   hudInspect();
 }
 function defaultHint() {
   if (G.result) return '';
-  if (G.place && G.place.card) { const c = CARDS[G.place.card]; return c.action ? 'Drop the dogs behind the fence.' : G.sup < c.cost ? 'Not enough supply' : c.name + ': ' + c.line; }
-  if (G.aim) return 'Tap enemies in the open to fire.';
-  if (G.sup >= SUP_MAX) return 'Supply full';
+  if (G.sel) { const c = hebCaption(); if (c) return c; }   /* HB L11: the inspect bar is Hebrew only; this line is its English (HD8) */
+  if (G.place && G.place.card) { const c = CARDS[G.place.card]; return c.action ? hebHint('dogsdrop', 'Drop the dogs behind the fence.') : G.sup < c.cost ? hebHint('nosupply', 'Not enough supply') : hebNameLine(c); }   /* HB L11 */
+  if (G.aim) return hebAim(G.specials[G.aim.slot]);   /* HB L11 L23 */
+  if (G.sup >= SUP_MAX) return hebHint('supfull', 'Supply full');   /* HB L11 */
   return '';
 }
 
@@ -2293,20 +2306,21 @@ function hudInspect() {
   let name = '', stars = '', btns = '';
   if (s.k === 'unit') {
     const uc = upgradeCost(s), nx = uc != null ? s.def.up[s.lvl] : null;
-    name = s.def.name; stars = s.def.up ? '<span class="stars">' + '\u2605'.repeat(s.lvl) + '<s>' + '\u2605'.repeat(s.def.up.length - s.lvl) + '</s></span>' : '';
-    btns = (nx ? btn('up', '\u25b2 ' + nx.label, nx.fx + ' \u00b7 ' + uc, 'up') : btn('max', 'Max level', '', 'off', true)) +
-      btn('rep', 'Repair', JOB_COST + '', 'rep') + btn('sell', 'Sell', '+' + sellValue(s), 'sell');
+    name = hebName(s.def); stars = s.def.up ? '<span class="stars">' + '\u2605'.repeat(s.lvl) + '<s>' + '\u2605'.repeat(s.def.up.length - s.lvl) + '</s></span>' : '';   /* HB L11 */
+    btns = (nx ? btn('up', '\u25b2 ' + hebName(nx), '<span class="hf">' + hebW(nx.hf, null, HEB_E[nx.hf]) + ' \u00b7 </span>' + uc, 'up') : btn('max', hebW('maxlvl', null, 'Max level'), '', 'off', true)) +   /* HB L11 */
+      btn('rep', hebW('repair', null, 'Repair'), JOB_COST + '', 'rep') + btn('sell', hebW('sell', null, 'Sell'), '+' + sellValue(s), 'sell');   /* HB L11 */
   } else if (s.k === 'gate') {
     const uc = gateUpCost(s);
-    name = 'Gate ' + s.id; stars = '<span class="stars">' + '\u2605'.repeat(s.lvl) + '<s>' + '\u2605'.repeat(2 - s.lvl) + '</s></span>';
-    btns = (uc != null ? btn('up', '\u25b2 ' + (s.lvl ? 'Steel gate' : 'Concrete'), (s.lvl ? '1000 health' : '700 health') + ' \u00b7 ' + uc, 'up') : btn('max', 'Max level', '', 'off', true)) +
-      btn('rep', 'Repair', JOB_COST + '', 'rep');
+    name = hebW('gate' + s.id.toLowerCase(), null, HEB_GATEN[s.id]); stars = '<span class="stars">' + '\u2605'.repeat(s.lvl) + '<s>' + '\u2605'.repeat(2 - s.lvl) + '</s></span>';   /* HB L11 */
+    const hp = s.lvl ? '1000' : '700';   /* HB L11 */
+    btns = (uc != null ? btn('up', '\u25b2 ' + hebW(s.lvl ? 'steelg' : 'concrete', null, s.lvl ? 'Steel gate' : 'Concrete'), hebJ('health', hebH('health') + ' <bdi>' + hp + '</bdi>', hp + ' health') + ' \u00b7 ' + uc, 'up') : btn('max', hebW('maxlvl', null, 'Max level'), '', 'off', true)) +   /* HB L11 */
+      btn('rep', hebW('repair', null, 'Repair'), JOB_COST + '', 'rep');   /* HB L11 */
   } else if (s.k === 'site') {
-    name = 'Tunnel'; btns = btn('col', 'Collapse', JOB_COST + '', 'rep');
+    name = hebW('tunnel', null, 'Tunnel'); btns = btn('col', hebW('collapse', null, 'Collapse'), JOB_COST + '', 'rep');   /* HB L11 */
   } else if (s.k === 'base') {
-    name = 'Outpost'; btns = '<p class="note">Each enemy that reaches it costs points.</p>';
+    name = hebW('outpost', null, 'Outpost'); btns = '<p class="note">' + hebW('minus', null, 'Each enemy that reaches it costs points.') + '</p>';   /* HB L11 */
   }
-  box.innerHTML = '<div class="who"><b>' + esc(name) + '</b><div class="row">' + stars + '<small class="hpt"></small></div><div class="hb"><b></b></div></div><div class="acts">' + btns +
+  box.innerHTML = '<div class="who"><b>' + name + '</b><div class="row">' + stars + '<small class="hpt"></small></div><div class="hb"><b></b></div></div><div class="acts">' + btns +   /* HB L11 */
     '<button class="x" id="ix" aria-label="Close">\u2715</button></div>';
   $('ix').onclick = () => { G.sel = null; sfx('ui'); };
   const on = (id, f) => { const e = $('i_' + id); if (e) e.onclick = () => { audioInit(); f(); }; };
@@ -2316,24 +2330,24 @@ function hudInspect() {
   on('col', () => { startJob('shaft', s); HUD.last.insp = null; });
   updInsp(s);
 }
-function btn(id, a, b, cls, dis) { return '<button class="ia ' + cls + '" id="i_' + id + '"' + (dis ? ' disabled' : '') + '><b>' + esc(a) + '</b>' + (b ? '<small>' + esc(b) + '</small>' : '') + '</button>'; }
+function btn(id, a, b, cls, dis) { return '<button class="ia ' + cls + '" id="i_' + id + '"' + (dis ? ' disabled' : '') + '><b>' + a + '</b>' + (b ? '<small>' + b + '</small>' : '') + '</button>'; }   /* HB L11: a and b are ready HTML */
 function inspKey(s) { return s.k + ':' + (s.uid || s.id || '') + ':' + (s.lvl || 0) + ':' + (s.open ? 1 : 0) + ':' + (s.active ? 1 : 0); }
 function updInsp(s) {
   const box = $('insp');
   let k = 1, txt = '';
   if (s.k === 'unit') { k = s.hp / s.st.hp; txt = Math.ceil(s.hp) + ' / ' + s.st.hp; }
-  else if (s.k === 'gate') { k = s.open ? 0 : s.hp / s.max; txt = s.open ? 'Down' : Math.ceil(s.hp) + ' / ' + s.max; }
-  else if (s.k === 'site') { k = s.open ? s.hp / s.max : 1; txt = s.open ? Math.ceil(s.hp) + ' / ' + s.max : 'Digging'; }
-  else if (s.k === 'base') { k = G.pts / PTS; txt = G.pts + ' / ' + PTS + ' points'; }
+  else if (s.k === 'gate') { k = s.open ? 0 : s.hp / s.max; txt = s.open ? hebW('fell', null, 'Down') : Math.ceil(s.hp) + ' / ' + s.max; }   /* HB L11 */
+  else if (s.k === 'site') { k = s.open ? s.hp / s.max : 1; txt = s.open ? Math.ceil(s.hp) + ' / ' + s.max : hebW('digging', null, 'Digging'); }   /* HB L11 */
+  else if (s.k === 'base') { k = G.pts / PTS; txt = hebJ('points', '<bdi>' + G.pts + '/' + PTS + '</bdi> ' + hebH('points'), G.pts + ' / ' + PTS + ' points'); }   /* HB L11 */
   const hb = box.querySelector('.hb b'); if (hb) { const w = Math.round(k * 100) + '%'; if (hb.style.width !== w) hb.style.width = w; hb.className = k > .5 ? '' : k > .25 ? 'mid' : 'low'; }
-  const ht = box.querySelector('.hpt'); if (ht && ht.textContent !== txt) ht.textContent = txt;
+  const ht = box.querySelector('.hpt'); if (ht && ht.sfT !== txt) { ht.sfT = txt; ht.innerHTML = txt; }   /* HB L11 */
   const tm = freeTeam(), busy = !tm;
   const rep = $('i_rep') || $('i_col');
   if (rep) {
     const need = s.k === 'unit' ? s.hp < s.st.hp - .5 : s.k === 'gate' ? s.open || s.hp < s.max - .5 : s.active;
     const on = jobOn(s), dis = !need || busy || on || G.sup < JOB_COST - 1e-6;
-    const lab = on ? 'On the way' : busy && need ? 'Busy' : (s.k === 'site' ? 'Collapse' : 'Repair');
-    const bl = rep.querySelector('b'); if (bl.textContent !== lab) bl.textContent = lab;
+    const lab = on ? ['onway', 'On the way'] : busy && need ? ['busy', 'Busy'] : s.k === 'site' ? ['collapse', 'Collapse'] : ['repair', 'Repair'];   /* HB L11 */
+    const bl = rep.querySelector('b'); if (bl.sfT !== lab[0]) { bl.sfT = lab[0]; bl.innerHTML = hebW(lab[0], null, lab[1]); }   /* HB L11 */
     if (rep.disabled !== dis) rep.disabled = dis;
     rep.hidden = s.k !== 'site' && !need && !on;
   }
@@ -2375,7 +2389,7 @@ function bindCard(el, id) {
     IN.drag = null;
     if (d.moved) { dropCard(); hideGhost(); slowWhileAiming(false); return; }
     if (d.wasSel) G.place = null;
-    else { G.place = {card: id, sticky: true}; G.sel = null; G.aim = null; if (G.sup < CARDS[id].cost) hint('Not enough supply', 2); }
+    else { G.place = {card: id, sticky: true}; G.sel = null; G.aim = null; if (G.sup < CARDS[id].cost) hint(hebHint('nosupply', 'Not enough supply'), 2); }   /* HB L12 */
     sfx('ui');
   });
   el.addEventListener('pointercancel', () => { IN.drag = null; hideGhost(); if (G && G.place && G.place.drag) G.place = null; slowWhileAiming(false); });
@@ -2391,18 +2405,18 @@ function dropCard() {
   const P = G.place; G.place = null;
   if (!P || !P.over) return;
   const c = CARDS[P.card];
-  if (c.action) { if (canDropDogs(P.x, P.y)) playK9(P.x, P.y); else hint('Drop the dogs behind the fence.', 2); }
+  if (c.action) { if (canDropDogs(P.x, P.y)) playK9(P.x, P.y); else hint(hebHint('dogsdrop', 'Drop the dogs behind the fence.'), 2); }   /* HB L12 */
   else if (P.spot) placeOn(P.card, P.spot);
-  else hint('Drop it on a green spot.', 2);
+  else hint(hebHint('green', 'Drop it on a green spot.'), 2);   /* HB L12 */
 }
 function placeOn(id, spot) {
   if (spot.u) return false;
-  if (!pay(CARDS[id].cost)) { sfx('deny'); hint('Not enough supply', 2); return false; }
+  if (!pay(CARDS[id].cost)) { sfx('deny'); hint(hebHint('nosupply', 'Not enough supply'), 2); return false; }   /* HB L12 */
   buildUnit(id, spot);
   return true;
 }
 function playK9(x, y) {
-  if (!pay(CARDS.k9.cost)) { sfx('deny'); hint('Not enough supply', 2); return false; }
+  if (!pay(CARDS.k9.cost)) { sfx('deny'); hint(hebHint('nosupply', 'Not enough supply'), 2); return false; }   /* HB L12 */
   dropDogs(x, y); return true;
 }
 // The card art that follows the finger while it is off the map.
@@ -2420,7 +2434,7 @@ function bindSpecial(el, i) {
     audioInit();
     if (!G || G.result || G.paused || G.hold) return;   /* HB H6 */
     const s = G.specials[i];
-    if (!s.ready) { sfx('deny'); hint(SPECIALS[s.id].name + (G.wave === 0 && !G.inWave ? ' is ready after the first wave starts.' : ' is recharging.'), 2); return; }
+    if (!s.ready) { sfx('deny'); hint(hebNotYet(SPECIALS[s.id], G.wave === 0 && !G.inWave ? ' is ready after the first wave starts.' : ' is recharging.'), 2); return; }   /* HB L12 */
     e.preventDefault();
     try { el.setPointerCapture(e.pointerId); } catch (_) {}
     IN.sp = {i, x0: e.clientX, y0: e.clientY, moved: false, pid: e.pointerId, was: !!(G.aim && G.aim.slot === i)};
@@ -2449,7 +2463,7 @@ function fireAim(why) {
   if (!A) return;
   if (useSpecial(A.slot, A.x, A.y)) { G.aim = null; return; }
   A.over = false; sfx('deny');
-  hint(why || (touchesHome(A.x, A.y, SPECIALS[G.specials[A.slot].id].r) ? 'Not near houses.' : A.y < G.map.stripTop ? 'Only on open ground: the strip or your side.' : 'Aim it at enemies in the open.'), 2.2);
+  hint(why || (touchesHome(A.x, A.y, SPECIALS[G.specials[A.slot].id].r) ? hebHint('nothouses', 'Not near houses.') : A.y < G.map.stripTop ? hebHint('open', 'Only on open ground: the strip or your side.') : hebHint('target', 'Aim it at enemies in the open.')), 2.2);   /* HB L12 */
 }
 
 // ---------- the battlefield ----------
@@ -2480,12 +2494,12 @@ function fieldUp(p, e) {
     if (!f.moved && G.aim.y < G.map.stripTop && G.aim.y > G.map.stripTop - 12) G.aim.y = G.map.stripTop;
     // a tap on one of your own things that cannot fire says how to get out of aiming
     const t = !f.moved && thingAt(p, k), sp = SPECIALS[G.specials[G.aim.slot].id];
-    fireAim(t && t.k !== 'foe' ? 'Aim at enemies, or tap ' + (sp.short || sp.name) + ' to cancel.' : '');
+    fireAim(t && t.k !== 'foe' ? hebCancel(sp) : '');   /* HB L12 */
     return;
   }
   if (G.place && G.place.sticky) { // a card was picked from the tray: this tap places it
     const id = G.place.card, c = CARDS[id];
-    if (c.action) { if (canDropDogs(p.x, p.y)) { if (playK9(p.x, p.y)) G.place = null; } else hint('Drop the dogs behind the fence.', 2); return; }
+    if (c.action) { if (canDropDogs(p.x, p.y)) { if (playK9(p.x, p.y)) G.place = null; } else hint(hebHint('dogsdrop', 'Drop the dogs behind the fence.'), 2); return; }   /* HB L12 */
     const s = nearSpot(p.x, p.y, Math.max(26, 26 * k));
     if (s) { if (placeOn(id, s)) G.place = null; return; }
     G.place = null;
@@ -2510,7 +2524,7 @@ function thingAt(p, k) {
 // A tap selects a thing (or closes the inspect bar); an enemy is named in the hint line.
 function pickAt(p, k) {
   const t = thingAt(p, k);
-  if (t && t.k === 'foe') { hint(t.d.name + ': ' + t.d.line, 3.2); G.sel = null; return; }
+  if (t && t.k === 'foe') { hint(hebNameLine(t.d), 3.2); G.sel = null; return; }   /* HB L12 */
   if (t) { G.sel = t === G.sel ? null : t; sfx('ui'); if (t.k === 'gate') ev('tapgate', t.id); if (t.k === 'unit') ev('tapunit', t.id); return; }
   G.sel = null;
 }
@@ -2523,6 +2537,7 @@ ON(() => window, 'keydown', e => {   /* HB S6 */
   if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;   /* HB S6 */
   if (e.ctrlKey || e.metaKey || e.altKey) return;   /* HB S6 */
   if (BKEYS.has(e.key)) e.stopPropagation();   /* HB S6: the app's document listeners never see these while mounted */
+  if (e.key === 'Escape' && $('gwclose')) { e.preventDefault(); $('gwclose').click(); return; }   /* HB L23: the list of words */
   if (!G || $('battle').hidden) return;   /* HB S6: Battle home, briefing: nothing (Escape does not close Battle) */
   let used = RAD && RAD.call ? radioKey(e) : false;   /* HB S6 H6: 1-3 answer, Enter/Space Got it */
   if (!used && e.key === 'Escape') { used = true;   /* HB S6 */
@@ -2539,19 +2554,22 @@ ON(() => ROOT, 'pointerup', () => { if (RAD) RAD.lastPtr = RAD.clock; }, {captur
 ON(() => ROOT, 'pointermove', e => { if (RAD && e.buttons) RAD.lastPtr = RAD.clock; }, {capture: true, passive: true});   /* HB H6 */
 /* === 50-screens.js === */
 // Screens around the battle: title, missions, briefing (tray and specials), pause and result.
-const CHAPTERS = ['Border Farms', 'Industrial Zone', 'The Camp', 'The Ruins'];
-// What the briefing shows for each new threat: [card art, name, one line].
+const chapter = i => '<h2 class="ch"><span>' + hebHG(MAPS[i].h, MAPS[i].name, null, {i: 1}) + '</span></h2>';   /* HB L13: 3 missions on each map */
+// What the briefing shows for each new threat: [card art, name, one line, the Hebrew name].   /* HB L13 */
 const MEET = {
-  rpg: ['rpg', 'RPG team', 'Stops to fire rockets at your positions.'], hmo: ['hmo', 'Mortar crew', 'Shells your positions from the strip.'],
-  rockets: ['slv', 'Rocket salvos', 'Fall on your positions and the outpost.'], nkb: ['nkb', 'Nukhba squad', 'Blows a gate open with a charge.'],
-  mtr: ['mtr', 'Raiders', 'Race along the strip for any gap.'], tec: ['tec', 'Pickup', 'Rams the gates and fires as it drives.'],
-  tunnel: ['tun', 'Tunnels', 'Open behind the fence and send fighters up.'], qdc: ['qdc', 'Quadcopter', 'Flies over the fence and drops grenades.'],
-  shb: ['shb', 'One-way drone', 'Dives at the outpost.'], krn: ['krn', 'Kornet team', 'Fires long-range missiles from the strip.'],
-  ditch: [null, 'The ditch', 'One crossing: everything that gets through comes that way.'], zou: ['shb', 'Glider drone', 'Goes for your Iron Dome first.'],
-  hvy: FUN_TXT.MEET_HVY,   /* HB S28: the heavy vehicle's briefing block, drawn with the pickup's card art (SPEC-FUN 8.1) */
+  rpg: ['rpg', 'RPG team', 'Stops to fire rockets at your positions.', 'rpg'], hmo: ['hmo', 'Mortar crew', 'Shells your positions from the strip.', 'mcrew'],   /* HB L13 */
+  rockets: ['slv', 'Rocket salvos', 'Fall on your positions and the outpost.', 'salvos'], nkb: ['nkb', 'Nukhba squad', 'Blows a gate open with a charge.', 'nukhba'],   /* HB L13 */
+  mtr: ['mtr', 'Raiders', 'Race along the strip for any gap.', 'raiders'], tec: ['tec', 'Pickup', 'Rams the gates and fires as it drives.', 'pickup'],   /* HB L13 */
+  tunnel: ['tun', 'Tunnels', 'Open behind the fence and send fighters up.', 'tunnels'], qdc: ['qdc', 'Drone', 'Flies over the fence and drops grenades.', 'drone'],   /* HB L13 */
+  shb: ['shb', 'Exploding drone', 'Dives at the outpost.', 'oneway'], krn: ['krn', 'Kornet team', 'Fires long-range missiles from the strip.', 'kornet'],   /* HB L13 */
+  ditch: [null, 'The ditch', 'One crossing: everything that gets through comes that way.', 'ditch'], zou: ['shb', 'Exploding glider', 'Goes for your Iron Dome first.', 'glider'],   /* HB L13 */
+  hvy: FUN_TXT.MEET_HVY.concat('hvy'),   /* HB S28 L13: the heavy vehicle's briefing block, drawn with the pickup's card art (SPEC-FUN 8.1) */
 };
-const REWARD = {snp: 'Sniper Team', dome: 'Iron Dome', arty: 'Artillery', atgm: 'Spike Missile Team', mort: '120mm Mortar', k9: 'Oketz K9', uav: 'Drone strike',
-  mrk: 'Merkava Mk 4', apa: 'Apache', eng2: 'A second engineer team', air: 'Air strike', end: 'Hold the Line on every map'};
+// What a won mission gives: [the Hebrew name, its English].   /* HB L13 */
+const REWARD = {snp: ['sniper', 'Sniper Team'], dome: ['irondome', 'Iron Dome'], arty: ['arty', 'Artillery'], atgm: ['spike', 'Spike Missile Team'],   /* HB L13 */
+  mort: ['mortar', '120mm Mortar'], k9: ['dogs', 'Oketz K9'], uav: ['uav', 'Armed drone (UAV)'], mrk: ['merkava', 'Merkava Mk 4'],   /* HB L13 */
+  apa: ['heli', 'Helicopter (Apache)'], eng2: ['eng2', 'A second engineer team'], air: ['plane', 'Plane (air strike)'], end: ['holdline', 'Hold the Line on every map']};   /* HB L13 */
+const hebNew = (k, en, line) => { const e = 'New: ' + en; return '<b>' + hebJ('new ' + k, hebH('new') + ': ' + hebH(k), e, line) + '</b>' + hebG('new ' + k, e + (line ? '. ' + line : '')); };   /* HB L13: "New: [its name]", then what it is */
 
 function openTitle() {
   G = null; closeOv(); openCamp();   /* HB H7: the title screen is Battle home (SPEC 1.4) */
@@ -2559,37 +2577,41 @@ function openTitle() {
 function starsHtml(n, of) { return '<span class="stars">' + '\u2605'.repeat(n) + '<s>' + '\u2605'.repeat((of || 3) - n) + '</s></span>'; }
 function wavesTxt(n) { return n + ' wave' + (n === 1 ? '' : 's'); }
 function openCamp() {
+  hebVisit('home');   /* HB L13 */
   funGrown();   /* HB S28: with what another device won since Battle was opened: its news may have come behind a briefing, or while the pictures loaded (X78) */
   const total = MISSIONS.reduce((a, m, i) => a + (SAVE.stars[i] || 0), 0);
   let next = MISSIONS.findIndex((m, i) => missionOpen(i) && !(SAVE.stars[i] > 0));
-  let h = '<div class="mh"><h1>Battle</h1><p class="sub">Stars ' + total + ' of 36</p></div>' +   /* HB H7: Battle home (SPEC 1.4) */
-    '<p class="sub small">\ud83d\udcfb The radio tests your Hebrew words. Right answers send +2 supply.</p>' + funRankHtml() + '<div class="scroll">' + funDailyHtml();   /* HB H7 S28: the rank lines, then the daily block first in the list (SPEC-FUN 1.2) */
+  let h = '<div class="mh"><h1>' + hebHG('battle', 'Battle', null, {i: 1}) + '</h1><p class="sub">' + hebJ('stars', hebH('stars') + ' <bdi>' + total + '/36</bdi>', 'Stars ' + total + ' of 36') + hebG('stars', 'Stars ' + total + ' of 36', {i: 1}) + '</p></div>' +   /* HB H7 L13: Battle home (SPEC 1.4) */
+    '<div class="hrow"><button class="ghost" id="hwords">' + hebHG('words', 'Battle words') + '</button><button class="ghost" id="heng">' + hebHelpTxt() + '</button></div>' +   /* HB L13: the list of battle words, and how much English there is */
+    '<div class="scroll">' + funDailyHtml() + '<p class="sub small rline">\ud83d\udcfb ' + hebHG('rtests', 'The radio tests your Hebrew words. Right answers send +2 supply.') + '</p>' + funRankHtml();   /* HB H7 S28 L13: the daily block first in the list (SPEC-FUN 1.2); the radio and rank lines scroll with the list (Hebrew and English are 2 lines each) */
   MISSIONS.forEach((m, i) => {
-    if (i % 3 === 0) h += '<h2 class="ch">' + CHAPTERS[i / 3] + '</h2>';
+    if (i % 3 === 0) h += chapter(i / 3);   /* HB L13 */
     const op = missionOpen(i), st = SAVE.stars[i] || 0;
     h += '<button class="mis' + (i === next ? ' next' : '') + (st ? ' done' : '') + '" data-i="' + i + '"' + (op ? '' : ' disabled') + '>' +
-      '<b>' + (i + 1) + '. ' + esc(m.name) + '</b><i>' + (op ? (st ? starsHtml(st) + funPipHtml(i) : i === next ? 'Next' : '') : 'Locked') + '</i>' +   /* HB S28: the mission's radio medal after its stars */
-      '<span>' + esc(op ? m.brief : 'Win mission ' + i + ' to open this one.') + '</span></button>';
+      '<b>' + hebJ(m.h, '<bdi>' + (i + 1) + '</bdi>. ' + hebH(m.h), hebEn(m)) + hebG(m.h, hebEn(m)) + '</b><i>' + (op ? (st ? starsHtml(st) + funPipHtml(i) : i === next ? hebHG('nexttag', 'Next') : '') : hebHG('locked', 'Locked')) + '</i>' +   /* HB S28 L13: the mission's radio medal after its stars */
+      '<span>' + (op ? hebW(m.ho, null, m.eo) : hebHG('winfirst', 'After mission ' + i, i, {i: 1})) + '</span></button>';   /* HB L13: the order, or what opens it */
   });
   const open = [0, 1, 2, 3].some(endlessOpen);   /* HB H7: Hold the Line moves here from the title */
-  h += '</div><div class="foot"><button class="ghost" id="cclose">Close</button>' +   /* HB H7 */
-    '<button class="ghost amber" id="tend"' + (open ? '' : ' disabled') + '>Hold the Line' + (open ? '' : '<small>After mission 6</small>') + '</button></div>';   /* HB H7 */
+  h += '</div><div class="foot"><button class="ghost" id="cclose">' + hebHG('close', 'Close') + '</button>' +   /* HB H7 L13 */
+    '<button class="ghost amber" id="tend"' + (open ? '' : ' disabled') + '>' + hebHG('holdline', 'Hold the Line') + (open ? '' : '<small>' + hebHG('winfirst', 'After mission 6', 6) + '</small>') + '</button></div>';   /* HB H7 L13 */
   $('camp').innerHTML = h; show('camp');
   $('camp').querySelectorAll('.mis').forEach(b => b.onclick = () => { sfx('ui'); openBrief(+b.dataset.i); });
   if ($('bdaily')) $('bdaily').onclick = () => { sfx('ui'); const c = funDaily(); if (c) openBrief(c.mi, null, {mod: c.mod, d: c.d}); };   /* HB S28: the daily block is not a .mis, so its handler is set after that loop (CR2) */
   $('cclose').onclick = () => { sfx('ui'); if (API) API.close(); };   /* HB H7: the only way out of Battle home */
   $('tend').onclick = () => { audioInit(); sfx('ui'); openEndless(); };   /* HB H7 */
+  $('hwords').onclick = hebWords; $('heng').onclick = hebHelp;   /* HB L13 */
   const nx = $('camp').querySelector('.mis.next'), sc = $('camp').querySelector('.scroll');   /* HB H7: scroll the list only (scrollIntoView can scroll the app) */
   if (nx && sc) { const a = nx.getBoundingClientRect(), r = sc.getBoundingClientRect(); sc.scrollTop += a.top + a.height / 2 - r.top - r.height / 2; }   /* HB H7 */
 }
 function openEndless() {
-  let h = '<div class="mh"><h1>Hold the Line</h1><p class="sub">Endless waves. How long can you hold?</p></div><div class="scroll">';
+  hebVisit('maps');   /* HB L13 */
+  let h = '<div class="mh"><h1>' + hebHG('holdline', 'Hold the Line') + '</h1><p class="sub">' + hebHG('endless', 'Endless waves. How long can you hold?') + '</p></div><div class="scroll">';   /* HB L13 */
   MAPS.forEach((m, i) => {
     const op = endlessOpen(i), best = SAVE.best[m.id] || 0;
-    h += '<button class="mis" data-i="' + i + '"' + (op ? '' : ' disabled') + '><b>' + esc(m.name) + '</b><i>' + (op ? (best ? 'Best: ' + wavesTxt(best) : 'No record yet') : 'Locked') + '</i>' +
-      '<span>' + (op ? 'Every card you have won.' : 'Win mission ' + (i <= 1 ? 6 : i === 2 ? 9 : 12) + ' first.') + '</span></button>';
+    h += '<button class="mis" data-i="' + i + '"' + (op ? '' : ' disabled') + '><b>' + hebHG(m.h, m.name) + '</b><i>' + (op ? (best ? hebBest(best) : hebHG('norec', 'No record yet')) : hebHG('locked', 'Locked')) + '</i>' +   /* HB L13 */
+      '<span>' + (op ? hebHG('allcards', 'Every card you have won.', null, {i: 1}) : hebHG('winfirst', 'After mission ' + (i <= 1 ? 6 : i === 2 ? 9 : 12), i <= 1 ? 6 : i === 2 ? 9 : 12, {i: 1})) + '</span></button>';   /* HB L13 */
   });
-  h += '</div><div class="foot"><button class="ghost" id="cback">Back</button></div>';
+  h += '</div><div class="foot"><button class="ghost" id="cback">' + hebHG('back', 'Back') + '</button></div>';   /* HB L13 */
   $('camp').innerHTML = h; show('camp');
   $('camp').querySelectorAll('.mis').forEach(b => b.onclick = () => { sfx('ui'); openBrief(null, +b.dataset.i); });
   $('cback').onclick = () => { sfx('ui'); openTitle(); };
@@ -2597,6 +2619,7 @@ function openEndless() {
 
 // ---------- briefing: the commander's line, the new threat, your tray and specials ----------
 function openBrief(mi, endlessMap, dly) {   /* HB S28: dly = {mod, d} opens this mission as the mission of the day (SPEC-FUN 1.3) */
+  hebVisit('brief');   /* HB L13 */
   const M = mi != null ? MISSIONS[mi] : null, map = MAPS[M ? M.map : endlessMap], opt = {mission: mi, endless: M ? null : endlessMap};
   if (!M) dly = null; if (dly) Object.assign(opt, {daily: 1, mod: dly.mod, d: dly.d});   /* HB S28: only a mission can be the daily; begin() passes these on */
   const fixed = !!(M && M.cards), fixS = !!(M && M.sp), allC = unlockedCards(), allS = unlockedSpecials();
@@ -2608,34 +2631,38 @@ function openBrief(mi, endlessMap, dly) {   /* HB S28: dly = {mod, d} opens this
   if (!fixS) sp = sp.slice(0, 2);
   const t0 = tray.slice(), s0 = sp.slice(), same = (a, b) => a.length === b.length && a.every(id => b.includes(id));
   const meet = M && M.meet ? M.meet.map(k => MEET[k]).filter(Boolean) : [];
-  const BR = API ? API.deck() : null;   /* HB H7: the radio deck, read once per briefing (SPEC 1.5) */
+  const BR = API ? API.deck({gw: HEB_GW}) : null;   /* HB H7 L13: the radio deck, read once per briefing (SPEC 1.5) */
   const RV = funRvKeys(mi);   /* HB S28: the reveal blocks this briefing shows, at most 2, chosen once (SPEC-FUN 1.1) */
   const draw = () => {
-    let h = '<div class="mh"><h1>' + (M ? (dly ? esc(FUN_TXT.DAILY_H1) : 'Mission ' + (mi + 1)) + ' <span>' + esc(M.name) + '</span>' : 'Hold the Line <span>' + esc(map.name) + '</span>') + '</h1></div><div class="scroll">';   /* HB S28: "Mission of the day" */
-    h += '<div class="cmdr"><i class="face" aria-hidden="true"></i><p>' + esc(M ? M.brief : 'Waves keep coming, each one stronger. Every card you have won is yours to use.') + '</p></div>';
+    const hk = M ? (dly ? 'daily' : 'mission_n') : 'holdline', hn = M || map, he = (M ? (dly ? FUN_TXT.DAILY_H1 : 'Mission ' + (mi + 1)) : 'Hold the Line') + ': ' + hebEn(hn);   /* HB S28 L13: "Mission of the day" */
+    let h = '<div class="mh"><h1>' + hebJ(hk + ' ' + hn.h, hebH(hk, dly || !M ? null : mi + 1) + ': <b>' + hebH(hn.h) + '</b>', he) + hebG(hk + ' ' + hn.h, he) + '</h1></div><div class="scroll">';   /* HB L13 */
+    h += '<div class="cmdr"><i class="face" aria-hidden="true"></i><p>' + (M ? '<b>' + hebW(M.ho, null, M.eo) + '</b>' + hebG(M.ho, M.eo) : '<b>' + hebW('endless', null, 'Endless waves') + '</b>' + hebG('endless', 'Endless waves')) +   /* HB L13: the order in Hebrew */
+      '<span class="les">' + hebLes(M ? M.brief : 'Waves keep coming, each one stronger. Every card you have won is yours to use.') + '</span></p></div>';   /* HB L13: a lesson line, always in English (HL-15) */
     h += funTodayHtml(dly);   /* HB S28: on a daily, today's modifier right after the commander */
     h += radioBriefHtml(BR);   /* HB H7: the radio block, with at most one offer (#bcheck or #blearn), right after the commander */
-    for (const m of meet) h += '<div class="meet">' + (m[0] ? '<span class="art"><span class="ai" style="' + artStyle(m[0]) + '"></span></span>' : '') + '<p><b>New: ' + esc(m[1]) + '</b><br>' + esc(m[2]) + '</p></div>';
+    for (const m of meet) h += '<div class="meet">' + (m[0] ? '<span class="art"><span class="ai" style="' + artStyle(m[0]) + '"></span></span>' : '') + '<p>' + hebNew(m[3], m[1], m[2]) + '</p></div>';   /* HB L13 */
     h += funRvHtml(RV);   /* HB S28: the reveal blocks, after the TD's meet blocks */
-    h += '<h2 class="ch">Your cards <small>' + (fixed ? 'set for this mission' : tray.length + ' of 6') + '</small></h2><div class="pick">';
+    const fx = hebHG('fixed', 'Fixed for this mission', null, {i: 1});   /* HB L13 */
+    h += '<h2 class="ch"><span>' + hebHG('cards', 'Cards', null, {i: 1}) + '</span><small>' + (fixed ? fx : tray.length + '/6') + '</small></h2><div class="pick">';   /* HB L13 */
     for (const id of fixed ? tray : allC) {
       const c = CARDS[id], on = tray.includes(id);
-      h += '<button class="card' + (on ? ' on' : '') + '" data-c="' + id + '"' + (fixed ? ' disabled' : '') + '><span class="art"><span class="ai" style="' + artStyle(id) + '"></span></span><span class="cost">' + c.cost + '</span><span class="nm">' + esc(c.short) + '</span></button>';
+      h += '<button class="card' + (on ? ' on' : '') + '" data-c="' + id + '"' + (fixed ? ' disabled' : '') + '><span class="art"><span class="ai" style="' + artStyle(id) + '"></span></span><span class="cost">' + c.cost + '</span><span class="nm">' + hebName(c, c.hs) + '</span></button>';   /* HB L13 */
     }
     h += '</div>';
     const shownS = fixS ? sp : allS;
     if (shownS.length) {
-      h += '<h2 class="ch">Specials <small>' + (fixS ? 'set for this mission' : sp.length + ' of 2') + '</small></h2><div class="pick sp2">';
+      h += '<h2 class="ch"><span>' + hebHG('specials', 'Support', null, {i: 1}) + '</span><small>' + (fixS ? fx : sp.length + '/2') + '</small></h2><div class="pick sp2">';   /* HB L13 */
       for (const id of shownS) {
         const s = SPECIALS[id], on = sp.includes(id);
-        h += '<button class="card spc' + (on ? ' on' : '') + '" data-s="' + id + '"' + (fixS ? ' disabled' : '') + '><span class="art"><span class="ai" style="' + artStyle(s.art) + '"></span></span><span class="nm">' + esc(s.name) + '</span></button>';
+        h += '<button class="card spc' + (on ? ' on' : '') + '" data-s="' + id + '"' + (fixS ? ' disabled' : '') + '><span class="art"><span class="ai" style="' + artStyle(s.art) + '"></span></span><span class="nm">' + hebName(s) + '</span></button>';   /* HB L13 */
       }
       h += '</div>';
     }
-    h += '<p class="sub small">Drag a card onto a spot to build. Tap a position, gate or tunnel to upgrade, repair or collapse it.</p></div>';
-    if (ck && !(same(tray, t0) && same(sp, s0))) h += '<p class="sub small bnote">New picks apply only if you start over.</p>';
-    h += '<div class="foot">' + (ck ? '<button class="ghost" id="bback">Back</button><button class="ghost" id="bnew"' + (tray.length ? '' : ' disabled') + '>Start over</button><button class="go" id="bgo">Resume wave ' + (ck.w + 1) + '</button>'
-      : '<button class="ghost" id="bback">Back</button><button class="go" id="bgo"' + (tray.length ? '' : ' disabled') + '>' + (tray.length ? 'Deploy' : 'Pick a card') + '</button>') + '</div>';
+    h += '<p class="sub small">' + hebHG('dragbuild', 'Drag a card onto a spot to build. Tap a position, gate or tunnel to upgrade, repair or collapse it.') + '</p></div>';   /* HB L13 */
+    if (ck && !(same(tray, t0) && same(sp, s0))) h += '<p class="sub small bnote">' + hebHG('onlyover', 'New picks apply only if you start over.') + '</p>';   /* HB L13 */
+    h += '<div class="foot">' + '<button class="ghost" id="bback">' + hebHG('back', 'Back') + '</button>' +   /* HB L13 */
+      (ck ? '<button class="ghost" id="bnew"' + (tray.length ? '' : ' disabled') + '>' + hebHG('over', 'Start over') + '</button><button class="go" id="bgo">' + hebHG('resume_w', 'Continue from wave ' + (ck.w + 1), ck.w + 1) + '</button>'   /* HB L13 */
+      : '<button class="go" id="bgo"' + (tray.length ? '' : ' disabled') + '>' + (tray.length ? hebHG('start', 'Start') : hebHG('pick', 'Choose cards')) + '</button>') + '</div>';   /* HB L13 */
     $('brief').innerHTML = h;
     $('brief').querySelectorAll('[data-c]').forEach(b => b.onclick = () => {
       const id = b.dataset.c, i = tray.indexOf(id);
@@ -2662,6 +2689,7 @@ function suggestTray(all) { return ['inf', 'mg', 'snp', 'dome', 'atgm', 'mort', 
 
 // ---------- the battle ----------
 function begin(opt) {
+  hebVisit('battle'); hebPreAll();   /* HB L13 */
   if (API) API.unlock();   /* HB H7: every battle start is a click: unlock the app's audio (SPEC 7.7) */
   closeOv();
   newBattle({mission: opt.mission, endless: opt.endless, tray: opt.tray, sp: opt.sp, engTeams: engTeams(), ck: opt.ck, seed: opt.seed, daily: opt.daily, mod: opt.mod, d: opt.d});   /* HB S28: G.opt carries the daily, its modifier and its day */
@@ -2671,8 +2699,8 @@ function begin(opt) {
   requestAnimationFrame(fit);
   ambient(1);
   startLoop();
-  if (opt.ck) banner('Wave ' + (G.wave + 1) + (G.endless ? '' : ' of ' + G.nWaves), 'info', 2.2);
-  else banner(G.endless ? 'Hold the Line' : G.opt.daily ? FUN_TXT.DAILY_H1 : 'Mission ' + (G.opt.mission + 1), 'info', 2);   /* HB S28: "Mission of the day" */
+  if (opt.ck) banner(hebWave(), 'info', 2.2);   /* HB L13 */
+  else banner(G.endless ? hebB('holdline', 'Hold the Line') : G.opt.daily ? hebB('daily', FUN_TXT.DAILY_H1) : hebB('mission_n', 'Mission ' + (G.opt.mission + 1), G.opt.mission + 1), 'info', 2);   /* HB S28 L13: "Mission of the day" */
   if (typeof tutStart === 'function') tutStart();
 }
 // Worn tracks along every route on your side, so the paths read on the photo.
@@ -2689,40 +2717,43 @@ function dropCk(o) { if (o.daily) { if (SAVE.dck) { delete SAVE.dck; storeSave()
 function restartBattle() { radioCancel(); if (!G) return; const o = G.opt; dropCk(o); begin({mission: o.mission, endless: o.endless, tray: G.tray, sp: G.specials.map(s => s.id), daily: o.daily, mod: o.mod, d: o.d}); }   /* HB H7 S28: an open call is cancelled first; a daily restarts as the same daily */
 
 // ---------- overlays ----------
-function openOv(html, cls) { const o = $('ov'); o.className = cls || ''; o.innerHTML = html; o.hidden = false; }
+function openOv(html, cls) { hebLetGo(); const o = $('ov'); o.className = cls || ''; o.innerHTML = html; o.hidden = false; }   /* HB L23: no word's bubble over a box */
 function closeOv() { const o = $('ov'); o.hidden = true; o.innerHTML = ''; o.className = ''; }
 function openPause(title) {   /* HB H7: title only when it is a string (SPEC 1.7, 2.10) */
   radioCancel();   /* HB H7: an open call is cancelled first (SPEC 2.12) */
   if (!G || G.over || G.result) return;
   G.paused = true; IN.drag = null; IN.sp = null; hideGhost(); G.place = null; G.aim = null; G.slow = 1;
-  openOv('<div class="box"><h2>' + esc(typeof title === 'string' ? title : 'Paused') + '</h2><button class="go" id="presume">Resume</button><button class="ghost" id="prestart">Restart mission</button>' +   /* HB H7 */
-    '<button class="ghost" id="pquit">' + (G.endless ? 'Maps' : 'Missions') + '</button><button class="ghost" id="psnd">Sound: ' + (SND.on ? 'on' : 'off') + '</button>' +   /* HB H7 */
-    '<button class="ghost" id="pleave">Leave Battle</button></div>', 'pause');   /* HB H7 */
+  openOv('<div class="box"><h2>' + (typeof title === 'string' ? title : hebHG('paused', 'Paused')) + '</h2><button class="go" id="presume">' + hebHG('resume', 'Continue') + '</button><button class="ghost" id="prestart">' + hebHG('over', 'Start over') + '</button>' +   /* HB H7 L13: a title is ready HTML */
+    '<button class="ghost" id="pquit">' + (G.endless ? hebHG('maps', 'Maps') : hebHG('missions', 'Missions')) + '</button><button class="ghost" id="psnd">' + hebSound() + '</button>' +   /* HB H7 L13 */
+    '<button class="ghost" id="pleave">' + hebHG('leave', 'Exit') + '</button></div>', 'pause');   /* HB H7 L13 */
   $('presume').onclick = () => { if (API) API.unlock(); audioInit(); closeOv(); if (G) G.paused = false; lastT = performance.now(); sfx('ui'); };   /* HB H7: unlock first (SPEC 7.7) */
   $('prestart').onclick = () => { audioInit(); sfx('ui'); restartBattle(); };
   $('pquit').onclick = () => { sfx('ui'); const e = G && G.endless; G = null; e ? openEndless() : openCamp(); };
-  $('psnd').onclick = () => { audioInit(); SND.on = !SND.on; SAVE.snd = SND.on; storeSave(); $('psnd').textContent = 'Sound: ' + (SND.on ? 'on' : 'off'); ambient(SND.on ? 1 : 0); };
+  $('psnd').onclick = () => { audioInit(); SND.on = !SND.on; SAVE.snd = SND.on; storeSave(); $('psnd').innerHTML = hebSound(); ambient(SND.on ? 1 : 0); };   /* HB L13 */
   $('pleave').onclick = () => { sfx('ui'); if (API) API.close(); };   /* HB H7: Leave Battle (SPEC 1.7) */
 }
 function showResult() {
+  hebVisit('result');   /* HB L13 */
   radioCancel();   /* HB H7: any call ends at the result (SPEC 1.8) */
   const win = G.result === 'win', st = stars(), M = G.M, o = G.opt, mi = o.mission, best = SAVE.best[G.map.id] || 0;
   let line;
-  if (G.endless) line = 'You held ' + wavesTxt(G.wave) + '.' + (best > 0 ? ' Best: ' + wavesTxt(best) + '.' : '');
-  else line = (win ? 'Wave ' + G.nWaves + ' of ' + G.nWaves : 'Wave ' + (G.wave + 1) + ' of ' + G.nWaves) + ' \u00b7 ' + G.pts + ' point' + (G.pts === 1 ? '' : 's') + ' left';
+  if (G.endless) line = '<p>' + hebHG(hebK('heldn', G.wave), 'We held out ' + wavesTxt(G.wave), G.wave) + '</p>' + (best > 0 ? '<p>' + hebBest(best) + '</p>' : '');   /* HB L13 */
+  else { const w = win ? G.nWaves : G.wave + 1, pk = hebK('ptsleft', G.pts), e = 'Wave ' + w + ' of ' + G.nWaves + ' \u00b7 ' + G.pts + ' point' + (G.pts === 1 ? '' : 's') + ' left';   /* HB L13 */
+    line = '<p>' + hebJ('wave ' + pk, hebH('wave') + ' <bdi>' + w + '/' + G.nWaves + '</bdi> \u00b7 ' + hebH(pk, G.pts), e) + hebG('wave ' + pk, e) + '</p>'; }   /* HB L13 */
   // the unlock is news only on the first win (finishBattle sets G.firstWin)
   const rew = win && M && M.add && REWARD[M.add] && G.firstWin ? M.add : null;
   const nextOpen = win && M && mi + 1 < MISSIONS.length && !o.daily;   /* HB S28: no Next mission on a daily */
   const ckOk = !win && (o.daily ? !!funDck(mi, o) : ownCk(o)), rck = o.daily ? SAVE.dck : SAVE.ck;   /* HB S28: a lost daily retries from its own checkpoint */
-  let h = '<div class="box res"><h2 class="' + (win ? 'ok' : G.endless ? 'amb' : 'bad') + '">' + (G.endless ? 'Overrun' : win ? 'Outpost held' : 'Outpost lost') + '</h2>' +
-    (M && win ? starsHtml(st) : '') + '<p>' + esc(line) + '</p>';
-  if (rew) h += '<div class="meet rew">' + (A_CARDS[rew] ? '<span class="art"><span class="ai" style="' + artStyle(rew) + '"></span></span>' : '') + '<p><b>New:</b> ' + esc(REWARD[rew]) + '</p></div>';
+  let h = '<div class="box res"><h2 class="' + (win ? 'ok' : G.endless ? 'amb' : 'bad') + '">' + (G.endless ? hebHG('end', 'The end') : win ? hebHG('won', 'We won') : hebHG('lost', 'We lost')) + '</h2>' +   /* HB L13 */
+    (M && win ? starsHtml(st) : '') + line;   /* HB L13 */
+  if (rew) h += '<div class="meet rew">' + (A_CARDS[rew] ? '<span class="art"><span class="ai" style="' + artStyle(rew) + '"></span></span>' : '') + '<p>' + hebNew(REWARD[rew][0], REWARD[rew][1]) + '</p></div>';   /* HB L13 */
   h += funRewHtml();   /* HB S28: FUN's first-win reward blocks, after the TD's own */
-  if (win && M && st < 3) h += '<p class="sub small">' + (st === 1 ? '12 points left earns two stars, 18 earns three.' : '18 points left earns three stars.') + '</p>';
+  if (win && M && st < 3) { const e = st === 1 ? '12 points left earns two stars, 18 earns three.' : '18 points left earns three stars.';   /* HB L13 */
+    h += '<p class="sub small">' + hebJ('points', hebH('points') + ': <bdi dir="ltr">' + (st === 1 ? '12 \u2192 \u2605\u2605 \u00b7 ' : '') + '18 \u2192 \u2605\u2605\u2605</bdi>', e) + hebG('points', e) + '</p>'; }   /* HB L13 */
   h += radioResult();   /* HB H7: the radio block before the buttons (SPEC 6.4) */
-  h += '<div class="btns">' + (nextOpen ? '<button class="go" id="rnext">Next mission</button>' : '') + (ckOk ? '<button class="go" id="rretry">Retry wave ' + (rck.w + 1) + '</button>' : '') +   /* HB S28 */
-    '<button class="ghost" id="rre">' + (G.endless ? 'Try again' : 'Restart') + '</button><button class="ghost" id="rmenu">' + (G.endless ? 'Maps' : 'Missions') + '</button>' +   /* HB H7 */
-    '<button class="ghost" id="rleave">Leave Battle</button></div></div>';   /* HB H7: the last button (SPEC 1.8) */
+  h += '<div class="btns">' + (nextOpen ? '<button class="go" id="rnext">' + hebHG('nextmis', 'Next mission') + '</button>' : '') + (ckOk ? '<button class="go" id="rretry">' + hebHG('resume_w', 'Continue from wave ' + (rck.w + 1), rck.w + 1) + '</button>' : '') +   /* HB S28 L13 */
+    '<button class="ghost" id="rre">' + (G.endless ? hebHG('again', 'Once more') : hebHG('over', 'Start over')) + '</button><button class="ghost" id="rmenu">' + (G.endless ? hebHG('maps', 'Maps') : hebHG('missions', 'Missions')) + '</button>' +   /* HB H7 L13 */
+    '<button class="ghost" id="rleave">' + hebHG('leave', 'Exit') + '</button></div></div>';   /* HB H7 L13: the last button (SPEC 1.8) */
   openOv(h, win ? 'win' : 'loss');
   const tray = G.tray, sp = G.specials.map(s => s.id);
   if ($('rnext')) $('rnext').onclick = () => { sfx('ui'); G = null; openBrief(mi + 1); };
@@ -2736,13 +2767,14 @@ function showResult() {
 // Teaching. Mission 1 walks through the first few actions, one line at a time. Later, each new threat gets one line
 // the first time it shows up (remembered in SAVE.seen), so a line never repeats.
 const TUT = {q: [], cur: null, t: 0, step: 0, on: false, mark: null, wait: null, seen: {}, held: [], after: 0};
+// The texts are lesson lines (hebLes): English that never fades, with the Hebrew of each button or card in it.   /* HB L14 */
 const FIRST = {
   rpg: 'RPG teams stop and fire at your positions.', hmo: 'Mortar crews shell your positions from the strip.', nkb: 'Nukhba squads blow the gate with a charge.',
-  mtr: 'Raiders race for any gap in the fence.', tec: 'Pickups ram the gate. Spike missiles stop them.', qdc: 'Quadcopters fly over the fence. Rifles and MGs shoot them down.',
-  shb: 'One-way drone. Shoot it down before it hits.', krn: 'Kornet teams fire from the strip. Snipers go for them first.', zou: 'Glider drones go for your Iron Dome first.',
-  rockets: 'Rockets. Iron Dome shoots them down.', dig: 'Digging. A shaft will open here. Tap it to collapse it.', repair: 'Tap a damaged position to repair it.',
-  gate: 'A gate is down. Tap it, then Repair.', special: 'Your special is ready. Tap it, then tap the enemies.', reinforce: 'Tap a gate to reinforce it.',
-  dome2: 'Upgrade the Dome twice and it stops one-way drones.', ditch: 'One crossing over the ditch. Everyone comes through it.',
+  mtr: 'Raiders race for any gap in the fence.', tec: 'Pickups ram the gate. {spike} (Spike) missiles stop them.', qdc: 'Quadcopters fly over the fence. {rifles} (Rifles) and {negev} (MGs) shoot them down.',   /* HB L14 */
+  shb: 'One-way drone. Shoot it down before it hits.', krn: 'Kornet teams fire from the strip. {sniper} (Snipers) go for them first.', zou: 'Glider drones go for your {dome} (Iron Dome) first.',   /* HB L14 */
+  rockets: 'Rockets. {dome} (Iron Dome) shoots them down.', dig: 'Digging. A shaft will open here. Tap it, then {collapse} (Collapse).', repair: 'Tap a damaged position, then {repair} (Repair).',   /* HB L14 */
+  gate: 'A gate is down. Tap it, then {repair} (Repair).', special: 'Your special is ready. Tap it, then tap the enemies.', reinforce: 'Tap a gate, then \u25b2 {concrete} (Concrete blocks) to reinforce it.',   /* HB L14 */
+  /* HB L14 */ dome2: 'Upgrade the {dome} (Dome) twice and it stops one-way drones.', ditch: 'One crossing over the ditch. Everyone comes through it.',
   hvy: FUN_TXT.FIRST.hvy, hqmeter: FUN_TXT.FIRST.hqmeter, combohq: FUN_TXT.FIRST.combohq, combo: FUN_TXT.FIRST.combo,   /* HB S29: FUN's four first-time tips (SPEC-FUN 1.1) */
 };
 function tutStart() {
@@ -2758,14 +2790,14 @@ function tutGo(n, gate) {
   TUT.step = n; TUT.mark = null; TUT.wait = null; TUT.hl = null;
   const sp = i => { const s = G.spots[i]; return s && !s.u ? {x: s.x, y: s.y, r: 18} : null; }, gm = r => { const g = gateById(gate); return g ? [{x: g.x, y: FENCE.y - 6, r}] : null; };
   switch (n) {
-    case 1: say('Drag Rifles onto a green spot.', 'build', 'c_inf'); TUT.mark = [sp(1)]; break;
-    case 2: say('Tap Start.', 'wave', 'go'); break;
+    case 1: say('Drag {rifles} (Rifles) onto a green spot.', 'build', 'c_inf'); TUT.mark = [sp(1)]; break;   /* HB L14 */
+    case 2: say('Tap {start} (Start).', 'wave', 'go'); break;   /* HB L14 */
     case 3: say('They have to cut the fence. Your soldiers fire.', 4); TUT.mark = gm(20); break;
-    case 4: say('Each kill adds supply.', 3.5, 'supply'); break;
-    case 5: say('Add the MG near the left gate. It slows them.', 'buildmg', 'c_mg'); TUT.mark = [sp(0), sp(5)]; break;
+    case 4: say('Each kill adds {supply} (supply).', 3.5, 'supply'); break;   /* HB L14 */
+    case 5: say('Add the {negev} (MG) near the left gate. It slows them.', 'buildmg', 'c_mg'); TUT.mark = [sp(0), sp(5)]; break;   /* HB L14 */
     case 6: say('The gate is down. They head for the gap. Tap the gate.', 'tapgate'); TUT.mark = gm(22); break;
-    case 7: say('Tap Repair.', 'job', 'i_rep'); break;
-    case 8: say('Tap your squad. Upgrade it.', 'upgrade'); { const u = G.units.find(u => u.id === 'inf') || G.units[0]; if (u) TUT.mark = [{x: u.x, y: u.y - 6, r: 20}]; } break;
+    case 7: say('Tap {repair} (Repair).', 'job', 'i_rep'); break;   /* HB L14 */
+    case 8: say('Tap your squad, then \u25b2 {sandbags} (Sandbags).', 'upgrade'); { /* HB L14 */ const u = G.units.find(u => u.id === 'inf') || G.units[0]; if (u) TUT.mark = [{x: u.x, y: u.y - 6, r: 20}]; } break;
     case 9: say('Each enemy that reaches the outpost costs a point.', 4.5, 'pts'); TUT.mark = [{x: G.base.x, y: G.base.y - 10, r: 26}]; break;
     case 10: TUT.wait = 'rans'; showTip(null); if (RAD) RAD.next = Math.min(RAD.next, G.wt); break;   /* HB H9: lesson 10 waits for the first radio call (no bubble: the call's intro line teaches) */
     default: TUT.on = false; showTip(null);
@@ -2779,6 +2811,7 @@ function tip(key) {
   TUT.q.push(FIRST[key]);
 }
 function tutStep(dt) {
+  if (HEB.tipq) { HEB.tipq = false; TUT.q.push(HEB_TIP); }   /* HB L14: the first time a small English word fades: how to see it again (\u00a7L4.4) */
   for (const e of G.events.splice(0)) tutEvent(e);
   // the first time each enemy type is out in the open
   for (const f of G.foes) if (!f.dead && !TUT.spawned[f.id] && (f.air || onOpenGround(f))) {
@@ -2832,7 +2865,7 @@ function showTip(text, lesson) {
   const el = $('tip'); if (!el) return;
   ROOT.querySelectorAll('.tuthl').forEach(e => e.classList.remove('tuthl'));   /* HB S9 */
   if (!text) { el.hidden = true; return; }
-  el.innerHTML = '<span>' + esc(text) + '</span>' + (lesson ? '<button id="tskip">Skip</button>' : '');
+  el.innerHTML = '<span class="les">' + hebLes(text) + '</span>' + (lesson ? '<button id="tskip">' + hebHG('skip', 'Skip') + '</button>' : '');   /* HB L14 */
   el.hidden = false;
   if (lesson && TUT.hl) { const h = $(TUT.hl); if (h) h.classList.add('tuthl'); }
   const sk = $('tskip'); if (sk) sk.onclick = () => { TUT.on = false; TUT.wait = null; TUT.mark = null; SAVE.tut.m1 = 1; storeSave(); showTip(null); sfx('ui'); };
@@ -2841,6 +2874,304 @@ function drawTutMarks(now) {
   if (!TUT.on || !TUT.mark) return;
   const p = .5 + .5 * Math.sin(now * 6);
   for (const m of TUT.mark) { if (!m) continue; ctx.strokeStyle = 'rgba(230,181,69,' + (.5 + .5 * p) + ')'; ctx.lineWidth = 2; el(ctx, m.x, m.y, m.r + p * 4, (m.r + p * 4) * SQ); ctx.stroke(); }
+}
+/* === 58-heb.js === */
+/* HB L19: Hebrew-first Battle (notes/battle/SPEC-HEB.md \u00a7L4-\u00a7L7). Frame- and event-driven: no timers. */
+let HEBK = 'two-words-hebrew-v1-bheb';           // each player has an own one: hebLoad sets it from SAVE_KEY
+const HEBC = Object.freeze({FULL: 4, BANNER: 7, FADE: 2, MAX: 9, PEEK: 2, KNOWN: 3, HOLD: 450, SLOP: 10, MIN: 2000, SHOW: 4200});   // BANNER: a message over the map is gone after 2 to 3 s, so its English stays longer
+const HEB = {help: 'fade', m: {}, tip: 0, tipq: false, seen: new Set(), done: new Set(), peeked: new Set(), kn: new Set(),
+  scr: '', t0: 0, keep: false, down: null, eat: false, pk: null, short: null, pre: false};
+const HEB_HELP = ['fade', 'on', 'off'];
+const HEB_GW = [...new Set(Object.values(HEB_T).map(t => t[4]).filter(Boolean))];   // the 33 game-word ids (\u00a7L7.1)
+const HEB_TIP = 'Forgot a word? Hold a Hebrew button, or tap a Hebrew word, to see and hear it.';   // the peek tip (\u00a7L4.4)
+const hebSayText = T => T[5] || T[0].replace(/ ?\{n\} ?/, ' ').trim();                 // what a term's clip says
+
+function hebClean(raw) {                        // a stored value -> {help, m, tip}; anything unknown is dropped
+  const o = {help: 'fade', m: {}, tip: 0}; let d = null;
+  try { d = JSON.parse(raw); } catch (e) {}
+  if (!d || typeof d !== 'object' || d.v !== 1) return o;
+  if (HEB_HELP.includes(d.help)) o.help = d.help;
+  if (d.tip === 1) o.tip = 1;
+  const m = d.m && typeof d.m === 'object' ? d.m : {};
+  for (const k of Object.keys(m)) if (Object.prototype.hasOwnProperty.call(HEB_T, k) && Number.isInteger(m[k]) && m[k] >= 1 && m[k] <= HEBC.MAX) o.m[k] = m[k];
+  return o;
+}
+function hebLoad() {                            // twMount, after loadSave()
+  HEBK = SAVE_KEY.replace(/-battle$/, '') + '-bheb';
+  let raw = null; try { raw = localStorage.getItem(HEBK); } catch (e) {}
+  const o = hebClean(raw); HEB.help = o.help; HEB.m = o.m; HEB.tip = o.tip; HEB.tipq = false;
+  HEB.seen.clear(); HEB.done.clear(); HEB.peeked.clear(); HEB.down = null; HEB.eat = false; HEB.pk = null; HEB.kn = new Set();
+  HEB.scr = ''; HEB.t0 = performance.now(); HEB.keep = false; HEB.pre = false;
+  try { HEB.short = window.matchMedia('(orientation: portrait) and (max-height: 640px)'); } catch (e) { HEB.short = null; }   // css/20-battle.css:90
+  try {
+    const kn = API.known(HEB_GW) || {};
+    for (const k of Object.keys(HEB_T)) if (HEB_T[k][4] && kn[HEB_T[k][4]] === 2) HEB.kn.add(k);
+  } catch (e) {}
+}
+function hebSave(keys, help) {                  // read-modify-write of the given keys, the setting and the tip (\u00a7L4.5)
+  let raw = null; try { raw = localStorage.getItem(HEBK); } catch (e) { return; }
+  const o = hebClean(raw);
+  for (const k of keys) { if (HEB.m[k]) o.m[k] = HEB.m[k]; else delete o.m[k]; }
+  const d = {v: 1, help: help || o.help, m: o.m}; if (o.tip || HEB.tip) d.tip = 1;
+  try { localStorage.setItem(HEBK, JSON.stringify(d)); } catch (e) {}
+}
+const hebN = k => HEB.m[k] != null ? HEB.m[k] : HEB.kn.has(k) ? HEBC.KNOWN : 0;
+function hebLv(keys, full) {                    // 0 full, 1 .55, 2 .3, 3 none (\u00a7L4.1); full: so many visits with the whole English
+  if (HEB.help === 'on') return 0;
+  if (HEB.help === 'off') return 3;
+  let n = HEBC.MAX; for (const k of keys) n = Math.min(n, hebN(k));
+  full = full || HEBC.FULL; const l = n < full ? 0 : n - full + 1;
+  return l > HEBC.FADE ? 3 : l;
+}
+function hebCount(end) {                        // count the visit (\u00a7L4.1): at its end (true) or when the page hides (false)
+  const ch = [];
+  if (HEB.help === 'fade' && performance.now() - HEB.t0 >= HEBC.MIN)          // a visit of 2 s or more, while English fades
+    for (const k of HEB.seen) { if (HEB.done.has(k)) continue; HEB.done.add(k);
+      const n = Math.min(HEBC.MAX, hebN(k) + 1); if (HEB.m[k] !== n) { HEB.m[k] = n; ch.push(k); } }
+  for (const k of HEB.peeked) { const n = Math.min(hebN(k), HEBC.PEEK); if (n && HEB.m[k] !== n) { HEB.m[k] = n; ch.push(k); } }
+  HEB.peeked.clear(); if (end) { HEB.seen.clear(); HEB.done.clear(); }
+  if (ch.length || HEB.tip === 2) { hebSave(ch); if (HEB.tip === 2) HEB.tip = 1; }
+}
+function hebVisit(scr) {                        // first line of every screen builder (\u00a7L4.1)
+  if (HEB.keep) { HEB.keep = false; return; }   // hebHelp's re-render of Battle home: the same visit goes on
+  hebCount(true); HEB.scr = scr; HEB.t0 = performance.now();
+}
+function hebFlush() { try { hebCount(false); } catch (e) {} }   // the page hides: write now, a hidden tab may be discarded
+function hebPreAll() {                          // begin(), after hebVisit: every game pack, once per mount (HEB-C13)
+  if (HEB.pre) return; HEB.pre = true;
+  try { if (API.preloadHe(Object.values(HEB_T).map(hebSayText)) === false) HEB.pre = false; } catch (e) {}   // false: the app's list of clips is not there yet, so the next Start asks again
+}
+// ---- markup (\u00a7L2.4). esc is 00-core.js:22. html arguments are already escaped. ----
+function hebH(k, n) {                           // one term's Hebrew; {n} -> <bdi>n</bdi>
+  const t = HEB_T[k], s = esc(t ? t[0] : k);
+  return n == null ? s.replace(/ ?\{n\} ?/, ' ').trim() : s.replace('{n}', '<bdi>' + esc(n) + '</bdi>');
+}
+function hebJ(keys, html, en, d) {              // one phrase = one RTL isolate
+  return '<span class="he" lang="he" dir="rtl" data-k="' + keys + '" data-e="' + esc(en || '') + '"' +
+    (d ? ' data-d="' + esc(d) + '"' : '') + '>' + html + '</span>';
+}
+const hebW = (k, n, en, d) => hebJ(k, hebH(k, n), en != null ? en : HEB_T[k][2], d);
+const hebK = (k, n) => n === 1 && HEB_T[k][6] ? HEB_T[k][6] : k;               // the singular twin (`one`) at 1 (\u00a7L2.3 rule 4)
+function hebG(keys, en, o) {                    // the gloss, or '' (level 3); o: {i: 1 inline after " \u00b7 ", 2 inline alone; a: always full; b: a message over the map}
+  o = o || {}; if (!en) return '';
+  const ks = keys.split(' '), l = o.a ? 0 : hebLv(ks, o.b && HEBC.BANNER);
+  if (l >= 1 && !HEB.tip && HEB.scr === 'battle') { HEB.tip = 2; HEB.tipq = true; }   // the peek tip, once ever (\u00a7L4.4)
+  if (l >= 3) return '';
+  if (!o.a) for (const k of ks) HEB.seen.add(k);
+  return '<span class="gl' + (o.i ? ' i' : '') + '" data-l="' + l + '">' + (o.i === 1 ? ' \u00b7 ' : '') + esc(en) + '</span>';
+}
+const hebHG = (k, en, n, o) => hebW(k, n, en) + hebG(k, en, o);
+const hebB = (k, en, n) => hebHG(k, en, n, {b: 1});                             // a message over the map (banner)
+// An English sentence that names Hebrew buttons or cards in it: "Tap {start} (Start)." (\u00a7L4.2). It never fades and is never counted.
+const hebLes = s => esc(s).replace(/\{(\w+)\}/g, (m, k) => HEB_T[k] ? hebW(k) : m);
+const hebI = () => ({i: 1, a: !!(HEB.short && HEB.short.matches)});            // a hint line: always full on the short phone (\u00a7L4.2)
+function hebCaption() {                         // the inspect bar's English in #info (HD8): defaultHint's first branch (L11)
+  const box = $('insp'); if (!box || box.hidden) return '';
+  const ks = [], en = [];
+  for (const el of box.querySelectorAll('.who > b, .acts > button:not([hidden]), .acts > .note')) {   // left to right
+    const sp = [...el.querySelectorAll('[data-k]')], e = sp.map(s => s.dataset.e).filter(Boolean);
+    for (const s of sp) ks.push(...s.dataset.k.split(' '));
+    if (e.length) en.push((el.classList.contains('up') ? '\u25b2 ' : '') + e[0] + (e.length > 1 ? ' (' + e.slice(1).join(', ') + ')' : ''));
+  }
+  return ks.length ? hebG([...new Set(ks)].join(' '), en.join(' \u00b7 '), {i: 2}) : '';   // the least-known key sets the level (HL-9)
+}
+function hebInfo(el, v) {                       // the hint line: a text too long for one row gets two, over the map's edge, so nothing is cut off and the map stays
+  if (HUD.last.info === v) return; el.classList.remove('long'); setHtml(el, 'info', v); if (el.scrollWidth > el.clientWidth + 1) el.classList.add('long');
+}
+function hebHelp() {                            // #heng on Battle home (\u00a7L4.3): re-render, same visit, nothing counted
+  sfx('ui'); const nx = HEB_HELP[(HEB_HELP.indexOf(HEB.help) + 1) % 3];
+  const at = $('camp').querySelector('.scroll'), y = at ? at.scrollTop : 0;
+  HEB.help = nx; hebSave([], nx); HEB.keep = true; openCamp();
+  const sc = $('camp').querySelector('.scroll'), b = $('heng'); if (sc) sc.scrollTop = y; if (b) b.focus({preventScroll: true});   // the list stays where it was, and so does the keyboard
+}
+// ---- the peek (\u00a7L4.4) ----
+function hebTarget(e) {                         // -> {el: the pressed button or label, k: the span to explain} | null
+  const x = e.target; if (!x || !x.closest || x.closest('#hand .card,.sp,#banner,#radio,#peek')) return null;
+  const b = x.closest('button'), s = x.closest('[data-k]') || (x.id === 'combo' ? x.querySelector('[data-k]') : null);   // the chip "in a row": all of it
+  const k = s && (!b || b.contains(s)) ? s : b ? b.querySelector('[data-k]') : null;
+  return k ? {el: b || k, k} : null;
+}
+function hebHoldOff() { if (HEB.down) HEB.down.t.el.classList.remove('hold'); }
+function hebDown(e) {
+  HEB.eat = false; hebPeekClose(); hebHoldOff();   // a second finger ends the hold of the first
+  HEB.down = null; if (e.button > 0 || (RAD && RAD.call)) return;
+  const t = hebTarget(e); HEB.down = t ? {t, x: e.clientX, y: e.clientY, id: e.pointerId, shown: false} : null;
+  if (t) t.el.classList.add('hold');             // CSS hehold: 450 ms, on a grey button and on a word too (nothing to press there, so no bar shows)
+}
+function hebUp(e) {
+  const d = HEB.down; if (!d || e.pointerId !== d.id) return;
+  hebHoldOff(); HEB.down = null;
+  if (e.type !== 'pointerup' || d.shown || (RAD && RAD.call)) return;            // cancelled, or the hold has shown its bubble already, or a radio call came up meanwhile
+  // a word and a grey button do nothing else, so a press of any length shows what it means: on a slow phone the end of the hold can come late, and nothing would happen
+  if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < HEBC.SLOP && (d.t.el.tagName !== 'BUTTON' || d.t.el.disabled)) hebPeek(d.t);
+}
+function hebAnim(e) {
+  if (e.animationName === 'hepeek') { hebPeekClose(); return; }
+  if (e.animationName !== 'hehold' || !HEB.down || e.target !== HEB.down.t.el) return;
+  hebHoldOff();
+  if (RAD && RAD.call) return;
+  HEB.eat = HEB.down.shown = true; hebPeek(HEB.down.t);                          // the click after the release is eaten
+}
+function hebClick(e) { if (HEB.eat && e.isTrusted) { HEB.eat = false; e.preventDefault(); e.stopPropagation(); } }   // a key's own $('go').click() is never eaten
+function hebPeek(t) {
+  const ks = t.k.dataset.k.split(' ').filter(k => HEB_T[k]); if (!ks.length) return;
+  hebPeekClose();
+  const app = $('app'); if (!app) return;
+  const T = HEB_T[ks[0]];
+  app.insertAdjacentHTML('beforeend', '<div id="peek" role="status"><span class="ph" lang="he" dir="rtl">' + esc(t.k.textContent) +
+    '</span><span class="pt">' + esc(ks.map(k => HEB_T[k][1]).join(' \u00b7 ')) + '</span><span class="pe">' + esc(t.k.dataset.e || T[2]) +
+    '</span>' + (t.k.dataset.d ? '<span class="pd">' + esc(t.k.dataset.d) + '</span>' : '') + '</div>');
+  const p = $('peek'), ar = app.getBoundingClientRect(), r = t.el.getBoundingClientRect(), pr = p.getBoundingClientRect();
+  const x = Math.max(10, Math.min(r.left - ar.left, ar.width - pr.width - 10));
+  let y = r.top - ar.top - pr.height - 8; if (y < 10) y = r.bottom - ar.top + 8;
+  p.style.left = x + 'px'; p.style.top = Math.max(10, Math.min(y, ar.height - pr.height - 10)) + 'px';
+  HEB.pk = p; HEB.pkEnd = performance.now() + HEBC.SHOW; HEB.peeked.add(ks[0]);
+  if (API && API.sayHe && SND.on && !(RAD && RAD.clock < RAD.sayEnd)) hebSayPeek(T, p);   // never cuts a radio clip
+}
+function hebSayPeek(T, p) {                     // the term's clip, then its `then` term's clip (HL-14)
+  if (T[8]) return;                              // no clip (OD-7): the peek shows the text only
+  const s = API.sayHe(hebSayText(T), {any: 1}); if (!s || !s.ms) return;
+  hebDuck(s.ms); if (RAD) VO.end = Math.max(VO.end, RAD.clock + s.ms);           // rule 14 waits for it (\u00a7L5.3)
+  if (T[7] && HEB_T[T[7]] && s.studio && s.done) s.done.then(ok => {             // a studio clip's done ends with the clip
+    if (!ok || HEB.pk !== p || (RAD && (RAD.call || RAD.clock < RAD.sayEnd))) return;   // (03-sound.js:32-37); the element
+    hebSayPeek(HEB_T[T[7]], p);                                                  // is unlocked, so play() works here (F6)
+  });
+}
+function hebPeekClose() { if (HEB.pk) { HEB.pk.remove(); HEB.pk = null; } }
+function hebLetGo() { hebPeekClose(); hebHoldOff(); HEB.down = null; HEB.eat = false; }   // a box comes up: no bubble over it, also not from a hold that has just begun
+// Looking a word up costs nothing: the battle stands still for as long as its meaning is shown (90-boot.js, every frame)
+function hebStill() { if (HEB.pk && performance.now() > HEB.pkEnd) hebPeekClose(); return !!HEB.pk; }
+ON(() => ROOT, 'pointerdown', hebDown, {capture: true});
+ON(() => ROOT, 'pointerup', hebUp, {capture: true});
+ON(() => ROOT, 'pointercancel', hebUp, {capture: true});
+ON(() => ROOT, 'animationend', hebAnim, {capture: true});
+ON(() => ROOT, 'click', hebClick, {capture: true});
+ON(() => ROOT, 'contextmenu', e => { if (e.target && e.target.closest && e.target.closest('[data-k],button')) e.preventDefault(); }, {capture: true});
+// a key closes the bubble, or the battle would stand still under it (Space starts a wave); a button that is held down with Enter is pressed once
+ON(() => window, 'keydown', e => { HEB.eat = false; hebPeekClose(); const t = e.composedPath()[0]; if (e.repeat && e.key === 'Enter' && ROOT && t && t.tagName === 'BUTTON' && ROOT.contains(t)) e.preventDefault(); }, {capture: true});
+ON(() => document, 'visibilitychange', () => { if (document.hidden) hebFlush(); });   // \u00a7L4.1: a hidden tab may be discarded
+ON(() => window, 'pagehide', hebFlush);
+
+// 58-heb.js, part 2: event voice (\u00a7L5)
+const HEBV = Object.freeze({AFTER: 500, GAP: 6000, CALL: 300, WAIT: 2000, DUCK: .25, DUCK_TC: .04, BACK: .55, BACK_TC: .15, PAD: 150});
+const HEB_VO = ['w1', 'w2', 'w3', 'w4', 'w5', 'w6', 'w7', 'w8', 'w9', 'w10', 'wlast', 'wnew', 'cleared', 'won', 'lost',
+  'downw', 'downc', 'downe', 'digging', 'spready', 'hvystop'];                     // the 21 lines the battle speaks by itself
+const VO_CD = Object.freeze({gate: 10000, dig: 10000, spready: 20000});
+const VO_GROUP = Object.freeze({downw: 'gate', downc: 'gate', downe: 'gate', digging: 'dig', spready: 'spready'});
+const VO_PRIO = new Set(['w1', 'w2', 'w3', 'w4', 'w5', 'w6', 'w7', 'w8', 'w9', 'w10', 'wlast', 'wnew', 'won', 'lost']);   // HL-8
+let VO = {end: -1e9, k: '', cd: {}, pend: null};  // radio-clock times (ms); reset by radioStart
+function hebVoOk(g, prio) {                      // may a voice line start now?
+  if (!API || !API.sayHe || !SND.on || !RAD || RAD.call || document.hidden) return false;
+  const c = RAD.clock;
+  if (c - RAD.closedAt < HEBV.AFTER || c < RAD.sayEnd + HEBV.AFTER) return false;   // after a call and its last clip
+  if (c < VO.end + (prio ? HEBV.CALL : HEBV.GAP)) return false;                       // never over a line; routine: 6 s apart
+  return !g || c >= (VO.cd[g] || -1e9);                                              // per-group cooldown
+}
+function hebVoPlay(k) {
+  const g = VO_GROUP[k] || null;
+  if (!hebVoOk(g, VO_PRIO.has(k))) return false;
+  const s = API.sayHe(HEB_T[k][0], {ev: 1}); if (!s || !s.ms) return false;        // null: pack not loaded, or a device voice is speaking
+  VO.end = RAD.clock + s.ms; VO.k = k; if (g) VO.cd[g] = RAD.clock + VO_CD[g];
+  hebDuck(s.ms); return true;
+}
+function hebVo(k, early) {
+  if (!HEB_T[k] || !RAD) return;
+  if (early && VO.k === 'cleared' && RAD.clock < VO.end) VO.end = RAD.clock - HEBV.CALL;   // an early Next ends "\u05d4\u05b7\u05d2\u05b7\u05bc\u05dc \u05e0\u05b4\u05d2\u05b0\u05de\u05b7\u05e8"
+  if (hebVoPlay(k)) { if (VO_PRIO.has(k)) VO.pend = null; return; }
+  if (VO_PRIO.has(k)) VO.pend = {k, until: RAD.clock + HEBV.WAIT};                  // a priority line may wait 2 s
+}
+function hebVoFrame() {                          // radioFrame calls it on every frame (SPEC \u00a72.1, patch L15): no timer
+  const p = VO.pend; if (!p) return;
+  if (RAD.clock > p.until) { VO.pend = null; return; }
+  if (hebVoPlay(p.k)) VO.pend = null;
+}
+function hebDuck(ms) {
+  if (!AC || !MG) return;
+  const t = AC.currentTime, gn = MG.gain;
+  gn.cancelScheduledValues(t); gn.setValueAtTime(gn.value, t);
+  gn.setTargetAtTime(HEBV.DUCK, t, HEBV.DUCK_TC); gn.setTargetAtTime(HEBV.BACK, t + (ms + HEBV.PAD) / 1000, HEBV.BACK_TC);
+}
+
+// ---- while a call is open: hide the asked word outside the radio ----
+const hebStrip = s => String(s || '').normalize('NFC').replace(/\u05BE/g, ' ').replace(/[\u0591-\u05C7]/g, '')
+  .replace(/[^\u05D0-\u05EA'"\u05F3\u05F4]+/g, ' ').trim();                   // letters only; maqaf = a space
+function hebAsk(he) {                         // a call's commit (\u00a7L6.8, HEB-C6)
+  const w = ' ' + hebStrip(he) + ' '; if (w.length < 3) return;
+  for (const s of ROOT.querySelectorAll('.he'))
+    if (!s.closest('#radio') && (' ' + hebStrip(s.textContent) + ' ').includes(w)) s.classList.add('ask');
+}
+function hebAskEnd() { for (const s of ROOT.querySelectorAll('.he.ask')) s.classList.remove('ask'); }
+
+// ---- the list "Battle words" (\u00a7L7.3) ----
+// Its groups, in the order a player looks for them. Their small headings are English, as the tip above them is.
+const HEB_MEDAL = /^(m?(gold|silver|bronze)|(new|next|top)?rank|newbest|r[1-5])$/;
+const HEB_GROUPS = [['Buttons and signs', 'title nav button hud label setting'], ['Cards', 'unit special'], ['Upgrades', 'upgrade fx'], ['Enemies', 'foe'],
+  ['Messages', 'banner status hint line'], ['Missions and maps', 'mission order map'], ['Radio', 'radio'], ['Medals and ranks', 'medal']];
+const hebGroup = k => { const d = HEB_MEDAL.test(k) ? 'medal' : HEB_T[k][3]; return HEB_GROUPS.findIndex(g => g[1].split(' ').includes(d)); };
+function hebWords() {                            // #hwords.onclick (L13)
+  hebVisit('words'); sfx('ui');
+  let kn = {}; try { kn = API.known(HEB_GW) || {}; } catch (e) {}
+  const done = new Set();
+  let h = '<div class="box gw"><h2>' + hebHG('words', 'Battle words') + '</h2><p class="gwtip">' + esc(HEB_TIP) + '</p>';
+  const all = Object.keys(HEB_T).map(k => [k, hebGroup(k)]).sort((a, b) => a[1] - b[1]); let grp = -1;   // sort() keeps the order inside a group
+  for (const [k, g] of all) {
+    const t = HEB_T[k], say = hebSayText(t), n = t[5] && t[5] !== hebSayText([t[0]]) ? say.split(' ').length : 0;   // n: the clip says only the first n words of this phrase, so the row shows only these
+    if (done.has(say)) continue; done.add(say);                                   // one row per clip
+    if (g !== grp) { grp = g; h += '<h3 class="gwh">' + HEB_GROUPS[g][0] + '</h3>'; }
+    h += '<div class="gwr"><span><span class="ph" lang="he" dir="rtl">' + esc(say) + '</span>' +
+      (t[4] && kn[t[4]] ? ' <span class="ok">\u2713 <small>learned</small></span>' : '') +
+      '<br><span class="pt">' + esc(n ? t[1].split(' ').slice(0, n).join(' ') : t[1]) + '</span> \u00b7 <span class="pe">' + esc(n ? t[2].split(' {n}')[0] : t[2].replace(/\{n\}/g, 'n')) + '</span></span>' +
+      (t[8] ? '' : '<button class="spk" data-say="' + esc(say) + '" aria-label="Hear it"><span aria-hidden="true">\ud83d\udd0a</span><small>hear</small></button>') + '</div>';   // t[8]: no clip (OD-7)
+  }
+  h += '<div class="btns"><button class="ghost" id="gwclose">' + hebHG('close', 'Close') + '</button></div></div>';
+  openOv(h);                                                                      // 50-screens.js:144
+  $('ov').querySelectorAll('.spk').forEach(b => b.onclick = () => { if (API && API.sayHe) API.sayHe(b.dataset.say, {any: 1}); });
+  $('gwclose').onclick = () => { sfx('ui'); closeOv(); openCamp(); };            // closeOv: 50-screens.js:145; Escape does the same (41-input.js)
+  $('gwclose').focus({preventScroll: true});
+}
+
+// ---- the texts the battle makes from its state (App. H.3) ----
+// The small English of a name, where the Hebrew says something else than the game's own English.
+const HEB_E = Object.freeze({armed: 'Armed men', drone: 'Drone', oneway: 'Exploding drone', glider: 'Exploding glider',
+  uav: 'Armed drone (UAV)', heli: 'Helicopter (Apache)', plane: 'Plane (air strike)', m8: 'No Way Back',
+  beltbox: 'Ammo box', bunker: 'Bunker', camo: 'Camouflage', heavy: 'Heavy shells', dronekill: 'Drone hunter', trophy: 'Trophy (Windbreaker)',
+  barak: 'Barak (lightning)', stronger: 'Stronger', faster: 'Faster', farther: 'Farther', dronestoo: 'Drones too', shield: 'Shield'});
+const hebEn = o => HEB_E[o.h] || o.name || o.label;                            // a card, enemy, special, map, mission or upgrade
+const hebName = (o, k) => hebW(k || o.h, null, hebEn(o), o.line);               // its name alone; a peek also shows its line
+const HEB_GATE = Object.freeze({W: 'west', C: 'middle', E: 'east'});
+const HEB_GATEN = Object.freeze({W: 'West gate', C: 'Middle gate', E: 'East gate'});
+const HEB_ORD = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth'];
+const hebHint = (k, en) => hebHG(k, en, null, hebI());                          // one hint line: the Hebrew, then its small English
+const hebNameLine = o => hebName(o) + hebG(o.h, hebEn(o) + ': ' + o.line, hebI());   // a card or an enemy in the hint line: its name, then what it does
+function hebNotYet(sp, en) {                     // a special that is not ready: "[its name]: not yet"
+  const ks = sp.h + ' notyet', e = hebEn(sp) + en;
+  return hebJ(ks, hebH(sp.h) + ': ' + hebH('notyet'), e) + hebG(ks, e, hebI());
+}
+function hebAim(s) {                            // a special is ready to fire: which one, and what to do now
+  if (!s) return hebHint('target', 'Tap enemies in the open to fire.');
+  const sp = SPECIALS[s.id], ks = sp.h + ' target', e = hebEn(sp);
+  const en = e + ': tap enemies in the open to fire.'; return hebJ(ks, hebH(sp.h) + ': ' + hebH('target'), en) + hebG(ks, en, hebI());
+}
+function hebCancel(sp) {                        // a tap that cannot fire: how to go on, how to get out
+  const ks = 'target cancel ' + sp.h, e = 'Mark a target \u00b7 To cancel, tap ' + hebEn(sp);
+  return hebJ(ks, hebH('target') + ' \u00b7 ' + hebH('cancel') + ': ' + hebH(sp.h), e) + hebG(ks, e, hebI());
+}
+function hebHelpTxt() {                         // the setting's button: how much English there is (\u00a7L4.3); its English never fades
+  const k = {fade: 'slowly', on: 'always', off: 'no'}[HEB.help], e = 'English: ' + {fade: 'little by little', on: 'always', off: 'no'}[HEB.help];
+  return hebJ('english ' + k, hebH('english') + ': ' + hebH(k), e) + hebG('english ' + k, e, {a: 1});
+}
+function hebSound() {                           // the pause box's sound button
+  const k = SND.on ? 'yes' : 'no', e = 'Sounds: ' + k;
+  return hebJ('sounds ' + k, hebH('sounds') + ': ' + hebH(k), e) + hebG('sounds ' + k, e);
+}
+function hebBest(n) {                           // Hold the Line: the record of a map
+  const ks = 'best ' + hebK('wavesn', n), e = 'Record: ' + n + ' wave' + (n === 1 ? '' : 's');
+  return hebJ(ks, hebH('best') + ': ' + hebH(hebK('wavesn', n), n), e) + hebG(ks, e);
+}
+const hebWaveKey = () => !G.endless && G.wave === G.nWaves - 1 ? 'wlast' : G.wave < 10 ? 'w' + (G.wave + 1) : 'wnew';
+function hebWave() {                            // the banner of the wave that starts
+  const k = hebWaveKey();
+  return hebB(k, k === 'wlast' ? 'Last wave' : k === 'wnew' ? 'New wave' : HEB_ORD[G.wave] + ' wave' + (G.endless ? '' : ' (' + (G.wave + 1) + ' of ' + G.nWaves + ')'));
 }
 /* === 60-radio.js === */
 /* ============================================================================================================
@@ -2859,7 +3190,7 @@ function drawTutMarks(now) {
    Contracts the patched TD files rely on (keep them):
    - function declarations, not consts: the test build's hook may replace any of them;
    - RAD, RADIO_OFF and SUP_FORCE are `let` (tests flip them through the hook; unmount sets RAD = null);
-   - radioBriefHtml(BR) returns the whole briefing block HTML ('' for none). BR is API.deck() read once per
+   - radioBriefHtml(BR) returns the whole briefing block HTML ('' for none). BR is API.deck({gw}) read once per
      briefing (50-screens.js). Its one offer button, if any, has id "bcheck" (rescue round) or "blearn" (learn
      round); 50-screens.js wires their clicks to API.close({next, mission, endless}) (H7);
    - radioResult() returns the result's radio block HTML ('' for none), inserted before the result buttons;
@@ -2876,15 +3207,20 @@ const RC = {FIRST: 8, EVERY: 14, OVERDUE: 15, QUIET_MS: 8000, IDLE_MS: 1000, WT_
   SLIDE_MS: 120, GUARD_MS: 400, SQUELCH_MS: 150, DUCK: .12, DUCK_TC: .04, BACK: .55, BACK_TC: .15, DUCK_PAD: 150,
   MS_FALLBACK: 1200, RED: .35, FRAME_MAX: 100, HEAR_MS: 8000, READ_MS: 10000, CAP_MS: 20000, FLASH_MS: 900,
   RIGHT_MIN: 900, RIGHT_MAX: 2500, CARD_MS: 8000, DEAD_MS: 4000, MAXASK: 3, PRELOAD: 12, PRELOAD_STEP: 2, PAY: 2,
-  RUN: 3, RUN_CD: 10, OVER_CD: 4, SUP_RADIO: 6.5, SUP_BASE: 5, SLOW_TAP_MS: 4000, REASK: [3, 4, 6], LESSON_FIRST: 3};
+  RUN: 3, RUN_CD: 10, OVER_CD: 4, SUP_RADIO: 6.5, SUP_BASE: 5, SLOW_TAP_MS: 4000, REASK: [3, 4, 6], LESSON_FIRST: 3,
+  HEB_MS: 12000, HHEB_MS: 10000};   // three Hebrew words take longer to read than three English ones: 2 s more than READ_MS and HEAR_MS (SPEC-HEB 6.3)
 let RAD = null;          // this battle's radio (radioStart); null outside a battle and after unmount
 let RADIO_OFF = false;   // tests only (through the hook)
 let SUP_FORCE = 0;       // tests only (through the hook)
-const R_INTRO = '\ud83d\udcfb Radio call. Tap what the word means. Right answers send +2 supply.';   // SPEC 2.15
-const R_HEAD = {hear: 'What did you hear?', pic: 'Which picture?', say: 'How do you say it?'};   // SPEC 2.4
+// These strings are the small English; their Hebrew is in HEB_T (SPEC-HEB 6). HB L15
+const R_INTRO = 'Radio call. Tap what the word means. Right answers send +2 supply.';   // SPEC 2.15; the first call ever: it never fades
+const R_HEAD = {hear: ['rhear', 'What does it mean?'], pic: ['rpic', 'Which picture?'], say: ['rsay', 'How do you say it?'],   // SPEC 2.4: a kind's head line, [the Hebrew's key, its English]
+  heb: ['rheb', 'How do you write it?'], hheb: ['rhheb', 'Which word?']};   // the two kinds with Hebrew answers: heb shows the meaning, hheb says the word
+const rVoice = k => k === 'hear' || k === 'pic' || k === 'hheb';   // the question is the clip itself: it needs a voice, and its time runs from the clip's end
+const rAfter = k => k === 'say' || k === 'heb';                    // the word would give the answer away: its clip plays after the answer
 const R_AWAY = 'Away? Battle paused.';                       // SPEC 2.10
 const R_DEAD = 'No sound right now. Here is the word.';      // SPEC 2.11
-const R_TESTS = '\ud83d\udcfb The radio tests your Hebrew words. Right answers send +2 supply.';   // SPEC 1.5
+const R_TESTS = 'The radio tests your Hebrew words. Right answers send +2 supply.';   // SPEC 1.5
 const R_REP = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5h3.2L11 3.6v12.8L6.2 12.5H3z"/><path d="M13.4 6.6a4.6 4.6 0 0 1 0 6.8l-1.1-1.1a3 3 0 0 0 0-4.6zM15.6 4.4a7.7 7.7 0 0 1 0 11.2l-1.1-1.1a6.1 6.1 0 0 0 0-9z"/></svg>';
 
 // Supply refill period in seconds (SPEC 2.14). With the radio off, quiet or idle this is RC.SUP_BASE (5).
@@ -2892,11 +3228,12 @@ function supEvery() { return SUP_FORCE || (G && G.opt.mod === 'dry' ? FUN.DRY : 
 
 // Battle start (SPEC 4.2), called by begin() right after newBattle.
 function radioStart() {
-  const d = API ? API.deck() : null, ok = d && typeof d === 'object' && Array.isArray(d.items);
+  const d = API ? API.deck({gw: HEB_GW}) : null, ok = d && typeof d === 'object' && Array.isArray(d.items);   // gw: the battle's own words, so that some of them come up as questions (SPEC-HEB 7.1)
   RAD = {live: false, deck: [], n: 0, cidSeq: RAD ? RAD.cidSeq : 0, next: RC.FIRST, call: null, lastId: null, front: null,
     quiet: 0, lastNow: null, clock: 0, lastPtr: -1e9, right: 0, asked: 0, pay: RC.PAY, combo: 0, ups: 0,   /* HB H16: pay, combo (SPEC-FUN 3.3, 4) */
-    missed: [], voiceDead: false,
+    missed: [], voiceDead: false, closedAt: -1e9, sayEnd: -1e9,   // the last call's close, and the end of the radio's last clip (SPEC-HEB 5.3)
     alt: 0, intro: false, quietDue: false, rng: mkRng(((G ? G.seed : 0) ^ 0x5a17) >>> 0)};
+  VO = {end: -1e9, k: '', cd: {}, pend: null};   // the voice lines of 58-heb.js run on this clock
   if (!ok) { funStart(); return; }   // no API (or a broken deck): the radio stays off, the battle plays as the TD. HB H16: funStart on every begin (X64)
   RAD.deck = d.items.map((x, i) => Object.assign({}, x, {ord: i, asks: 0, stage: 'first', at: null, lastKind: null, lastN: -99, must: [], gone: false}));
   RAD.live = !RADIO_OFF && !d.quiet && RAD.deck.length >= 3;
@@ -2932,6 +3269,7 @@ function radioSafe(early) {   /* HB H16: early = the rules other than 12 (the ea
   const ov = $('ov'); if (!ov || !ov.hidden) return false;                              // 8
   if (RAD.quiet < RC.QUIET_MS) return false;                                            // 9
   if (FUNS && RAD.clock < FUNS.warnEnd) return false;                                   // 13: HQ's heavy warning (SPEC-FUN 8.2) HB H16
+  if (RAD.clock < VO.end + HEBV.CALL) return false;                                     // 14: a voice line or a peeked word still sounds (SPEC-HEB 5.3)
   if (!early && G.wt < RAD.next) return false;                                          // 12: due
   if (!early && radioOverdue()) return true;                                                      // forced: 10, 11 skipped
   if (IN.drag || IN.sp || IN.f || G.aim || G.place || G.sel) return false;              // 10
@@ -2945,6 +3283,7 @@ function radioFrame(now) {
   const d = RAD.lastNow == null ? 0 : Math.min(RC.FRAME_MAX, Math.max(0, now - RAD.lastNow));
   RAD.lastNow = now; RAD.clock += d;
   if (G && !G.paused && !G.hold && !document.hidden) RAD.quiet += d;
+  hebVoFrame();   // a voice line that waits for its moment (SPEC-HEB 5.3)
   if (RAD.call) { const c = RAD.call; if (c.ord) hqFrame(c); radioTick(c); if (RAD) funReady(); return; }   /* HB H16: the points follow the canvas, the held duck */
   // SPEC 2.15: lesson 10 never waits for a call that cannot come (the radio idle or off, or the last few enemies)
   if (G && radioLesson() && (!RAD.live || radioLastFew())) { tutNext(); return; }
@@ -2969,20 +3308,20 @@ function radioTick(c) {
   if (c.closeAt != null && RAD.clock >= c.closeAt) {
     c.closeAt = null;
     if (c.next === 'card') { if (c.ord) hqCard(c); else radioCard(c); }   /* HB H16 */
-    else if (c.next === 'away') { radioFinish(c); if (G) openPause(R_AWAY); }   // SPEC 2.10: no card, the pause box
+    else if (c.next === 'away') { radioFinish(c); if (G) openPause(hebHG('paused', R_AWAY, null, {a: 1})); }   // SPEC 2.10: no card, the pause box
     else radioFinish(c);
     return;
   }
   if (c.phase === 'card') { const b = $('radio') && $('radio').querySelector('.rgbar i'); if (b) b.style.width = radioPct((c.cardEnd - RAD.clock) / (c.cardMs || RC.CARD_MS)); }   /* HB H16: an order's own card length */
 }
 const radioPct = f => (100 * Math.max(0, Math.min(1, f))).toFixed(2) + '%';
-// The deadline of an unanswered call on the radio clock (SPEC 2.7): hear and pic 8 s after the clip ends, read and say
-// 10 s after the answers go live; each replay adds its clip's ms; never more than CAP_MS after opening. The first call
+// The deadline of an unanswered call on the radio clock (SPEC 2.7): hear and pic 8 s after the clip ends, hheb 10 s; read and say
+// 10 s after the answers go live, heb 12 s; each replay adds its clip's ms; never more than CAP_MS after opening. The first call
 // ever has none (null).
 function radioDeadline(c) {
   if (c.ord) return hqDeadline(c);   /* HB H16 (SPEC-FUN 2.8) */
   if (c.intro) return null;
-  const base = c.clipEnd != null ? c.clipEnd + RC.HEAR_MS : c.live + RC.READ_MS;
+  const base = c.clipEnd != null ? c.clipEnd + (c.kind === 'hheb' ? RC.HHEB_MS : RC.HEAR_MS) : c.live + (c.kind === 'heb' ? RC.HEB_MS : RC.READ_MS);
   return Math.min(c.t0 + RC.CAP_MS, base + c.rep);
 }
 // Each frame of an unanswered call: time's up at the deadline; a tick at 2 s and at 1 s left; the bar drains to the
@@ -3016,18 +3355,27 @@ function radioPick() {
   RAD.live = false;                                                                                     // 6. idle
   return null;
 }
-// Which kinds, as an ordered fallback list for API.ask (SPEC 2.5). RAD.alt flips on every tier-5 first ask and recycle.
+// Which kinds, as an ordered fallback list for API.ask (SPEC 2.5, with SPEC-HEB 6.5's table: a new or weak word is met by its
+// meaning, a word that was right or is known is read in Hebrew letters). RAD.alt flips on every tier-5 first ask and recycle.
 function kindsFor(it, stage) {
+  const l = kindsOf(it, stage);
+  return API && API.sayHe ? l : [...new Set(l.filter(k => k !== 'heb' && k !== 'hheb').concat('read'))];   // an app page from before the two Hebrew kinds does not know them
+}
+function kindsOf(it, stage) {
   if (RAD.intro) return ['read'];
-  const S = !!it.snd && !RAD.voiceDead, hr = S ? ['hear', 'read'] : ['read'];
-  const alt = () => { RAD.alt ^= 1; return RAD.alt ? ['say', 'read'] : S ? ['hear', 'read'] : ['read', 'say']; };
-  if (stage === 'first') return it.tier <= 3 ? (S ? (it.pic ? ['pic', 'hear', 'read'] : ['hear', 'read']) : ['read']) : it.tier === 4 ? hr : alt();
-  if (stage === 're1') { const k = it.lastKind; if (k === 'mark') return S ? ['pic', 'read'] : ['read'];   /* HB H16 (SPEC-FUN 2.11) */
-    return !k || k === 'read' || ((k === 'hear' || k === 'pic') && !S) ? ['read'] : [k, 'read']; }
-  if (stage === 're2') return it.pic && S && it.lastKind !== 'pic' ? ['pic', 'read'] : ['read'];
-  if (stage === 'confirm') return it.lastKind === 'say' ? hr : ['say', 'read'];
+  const S = !!it.snd && !RAD.voiceDead, k = it.lastKind, hr = S ? ['hear', 'read'] : ['read'];
+  const alt = () => { RAD.alt ^= 1; return RAD.alt ? ['heb', 'say', 'read'] : S ? ['hheb', 'hear', 'read'] : ['read', 'heb']; };
+  if (stage === 'first') return it.tier <= 3 ? (S ? (it.pic ? ['pic', 'hear', 'read'] : ['hear', 'read']) : ['read'])
+    : it.tier === 4 ? (S ? ['hheb', 'hear', 'read'] : ['heb', 'read']) : alt();
+  if (stage === 're1') { if (k === 'mark') return S ? ['pic', 'read'] : ['read'];   /* HB H16 (SPEC-FUN 2.11) */
+    if (k === 'hheb') return hr;                                                   // after a miss the same word comes back easier: with English answers
+    return !k || k === 'read' || k === 'heb' || (rVoice(k) && !S) ? ['read'] : [k, 'read']; }
+  if (stage === 're2') return it.pic && S && k !== 'pic' ? ['pic', 'read'] : ['read'];
+  if (stage === 'confirm') return k === 'mark' ? ['say', 'read'] : k === 'hear' || k === 'pic' || k === 'read' ? ['heb', 'say', 'read'] : hr;
   return alt();   // recycle
 }
+// Does a read call show how the word is said? Yes for a new or weak word and after a miss; a stronger word is read from its letters (SPEC-HEB 6.6).
+const trShown = (it, stage) => RAD.intro || stage === 're1' || stage === 're2' || it.tier <= 3;
 
 // Opening a call (SPEC 2.3), in one frame. forced: the call is overdue (2.2).
 function radioOpen(forced) {
@@ -3039,15 +3387,17 @@ function radioOpen(forced) {
     if (!q) { p.it.gone = true; continue; }                                      // dropped for this mission: pick again
     RAD.n++;                                                                     // 3. commit
     const prio = !!FUNS && RAD.n === FUNS.prioN && !RAD.intro; if (FUNS && RAD.n === FUNS.prioN && RAD.intro) FUNS.prioN++;   /* HB H16: the priority call (SPEC-FUN 6.2) */
-    const t0 = RAD.clock, clip = q.kind !== 'say', ms = q.ms > 0 ? q.ms : RC.MS_FALLBACK;
+    const t0 = RAD.clock, clip = !rAfter(q.kind), ms = q.ms > 0 ? q.ms : RC.MS_FALLBACK;
     const c = RAD.call = {it: p.it, kinds: p.kinds, must: p.must, q, kind: q.kind, n: RAD.n, cid: ++RAD.cidSeq, t0, live: t0 + RC.SLIDE_MS,
       saySeq: 0, answered: false, outcome: null, pick: null, dead: false, intro: RAD.intro, forced: !!forced,
-      clipAt: clip ? RC.SQUELCH_MS : null, clipEnd: q.kind === 'hear' || q.kind === 'pic' ? t0 + RC.SQUELCH_MS + ms : null, lastRep: -1e9,
+      clipAt: clip ? RC.SQUELCH_MS : null, clipEnd: rVoice(q.kind) ? t0 + RC.SQUELCH_MS + ms : null, lastRep: -1e9,
       curEnd: null, rep: 0, tk: 0, phase: 'ask', closeAt: null, next: null, cardEnd: null, prio};
     G.hold = true; simAcc = 0;
     if (forced) { IN.drag = IN.sp = IN.f = null; G.aim = G.place = G.sel = null; hideGhost(); slowWhileAiming(false); }
     const v = $('rveil'); if (v) v.hidden = false;
     const tr = $('tray'); if (tr) tr.classList.add('rad');
+    radioHush(q.he);
+    if (clip) RAD.sayEnd = Math.max(RAD.sayEnd, t0 + RC.SQUELCH_MS + ms);
     sfx('squelch');                                                              // 4. squelch
     duck(clip ? ms : 0, RC.SQUELCH_MS);                                          // 5. the duck starts with the call
     RAD.next = G.wt + RC.EVERY;                                                  // 6.
@@ -3076,13 +3426,13 @@ function radioFit(p, q) {
   return null;
 }
 // Which rendered answers overflow (SPEC 3.4 step 1): the button scrolls (height or width), or its label, or the word
-// under a picture, takes more than 2 lines (the inner box's height over 2.4 x its font size). Overflowing ones get sm and are measured again. Returns
+// under a picture, takes more than 2 lines (counted with the line's own height: a Hebrew line is taller for its size). Overflowing ones get sm and are measured again. Returns
 // null when every answer fits, else {right: the right answer still overflows, ids: the distractors that still do}.
 function radioOverflow(q) {
   const pn = $('radio'); if (!pn) return null;
   const over = b => {
     return b.scrollHeight > b.clientHeight + 1 || b.scrollWidth > b.clientWidth + 1 ||
-      [...b.children].some(s => s.offsetHeight > 2.4 * (parseFloat(getComputedStyle(s).fontSize) || 15));
+      [...b.children].some(s => { const y = getComputedStyle(s); return Math.round(s.offsetHeight / (parseFloat(y.lineHeight) || 1.2 * (parseFloat(y.fontSize) || 15))) > 2; });
   };
   const bs = [...pn.querySelectorAll('.rb')];
   let out = bs.filter(over);
@@ -3099,16 +3449,18 @@ function radioRender(p, q) {
   if (!pn || !q || !Array.isArray(q.opts) || q.opts.length !== 3) return false;
   const k = q.kind, he = '<div class="rhe" dir="rtl" lang="he">' + esc(q.he) + '</div>';
   let head;
-  if (k === 'read') head = he + '<div class="rtr">' + esc(q.tr) + '</div>';
-  else if (k === 'say') head = '<div>' + R_HEAD.say + '</div><div class="rmean">' + (q.emoji ? esc(q.emoji) + ' ' : '') + esc(q.mean) + '</div>';
-  else head = R_HEAD[k] || '';
+  const hd = R_HEAD[k], hw = k === 'heb' || k === 'hheb';   // hw: the answers are Hebrew words
+  if (k === 'read') head = he + (trShown(p.it, p.it.stage) ? '<div class="rtr">' + esc(q.tr) + '</div>' : '');
+  else if (k === 'say') head = '<div>' + hebJ(hd[0], hebH(hd[0]) + '?', hd[1]) + hebG(hd[0], hd[1], {i: 1}) + '</div>';
+  else head = !hd ? '' : hw && k === 'heb' ? '<div>' + hebHG(hd[0], hd[1], null, {i: 1}) + '</div>' : hebHG(hd[0], hd[1]);
+  if (rAfter(k)) head += '<div class="rmean">' + (q.emoji ? esc(q.emoji) + ' ' : '') + esc(q.mean) + '</div>';
   pn.setAttribute('role', 'dialog'); pn.setAttribute('aria-label', 'Radio call'); pn.dataset.w = p.it.id;
   const prio = !RAD.intro && !!FUNS && RAD.n + 1 === FUNS.prioN;   /* HB H16: the call about to open is the priority call */
   pn.classList.remove('hqc'); pn.style.maxHeight = '';
-  pn.innerHTML = (RAD.intro ? '<p class="rintro">' + esc(R_INTRO) + '</p>' : prio ? '<p class="rintro">' + esc(FUN_TXT.PRIO) + '</p>' : '') +
-    '<div class="rh"><div class="rq">' + head + '</div><button class="ib" id="rrep" aria-label="Hear it again"' + (k === 'say' ? ' hidden' : '') + '>' + R_REP + '</button></div>' +
+  pn.innerHTML = (RAD.intro ? '<p class="rintro">\ud83d\udcfb ' + hebHG('rcall', R_INTRO, null, {i: 1, a: 1}) + '</p>' : prio ? '<p class="rintro">\u26a1 ' + hebHG('prio', FUN_TXT.PRIO, null, {i: 1}) + '</p>' : '') +
+    '<div class="rh"><div class="rq">' + head + '</div><button class="ib" id="rrep" aria-label="Hear it again"' + (rAfter(k) ? ' hidden' : '') + '>' + R_REP + '</button></div>' +
     '<div class="rt">' + (RAD.intro ? '' : '<div class="rbar"><i style="width:100%"></i></div>') + '</div>' +
-    '<div class="ra">' + q.opts.map((o, i) => '<button class="rb' + (k === 'pic' ? ' em' : '') + '" data-i="' + i + '" data-id="' + esc(o.id) + '"><span>' + esc(o.label) + '</span>' + (o.word ? '<small>' + esc(o.word) + '</small>' : '') + '</button>').join('') + '</div>';   // word: the English under a picture
+    '<div class="ra">' + q.opts.map((o, i) => '<button class="rb' + (k === 'pic' ? ' em' : hw ? ' hw' : '') + '"' + (hw ? ' lang="he" dir="rtl"' : '') + ' data-i="' + i + '" data-id="' + esc(o.id) + '"><span>' + esc(o.label) + '</span>' + (o.word ? '<small>' + esc(o.word) + '</small>' : '') + '</button>').join('') + '</div>';   // word: the English under a picture
   pn.hidden = false;
   pn.querySelectorAll('.rb').forEach((b, i) => { b.onclick = () => radioAnswer(i); });
   const rep = $('rrep'); if (rep) rep.onclick = () => radioReplay();
@@ -3122,7 +3474,8 @@ function radioSay(c, slow, watch) {
   if (!API) return null;
   const r = API.say(c.q.id, !!slow) || {}, tok = {mid: MID, cid: c.cid, seq: ++c.saySeq};
   if (watch && r.done && typeof r.done.then === 'function') r.done.then(v => radioDone(tok, v), () => radioDone(tok, false));
-  return {ms: r.ms > 0 ? r.ms : RC.MS_FALLBACK, studio: r.studio === true};
+  const ms = r.ms > 0 ? r.ms : RC.MS_FALLBACK; RAD.sayEnd = Math.max(RAD.sayEnd, RAD.clock + ms);
+  return {ms, studio: r.studio === true};
 }
 // A clip's result. A late one (another call, a closed call, an unmounted battle, a newer clip) is ignored.
 function radioDone(tok, v) {
@@ -3143,34 +3496,34 @@ function radioClip(c) {
   if (r.ms !== (c.q.ms > 0 ? c.q.ms : RC.MS_FALLBACK)) duck(r.ms, 0);
   if (c.clipEnd != null) c.clipEnd = Math.max(c.clipEnd, RAD.clock + r.ms);
   c.curEnd = RAD.clock + r.ms;
-  if (!r.studio && (c.kind === 'hear' || c.kind === 'pic')) radioDead(c);   // SPEC 2.11: decided at once
+  if (!r.studio && rVoice(c.kind)) radioDead(c);   // SPEC 2.11: decided at once
 }
 // The replay button (44 x 44, "Hear it again"): a second tap within SLOW_TAP_MS plays slow. API.say runs inside the
-// click, before anything else (F6). Hidden on a say call until it is answered.
+// click, before anything else (F6). Hidden on a say or heb call until it is answered.
 function radioReplay() {
   const c = RAD && RAD.call; if (!c || !G) return;
-  if (c.kind === 'say' && !c.answered) return;
+  if (rAfter(c.kind) && !c.answered) return;
   const slow = RAD.clock - c.lastRep < RC.SLOW_TAP_MS; c.lastRep = RAD.clock;
-  const watch = !c.answered && c.kind !== 'say', r = radioSay(c, slow, watch); if (!r) return;
+  const watch = !c.answered && !rAfter(c.kind), r = radioSay(c, slow, watch); if (!r) return;
   duck(r.ms, 0);                                                                 // a new clip re-runs the duck
   if (!c.answered) { c.rep += r.ms; c.curEnd = RAD.clock + r.ms; }             // SPEC 2.7: a replay adds its ms (capped)
-  if (watch && !r.studio && (c.kind === 'hear' || c.kind === 'pic')) radioDead(c);
+  if (watch && !r.studio && rVoice(c.kind)) radioDead(c);
 }
-// A dead voice (SPEC 2.11): the rest of this mission uses read and say only. On a read call that is all. An unanswered
+// A dead voice (SPEC 2.11): the rest of this mission uses read, say and heb only. On a read call that is all. An unanswered
 // hear or pic call shows the word instead ("No sound right now. Here is the word.", the Hebrew, "tr \u00b7 meaning", Got
 // it) and closes after DEAD_MS: no right, no miss, no pay, not counted in "Radio: r of a", not an ask (the word keeps
 // its stage and may come back in a text kind), and neither the 3-in-a-row nor the away counter changes.
 function radioDead(c) {
   RAD.voiceDead = true;
-  if (!c || RAD.call !== c || c.answered || (c.kind !== 'hear' && c.kind !== 'pic')) return;
+  if (!c || RAD.call !== c || c.answered || !rVoice(c.kind)) return;
   c.answered = true; c.dead = true; c.outcome = null; c.phase = 'card';
   c.cardEnd = RAD.clock + RC.DEAD_MS; c.closeAt = c.cardEnd; c.next = 'close';
   unduck();
   const pn = $('radio'); if (!pn) return;
   const q = c.q;
-  pn.innerHTML = '<div class="rcard rdead"><p class="rs" role="status">' + esc(R_DEAD) + '</p>' +
+  pn.innerHTML = '<div class="rcard rdead"><p class="rs" role="status">' + hebHG('nosound', R_DEAD) + '</p>' +
     '<div class="rh"><div class="rq"><div class="rhe" dir="rtl" lang="he">' + esc(q.he) + '</div></div></div>' +
-    '<p class="rtm">' + esc(q.tr) + ' \u00b7 ' + esc(q.mean) + '</p><button class="go" id="rgot">Got it</button></div>';
+    '<p class="rtm">' + esc(q.tr) + ' \u00b7 ' + esc(q.mean) + '</p><button class="go" id="rgot">' + radioGotTxt() + '</button></div>';
   const got = $('rgot'); if (got) got.onclick = () => radioGotIt();
 }
 
@@ -3184,7 +3537,7 @@ function radioAnswer(i) {
   const o = c.q.opts[i]; if (!o) return false;
   if (c.ord) return hqAnswer(c, i, o);   /* HB H16: an order's point (SPEC-FUN 2.9) */
   // F6: the say clip is the first thing the click does (API.say plays on the shared studio element, no await before)
-  const r = o.right && c.kind === 'say' ? radioSay(c, false, false) : null;
+  const r = o.right && rAfter(c.kind) ? radioSay(c, false, false) : null;
   c.answered = true; c.phase = 'flash'; RAD.asked++; RAD.ups = 0;
   if (o.right) {
     c.outcome = 'right'; RAD.right++;
@@ -3196,17 +3549,18 @@ function radioAnswer(i) {
     if (funCombo(true)) sooner = true;                                            // C15 as the combo (SPEC-FUN 4) HB H16
     funBar(c.prio);                                                               // the HQ meter (SPEC-FUN 2.1) HB H16
     radioMark(c, i);
-    if (c.kind === 'hear' || c.kind === 'pic') { const rq = radioEl('.rq'); if (rq) rq.innerHTML = radioHe(c.q); }   // the word revealed
+    radioShow(c, true);                                                           // the word revealed
     if (r) { const rep = $('rrep'); if (rep) rep.hidden = false; duck(r.ms, 0); }
-    radioStatus((full ? 'Copy that. Supply full' : FUN_TXT.PAY.replace('{n}', pay)) + (sooner ? ' \u00b7 Specials sooner' : ''));
+    const e = (full ? 'Copy that. Supply full' : FUN_TXT.PAY.replace('{n}', pay)) + (sooner ? ' \u00b7 Specials sooner' : ''), ks = 'copy ' + (full ? 'supfull' : 'supply') + (sooner ? ' sooner' : '');
+    radioStatus(hebJ(ks, hebH('copy') + '. ' + (full ? hebH('supfull') : '<bdi>+' + pay + '</bdi> ' + hebH('supply')) + (sooner ? ' \u00b7 ' + hebH('sooner') : ''), e) + hebG(ks, e, {i: 1}));
     sfx('coin');
     c.closeAt = RAD.clock + (r ? Math.min(RC.RIGHT_MAX, Math.max(RC.RIGHT_MIN, r.ms + 300)) : RC.FLASH_MS); c.next = 'close';
     if (API) API.right(c.cid, c.it.id);
   } else {
     c.outcome = 'wrong'; c.pick = o.id;
     funCombo(false); radioMissed(c);   /* HB H16 */
-    radioMark(c, i);
-    radioStatus('Not quite.');
+    radioMark(c, i); radioShow(c, false);
+    radioNotQuite();
     c.closeAt = RAD.clock + RC.FLASH_MS; c.next = 'card';
     if (API) API.miss(c.cid, c.it.id);
   }
@@ -3221,8 +3575,8 @@ function radioTimeUp(c) {
   c.answered = true; c.phase = 'flash'; c.outcome = 'time'; c.pick = null;
   RAD.asked++; RAD.ups++;
   funCombo(false); radioMissed(c);   /* HB H16 */
-  if (c.ord) { FUNS.ordMiss++; FUNS.lastType = c.ord.type; hqMark(c, -1); } else radioMark(c, -1);
-  radioStatus('Time\'s up.');
+  if (c.ord) { FUNS.ordMiss++; FUNS.lastType = c.ord.type; hqMark(c, -1); } else { radioMark(c, -1); radioShow(c, false); }
+  radioStatus(hebHG('timeup', 'Time\'s up.', null, {i: 1}));
   c.closeAt = RAD.clock + RC.FLASH_MS; c.next = RAD.ups >= 2 ? 'away' : 'card';
   if (API) API.miss(c.cid, c.it.id);
 }
@@ -3237,11 +3591,12 @@ function radioCard(c) {
     '<button class="ib" id="rrep" aria-label="Hear it again">' + R_REP + '</button></div>' +
     '<p class="rtm">' + esc(q.tr) + ' \u00b7 ' + esc(q.mean) + '</p>' +
     (hook.length ? '<p class="rhook">' + hook.map(h => '<span' + (h.hot ? ' class="hot"' : '') + '>' + esc(h.t) + '</span>').join('') + '</p>' : '') +
-    '<button class="go" id="rgot">Got it</button><div class="rgbar"><i style="width:100%"></i></div></div>';
+    '<button class="go" id="rgot">' + radioGotTxt() + '</button><div class="rgbar"><i style="width:100%"></i></div></div>';
   const rep = $('rrep'); if (rep) rep.onclick = () => radioReplay();
   const got = $('rgot'); if (got) got.onclick = () => radioGotIt();
   const r = radioSay(c, false, false); if (r) duck(r.ms, 0);
 }
+const radioGotTxt = () => hebHG('gotit', 'Got it', null, {i: 1});
 function radioGotIt() { const c = RAD && RAD.call; if (c && c.phase === 'card') radioFinish(c); }
 // Each charging special (cd > 0) gets cd -= n, min 0; at 0 it is ready (SPEC 2.14). True when one changed.
 function radioBoost(n) {
@@ -3258,8 +3613,23 @@ function radioMissed(c) {
 }
 const radioEl = sel => { const p = $('radio'); return p ? p.querySelector(sel) : null; };
 const radioHe = q => '<div class="rhe" dir="rtl" lang="he">' + esc(q.he) + '</div><div class="rtr">' + esc(q.tr) + '</div>';
-// The status line replaces the bar (SPEC 3.1: bar | status).
-function radioStatus(s) { const t = radioEl('.rt'); if (t) t.innerHTML = '<span class="rs" role="status">' + esc(s) + '</span>'; }
+// An answered call shows what its question hid: the Hebrew word and how it is said. hheb has the word on its buttons, so its head gets
+// "tr \u00b7 meaning". After a miss only a read call's missing line comes (SPEC-HEB 6.6, 6.7): the memory card follows and shows it all.
+function radioShow(c, right) {
+  const rq = radioEl('.rq'); if (!rq) return;
+  if (right && (c.kind === 'hear' || c.kind === 'pic')) rq.innerHTML = radioHe(c.q);
+  else if (right && c.kind === 'hheb') rq.innerHTML = '<div class="rmean">' + esc(c.q.tr) + ' \u00b7 ' + esc(c.q.mean) + '</div>';
+  else if ((c.kind === 'read' || (right && c.kind === 'heb')) && !rq.querySelector('.rtr')) rq.insertAdjacentHTML('beforeend', '<div class="rtr">' + esc(c.q.tr) + '</div>');
+}
+// The status line replaces the bar (SPEC 3.1: bar | status). h is ready HTML: the Hebrew, then its small English on the same line, which goes where the two do not fit.
+function radioStatus(h) {
+  const t = radioEl('.rt'); if (!t) return;
+  t.innerHTML = '<span class="rs" role="status">' + h + '</span>';
+  const s = t.firstChild; if (s.scrollWidth > s.clientWidth + 1) s.classList.add('nogl');
+}
+const radioNotQuite = () => radioStatus(hebHG('notquite', 'Not quite.', null, {i: 1}));
+// While a call is open the small English outside the panel is hidden, an open word bubble goes, and the asked word shows nowhere else (SPEC-HEB 6.8).
+function radioHush(he) { hebPeekClose(); hebAsk(he); const a = $('app'); if (a) a.classList.add('hcall'); }
 // The right option green; the tapped wrong one (i >= 0) red.
 function radioMark(c, i) {
   const p = $('radio'); if (!p) return;
@@ -3273,7 +3643,7 @@ function radioFinish(c) {
   if (!RAD || !c) return;
   if (RAD.call === c) RAD.call = null;
   if (c.ord) { hqClear(); hqLand(c); if (c.ord.first && c.outcome && API) API.btPut({tut: {order: 1}}); }   /* HB H16: the order's close and landing (SPEC-FUN 2.8, 2.9) */
-  radioHide(); unduck(); RAD.quiet = 0;
+  radioHide(); unduck(); RAD.quiet = 0; RAD.closedAt = RAD.clock;
   if (G) G.hold = false;
   RAD.lastId = c.it.id;
   if (!c.dead && c.outcome) radioAfter(c.it, c.kind, c.outcome, c.pick);
@@ -3288,6 +3658,7 @@ function radioHide() {
   if (p) { p.hidden = true; p.innerHTML = ''; delete p.dataset.w; }
   if (v) v.hidden = true;
   if (t) t.classList.remove('rad');
+  const a = $('app'); if (a) { a.classList.remove('hcall'); hebAskEnd(); }   // radioHush
   if (p) { p.classList.remove('hqc'); p.style.maxHeight = ''; }   /* HB H16 */
 }
 // SPEC 2.12. The voice stops for an answered call too (X78): on the card of a missed order HQ's word began after the page was hidden.
@@ -3302,7 +3673,7 @@ function radioCancel() {
       if (c.ord) { RAD.front.order = true; if (FUNS) FUNS.bars = FUNS.fill; hqClear(); }   /* HB H16 (SPEC-FUN 2.11) */
       if (G) RAD.next = G.wt;
     } else radioFinish(c);
-    radioHide(); unduck(); RAD.quiet = 0;
+    radioHide(); unduck(); RAD.quiet = 0; RAD.closedAt = RAD.sayEnd = RAD.clock;   // the voice was stopped above
   }
   if (G) G.hold = false;
 }
@@ -3340,20 +3711,21 @@ function unduck() {
   MG.gain.cancelScheduledValues(t); MG.gain.setValueAtTime(MG.gain.value, t); MG.gain.setTargetAtTime(RC.BACK, t, RC.BACK_TC);
 }
 // ---------- the briefing and the result (SPEC 1.5, 6.4) ----------
-// The briefing's radio block, right after the commander (50-screens.js, H7). BR = API.deck(), read once per briefing.
+// The briefing's radio block, right after the commander (50-screens.js, H7). BR = API.deck({gw}), read once per briefing.
 // One line (first match), then at most one offer: a full-width .ghost button (#bcheck or #blearn) and a small line.
 function radioBriefHtml(BR) {
   if (!BR || typeof BR !== 'object') return '';
   const b = API ? API.bt() : null, met = !!(b && b.tut && b.tut.radio), num = v => Math.max(0, Math.floor(+v) || 0);
   const m = Array.isArray(BR.items) ? BR.items.length : 0, k = num(BR.fresh), f = num(BR.fix);
-  let line;
-  if (!BR.quiet) line = !met ? R_TESTS : '\ud83d\udcfb The radio will ask about ' + m + ' of your words.' +
-    (k === 1 ? ' 1 is new today.' : k ? ' ' + k + ' are new today.' : '') + (f ? ' ' + f + ' you missed lately.' : '');
-  else line = num(BR.due) > 0 ? '\ud83d\udcfb Radio is quiet: your words are due for a check.' : '\ud83d\udcfb Radio is quiet today.';
-  let h = '<div class="rbrief"><p class="sub small">' + esc(line) + '</p>';
-  if (BR.offer === 'check') h += '<button class="ghost" id="bcheck">Check my words first</button><p class="sub small">Then they come back on the radio.</p>';
+  let line; const under = (k, en) => { const g = hebG(k, en); return g ? '<p class="sub small">' + g + '</p>' : ''; };   // what follows the offer: small English alone, it fades with the button's
+  if (!BR.quiet) line = !met ? hebHG('rtests', R_TESTS) : hebHG('rwords', 'The radio will ask about ' + m + ' of your words.' +
+    (k === 1 ? ' 1 is new today.' : k ? ' ' + k + ' are new today.' : '') + (f ? ' ' + f + ' you missed lately.' : ''), m);
+  else line = hebHG('rquiet', num(BR.due) > 0 ? 'Radio is quiet: your words are due for a check.' : 'Radio is quiet today.');
+  let h = '<div class="rbrief"><p class="sub small">\ud83d\udcfb ' + line + '</p>';
+  if (BR.offer === 'check') h += '<button class="ghost" id="bcheck">' + hebHG('check', 'Check my words first') + '</button>' + under('check', 'Then they come back on the radio.');
   else if (BR.offer === 'learn' && num(BR.pair) >= 1)
-    h += '<button class="ghost" id="blearn">' + (num(BR.pair) === 1 ? 'Learn today\'s word first' : 'Learn today\'s 2 words first') + '</button><p class="sub small">5 minutes. Then they join the radio.</p>';
+    h += '<button class="ghost" id="blearn">' + (num(BR.pair) === 1 ? hebHG('learn1', 'Learn today\'s word first') : hebHG('learn2', 'Learn today\'s 2 words first')) + '</button>' +
+      under(num(BR.pair) === 1 ? 'learn1' : 'learn2', num(BR.pair) === 1 ? '5 minutes. Then it joins the radio.' : '5 minutes. Then they join the radio.');
   return h + '</div>';
 }
 // The result's radio block, before its buttons (showResult, H7). Banks this battle's stars first (API.bank, SPEC 6.3).
@@ -3364,24 +3736,25 @@ function radioBriefHtml(BR) {
 function radioResult() {
   if (!RAD) return '';
   const z = API ? API.bank() : null, bk = z && typeof z === 'object' ? z : {};
-  const L = [];
-  if (RAD.asked > 0) L.push('\ud83d\udcfb Radio: ' + RAD.right + ' of ' + RAD.asked + ' right');
-  else if (RAD.quietDue) L.push('\ud83d\udcfb Radio was quiet: your words were due for a check.');
-  const F = G && G.fun, H = [];   /* HB H16: medal, rules, rank (SPEC-FUN 1.5); these hold HTML of their own */
+  const L = [], say = (sign, ks, he, en, o) => L.push((sign ? sign + ' ' : '') + hebJ(ks, he, en) + hebG(ks, en, o));   // one line: its sign, the Hebrew, the small English
+  if (RAD.asked > 0) say('\ud83d\udcfb', 'radio', hebH('radio') + ': <bdi>' + RAD.right + '/' + RAD.asked + '</bdi>', 'Radio: ' + RAD.right + ' of ' + RAD.asked + ' right');
+  else if (RAD.quietDue) say('\ud83d\udcfb', 'rquiet', hebH('rquiet'), 'Radio was quiet: your words were due for a check.');
+  const F = G && G.fun;   /* HB H16: medal, rules, rank (SPEC-FUN 1.5) */
   if (F) {
-    if (F.m) L.push(FUN_TXT.MEDAL[F.m] + (F.best ? FUN_TXT.NEW_BEST : '')); else if (F.hint) L.push(FUN_TXT.HINT);
-    if (F.first) L.push(FUN_TXT.RULES);
-    if (F.up >= 1) H.push(L.length);
+    if (F.m) { const k = FUN_TXT.MEDAL_K[F.m]; say(FUN_TXT.PIP[F.m], k + (F.best ? ' newbest' : ''), hebH(k) + (F.best ? ' \u00b7 ' + hebH('newbest') : ''), FUN_TXT.MEDAL_ARIA[F.m] + (F.best ? FUN_TXT.NEW_BEST : '')); }
+    else if (F.hint) say('', 'medal', hebH('medal'), FUN_TXT.HINT);
+    if (F.first) say('', 'bronze silver gold', hebH('bronze') + ' <bdi>1/2</bdi> \u00b7 ' + hebH('silver') + ' <bdi>3/4</bdi> \u00b7 ' + hebH('gold') + ' <bdi>9/10</bdi>', FUN_TXT.RULES, {a: 1});
+    if (F.up >= 1) L.push(funRankLine('newrank', F.up));
   }
-  if (RAD.right > 0) L.push('\u2b50 +' + 3 * RAD.right + ' stars');
-  if (F && F.daily && F.daily.stars > 0) { L.push(FUN_TXT.DAILY_RES.replace('{s}', F.daily.stars)); if (F.daily.run >= 2) L.push(FUN_TXT.ROW.replace('{run}', F.daily.run)); }
-  if (bk.stamp) L.push('\u2705 Play stamp earned.');
-  for (const x of Array.isArray(bk.badges) ? bk.badges : []) if (x && x.name) L.push((x.e ? x.e + ' ' : '') + 'New badge: ' + x.name);
+  if (RAD.right > 0) say('\u2b50', 'stars', '<bdi>+' + 3 * RAD.right + '</bdi> ' + hebH('stars'), '+' + 3 * RAD.right + ' stars');
+  if (F && F.daily && F.daily.stars > 0) { say('\ud83d\udcc5', 'daily stars', hebH('daily') + ': <bdi>+' + F.daily.stars + '</bdi> ' + hebH('stars'), FUN_TXT.DAILY_RES.replace('{s}', F.daily.stars));
+    if (F.daily.run >= 2) say('', 'inarow', hebH('inarow') + ': <bdi>' + F.daily.run + '</bdi>', FUN_TXT.ROW.replace('{run}', F.daily.run)); }
+  if (bk.stamp) say('\u2705', 'stamp', hebH('stamp'), 'Play stamp earned.');
+  for (const x of Array.isArray(bk.badges) ? bk.badges : []) if (x && x.name) L.push(esc((x.e ? x.e + ' ' : '') + 'New badge: ' + x.name));   // the app's own badge, with its English name
   const ch = RAD.missed.slice(0, 3).map(id => [id, RAD.mq && RAD.mq[id]]).filter(x => x[1]);
   if (!L.length && !ch.length) return '';
-  let h = '<div class="rres">' + L.map((t, j) => (H.includes(j) ? '<p class="rline">' + funRankLine(FUN_TXT.RANK_UP, F.up) + '</p>' : '') + '<p class="rline">' + esc(t) + '</p>').join('') +
-    (H.includes(L.length) ? '<p class="rline">' + funRankLine(FUN_TXT.RANK_UP, F.up) + '</p>' : '');
-  if (ch.length) h += '<p class="rline">Practice these:</p><div class="rchips">' + ch.map(([id, w]) =>
+  let h = '<div class="rres">' + L.map(t => '<p class="rline">' + t + '</p>').join('');
+  if (ch.length) h += '<p class="rline">' + hebJ('practice', hebH('practice') + ':', 'Practice these:') + hebG('practice', 'Practice these:') + '</p><div class="rchips">' + ch.map(([id, w]) =>
     '<button class="rchip" data-id="' + esc(id) + '"><span class="rche" dir="rtl" lang="he">' + esc(w.he) + '</span><span class="rcm">' + esc(w.mean) + '</span><span class="rcs"><span aria-hidden="true">\ud83d\udd0a</span><small>hear</small></span></button>').join('') + '</div>';   // the speaker sign with its word under it, in the same chip (no sign stands alone)
   return h + '</div>';
 }
@@ -3551,6 +3924,7 @@ function orderOpen(early) {
   IN.drag = IN.sp = IN.f = null; G.aim = G.place = G.sel = null; hideGhost(); slowWhileAiming(false);   // the map is the order's now
   const v = $('rveil'); if (v) v.hidden = false;
   const tr = $('tray'); if (tr) tr.classList.add('rad');
+  radioHush(q.he);   /* HB L22 */
   FUNS.bars = 0; FUNS.ready = false; const st = $('stage'); if (st) st.classList.add('ord');
   if (RAD.n === FUNS.prioN) FUNS.prioN++;                                                      // 6.2: the next call takes it
   hqRender(c);
@@ -3570,17 +3944,18 @@ function radioPickMark() {
   if (rc.length) { rc[0].stage = 'recycle'; return mark(rc[0]); }
   return sched.length ? mark(sched[0]) : null;
 }
-const hqType = c => FUN_TXT.TYPE[c.ord.type] || '';
+const hqType = c => FUN_TXT.TYPE[c.ord.type] || '', hqTk = c => FUN_TXT.TYPE_K[c.ord.type] || 'hqorder';   // the kind of help: its English, its Hebrew's key
 // The order's panel (SPEC-FUN 2.9) and its 3 points (2.3). The panel has SPEC's rows: head with replay, bar, and one
 // line instead of the 3 answers. A text order's head is the word itself (2.10, hqText).
 function hqRender(c) {
   const pn = $('radio'), o = c.ord, q = c.q; if (!pn) return;
   pn.setAttribute('role', 'dialog'); pn.setAttribute('aria-label', 'Radio call'); pn.dataset.w = c.it.id;
   pn.classList.remove('hqc'); pn.style.maxHeight = '';
-  pn.innerHTML = '<div class="rh"><div class="rq">' + esc(FUN_TXT.HEAD.replace('{t}', hqType(c))) + '</div>' +
+  const hk = 'hqorder ' + hqTk(c), he = FUN_TXT.HEAD.replace('{t}', hqType(c));
+  pn.innerHTML = '<div class="rh"><div class="rq">' + hebJ(hk, hebH('hqorder') + ': ' + hebH(hqTk(c)), he) + hebG(hk, he) + '</div>' +
     '<button class="ib" id="rrep" aria-label="Hear it again">' + R_REP + '</button></div>' +
     '<div class="rt">' + (o.first ? '' : '<div class="rbar"><i style="width:100%"></i></div>') + '</div>' +
-    '<div class="ra"><p class="rord">' + esc(o.first ? FUN_TXT.FIRST_LINE : FUN_TXT.LINE) + '</p></div>';
+    '<div class="ra"><p class="rord">' + hebHG('ordline', o.first ? FUN_TXT.FIRST_LINE : FUN_TXT.LINE, null, {a: o.first}) + '</p></div>';   // the first order ever: its English never fades
   pn.hidden = false;
   const rep = $('rrep'); if (rep) rep.onclick = () => hqReplay();
   const mk = $('hqmk');
@@ -3598,7 +3973,8 @@ function hqTextHead(c) {
   const pn = $('radio'); if (!pn) return;
   const rq = pn.querySelector('.rq'); if (rq) rq.innerHTML = radioHe(c.q);
   const rep = $('rrep'); if (rep) rep.hidden = true;
-  const ln = pn.querySelector('.rord'); if (ln) ln.textContent = FUN_TXT.TEXT_LINE.replace('{t}', hqType(c));
+  const ln = pn.querySelector('.rord'), ks = 'hqorder ' + hqTk(c) + ' tappt', e = FUN_TXT.TEXT_LINE.replace('{t}', hqType(c));
+  if (ln) ln.innerHTML = hebJ(ks, hebH('hqorder') + ': ' + hebH(hqTk(c)) + ' \u00b7 ' + hebH('tappt'), e) + hebG(ks, e, {a: c.ord.first});
 }
 // Audio or text from the start (SPEC-FUN 2.10). An audio order plays HQ's line 150 ms after opening (radioTick); the
 // duck starts with the order and covers the whole estimated line.
@@ -3615,7 +3991,7 @@ function hqVoice(c) {
 function hqSay(c, slow) {
   if (!API || !API.hqSay) return null;
   const o = c.ord, h = API.hqSay(o.type, c.q.id, !!slow) || {}, tok = {mid: MID, cid: c.cid, seq: ++c.saySeq};
-  const ms = Number.isFinite(h.ms) && h.ms > 0 ? h.ms : 0;
+  const ms = Number.isFinite(h.ms) && h.ms > 0 ? h.ms : 0; RAD.sayEnd = Math.max(RAD.sayEnd, RAD.clock + ms);
   if (h.studio === true && h.done && typeof h.done.then === 'function') {
     o.live = true;
     const end = () => { if (RAD && RAD.call === c && c.saySeq === tok.seq) o.live = false; };
@@ -3623,6 +3999,12 @@ function hqSay(c, slow) {
     duck(ms, 0); o.duckEnd = RAD.clock + ms + RC.DUCK_PAD;
   }
   return {ms, studio: h.studio === true};
+}
+// The word alone (a text order's card), with its duck.
+function hqWord(c, slow) {
+  if (!API) return;
+  const r = API.say(c.q.id, slow) || {}, ms = r.ms > 0 ? r.ms : RC.MS_FALLBACK;
+  duck(ms, 0); RAD.sayEnd = Math.max(RAD.sayEnd, RAD.clock + ms);
 }
 function hqDone(tok, v) {
   if (!ROOT || tok.mid !== MID || !RAD || !RAD.call || RAD.call.cid !== tok.cid || tok.seq !== RAD.call.saySeq) return;
@@ -3656,7 +4038,7 @@ function hqDeadline(c) {
 function hqReplay() {
   const c = RAD && RAD.call; if (!c || !c.ord || !G) return;
   const slow = RAD.clock - c.lastRep < RC.SLOW_TAP_MS; c.lastRep = RAD.clock;
-  if (c.ord.text) { if (c.answered && API) { const r = API.say(c.q.id, slow) || {}; duck(r.ms > 0 ? r.ms : RC.MS_FALLBACK, 0); } return; }
+  if (c.ord.text) { if (c.answered) hqWord(c, slow); return; }
   const r = hqSay(c, slow); if (!r) return;
   if (!c.answered) { if (!r.studio) { hqToText(c); return; } c.rep += r.ms; }
 }
@@ -3738,14 +4120,15 @@ function hqAnswer(c, i, o) {
     const over = before + RAD.pay - SUP_MAX; if (over > 0) radioBoost(RC.OVER_CD * over);
     funCombo(true);
     hqMark(c, i);
-    radioStatus(FUN_TXT.OK.replace('{t}', hqType(c)));
+    const ks = 'copy ' + hqTk(c) + ' onway', e = FUN_TXT.OK.replace('{t}', hqType(c));
+    radioStatus(hebJ(ks, hebH('copy') + '. ' + hebH(hqTk(c)) + ' ' + hebH('onway'), e) + hebG(ks, e, {i: 1}));
     sfx('coin');
     if (API) API.right(c.cid, c.it.id);
   } else {
     c.outcome = 'wrong'; c.pick = o.id; FUNS.ordMiss++;
     funCombo(false); radioMissed(c);
     hqMark(c, i);
-    radioStatus('Not quite.');
+    radioNotQuite();
     if (API) API.miss(c.cid, c.it.id);
   }
   unduck();
@@ -3769,13 +4152,13 @@ function hqCard(c) {
     '<div class="rtr">' + esc((L.tr ? L.tr + ' ' : '') + q.tr) + '</div>' +
     '<p class="rtm"><b>' + esc(FUN_TXT.MEAN.replace('{t}', hqType(c)).replace('{m}', q.mean)) + '</b></p>' +
     (hook.length ? '<p class="rhook">' + hook.map(h => '<span' + (h.hot ? ' class="hot"' : '') + '>' + esc(h.t) + '</span>').join('') + '</p>' : '') +
-    (ok ? '' : '<p class="rnote">' + esc(c.outcome === 'wrong' ? FUN_TXT.HALF_TAP : FUN_TXT.HALF_TIME) + '</p>') +
-    '<button class="go" id="rgot">Got it</button><div class="rgbar"><i style="width:100%"></i></div></div>';
+    (ok ? '' : '<p class="rnote">' + hebHG('half', c.outcome === 'wrong' ? FUN_TXT.HALF_TAP : FUN_TXT.HALF_TIME, null, {i: 1}) + '</p>') +
+    '<button class="go" id="rgot">' + radioGotTxt() + '</button><div class="rgbar"><i style="width:100%"></i></div></div>';
   const rep = $('rrep'); if (rep) rep.onclick = () => hqReplay();
   const got = $('rgot'); if (got) got.onclick = () => radioGotIt();
   hqCardFit();
   if (!ok) {   // a miss plays HQ's whole line again (a text order: the word)
-    if (o.text) { if (API) { const r = API.say(q.id, false) || {}; duck(r.ms > 0 ? r.ms : RC.MS_FALLBACK, 0); } }
+    if (o.text) hqWord(c, false);
     else hqSay(c, false);
   }
 }
@@ -3851,7 +4234,7 @@ function funLand(t, p, full) {
     if (g.open) { closeGate(g); if (!full) g.hp = Math.round(g.max * FUN.HALF); }  // the TD's banner "Gate X fixed"
     else {
       const hp0 = g.hp; g.hp = full ? g.max : Math.max(g.hp, Math.round(g.max * FUN.HALF));
-      if (g.hp > hp0) { floater(g.x, g.y - 22, FUN_TXT.REPAIRED, '#8fc46a'); sfx('upg', g.x); dustHit(g.x, g.y - 6, true); }   // only when its health rose
+      if (g.hp > hp0) { floater(g.x, g.y - 22, HEB_T.fixedv[0], '#8fc46a'); sfx('upg', g.x); dustHit(g.x, g.y - 6, true); }   // only when its health rose
     }
   } else if (t === 'air') {                                                        // the TD's air strike, as 13-shots.js:142 makes it
     if (funNearHome(p.x, p.y, FUN.R.air + FUN.AIR_HOME)) return;                    // never within 50 of a home or a greenhouse, whoever asks (F8, X64)
@@ -3906,11 +4289,13 @@ function funFinish(r) {
 // warning clip (SPEC-FUN 8.2). It draws no random number. FUNS.warnEnd is on the radio clock (real time), so safe-moment
 // rule 13 (radioSafe, H16) keeps calls away until 300 ms after the clip, at 2x too (CR6).
 function funHeavyWarn(route) {
-  banner(FUN_TXT.HVY_BANNER, 'bad', 3);
+  banner(hebB('hvy', FUN_TXT.HVY_BANNER), 'bad', 3);
   const r = G.north && G.north[route];
   if (r) { const p = funMarkAt(r); G.warn.push({x: p.x, y: p.y, a: p.a, t: FUN.HVY.WARN, max: FUN.HVY.WARN, fun: 1}); }   // an arrow on its street, drawn by funMark (S31, X64)
   let ms = 0;
-  if (API && API.hqSay) { const h = API.hqSay('heavy', null, false); if (h && h.studio) { ms = Number.isFinite(h.ms) && h.ms > 0 ? h.ms : 0; duck(ms, 0); } }
+  if (API && API.hqSay && (!API.sayHe || hebVoOk(null, true))) {   // it never sounds over another line: then the banner and the arrow warn alone (SPEC-HEB 5.4; HB L22)
+    const h = API.hqSay('heavy', null, false); if (h && h.studio) { ms = Number.isFinite(h.ms) && h.ms > 0 ? h.ms : 0; duck(ms, 0); VO.end = Math.max(VO.end, RAD.clock + ms); RAD.sayEnd = Math.max(RAD.sayEnd, RAD.clock + ms); }
+  }
   if (FUNS) FUNS.warnEnd = RAD.clock + ms + FUN.HVY.GAP_MS;
   ev('hvywarn');
 }
@@ -3938,7 +4323,7 @@ function funHeavyDown(f, sup) {
   G.pts += g;
   if (g > 0) floater(G.base.x, G.base.y - 34, '+' + g, '#8fc46a');
   if (sup > 0) floater(f.x, f.y - 30, '+' + sup, AMBER);
-  banner(FUN_TXT.HVY_DOWN, 'good', 2.4);
+  banner(hebB('hvystop', FUN_TXT.HVY_DOWN), 'good', 2.4); hebVo('hvystop');
   ev('hvydown');
 }
 // S26, from drawFoe: the heavy vehicle's big health bar at world (x, y), k = hp / max (SPEC-FUN 8.3): a black backing
@@ -3982,17 +4367,18 @@ function hudMeter() {
   el.className = 'pw' + (on ? '' : ' off') + (full ? ' full' : '');
   el.setAttribute('aria-label', funMeterAria(b, n));
 }
-// S27, every frame from hudBattle: the "{n} right" chip #combo (H18), written only when the combo changed (SPEC-FUN 4).
+// S27, every frame from hudBattle: the chip #combo, "{n} in a row" in Hebrew (H18; the tip that comes with it says it in English), written only when the combo changed (SPEC-FUN 4).
 // Hidden below 2, where the combo does nothing (funComboOn) and on a result; .hot from 5; a bump each time it grows.
 // #combo is one element of body.html that outlives a battle, and buildHud empties HUD.last: the first frame of a
 // battle therefore always writes (HUD.last.combo is undefined), so a chip left by the battle before is hidden.
 function hudCombo() {
   const el = $('combo'); if (!el || !HUD.last) return;
+  const thru = G && (G.aim || G.place) ? 'none' : ''; if (HUD.last.comboP !== thru) { HUD.last.comboP = thru; el.style.pointerEvents = thru; }   // a tap on the chip says what it means (58-heb.js), but it is never in the way of a shot or a card
   const n = RAD && RAD.combo >= 2 && funComboOn() && !G.result ? RAD.combo : 0, was = HUD.last.combo;
   if (was === n) return;
   HUD.last.combo = n;
   el.hidden = !n; if (!n) { el.className = ''; return; }
-  el.innerHTML = esc(FUN_TXT.COMBO.replace('{n}', n)) + '<small>' + FUN_TXT.COMBO_WORD + '</small>';
+  el.innerHTML = hebJ('inarow', '<bdi>' + n + '</bdi> ' + hebH('inarow'), FUN_TXT.COMBO.replace('{n}', n));
   el.setAttribute('aria-label', FUN_TXT.COMBO_ARIA.replace('{n}', n));
   el.className = n >= FUN.X2_AT ? 'hot' : '';
   if (n > (was || 0)) { void el.offsetWidth; el.classList.add('bump'); }   // the class is taken off and put back across a layout, so the 160 ms bump runs again on every growth
@@ -4015,7 +4401,7 @@ function funDay() {
 // funStart), Rich supply needs the radio; else the briefing would promise something the battle does not have (SPEC-FUN 7.1, X74).
 function funModOk(m) {
   if (m !== 'hq3' && m !== 'pay3') return true;
-  const d = API ? API.deck() : null, its = !RADIO_OFF && d && typeof d === 'object' && Array.isArray(d.items) && !d.quiet ? d.items : [];
+  const d = API ? API.deck({gw: HEB_GW}) : null, its = !RADIO_OFF && d && typeof d === 'object' && Array.isArray(d.items) && !d.quiet ? d.items : [];
   return its.length >= 3 && (m === 'pay3' || !HQ_OFF && its.filter(x => x.mk).length >= 3);
 }
 function funDaily() {
@@ -4035,30 +4421,31 @@ function funDaily() {
 // The daily's own checkpoint (SAVE.dck) when it is for this day, mission and modifier, else null (SPEC-FUN 7.2).
 // o: {d, mod}, a briefing's dly or a battle's G.opt. It never reads the campaign's checkpoint, SAVE.ck.
 function funDck(mi, o) { const k = SAVE.dck; return k && o && k.d === o.d && k.m === mi && k.mod === o.mod ? k : null; }
-// Battle home, after SPEC's radio line: the two rank lines, or '' with no medal points (SPEC-FUN 1.2, 5.2). The
-// Hebrew is set in <bdi class="hqhe" dir="rtl"> with the app's Hebrew font.
-function funRankLine(tpl, j) {
-  const R = FUN_TXT.RANKS[j];
-  return esc(tpl).replace('{r}', esc(R[0])).replace('{he}', '<bdi class="hqhe" dir="rtl">' + esc(R[1]) + '</bdi>').replace('{tr}', esc(R[2]));
+// Battle home, after SPEC's radio line: the two rank lines, or '' with no medal points (SPEC-FUN 1.2, 5.2).
+// One rank line: k 'rank' (Battle home) or 'newrank' (the result), j the rank's place in FUN_TXT.RANKS.
+function funRankLine(k, j) {
+  const R = FUN_TXT.RANKS[j], r = 'r' + (j + 1), ks = k + ' ' + r, e = (k === 'rank' ? FUN_TXT.RANK : FUN_TXT.RANK_UP).replace('{r}', R[0]).replace('{tr}', R[2]);
+  return '\ud83c\udf96\ufe0f ' + hebJ(ks, hebH(k) + ': ' + hebH(r), e) + hebG(ks, e);
 }
 function funRankHtml() {
   const p = funPoints(), j = funRank(p);
   if (j < 0) return '';
-  const q = FUN.RANK[j + 1];
-  return '<p class="sub small">' + funRankLine(FUN_TXT.RANK, j) + '</p><p class="sub small">' +
-    esc((q ? FUN_TXT.POINTS : FUN_TXT.POINTS_TOP).replace('{p}', p).replace('{q}', q)) + '</p>';
+  const q = FUN.RANK[j + 1], ks = 'mdpts ' + (q ? 'nextrank' : 'toprank'), e = (q ? FUN_TXT.POINTS : FUN_TXT.POINTS_TOP).replace('{p}', p).replace('{q}', q);
+  return '<p class="sub small">' + funRankLine('rank', j) + '</p><p class="sub small">' +
+    hebJ(ks, hebH('mdpts') + ': <bdi>' + p + '/36</bdi> \u00b7 ' + (q ? hebH('nextrank') + ': <bdi>' + q + '</bdi>' : hebH('toprank')), e) + hebG(ks, e) + '</p>';
 }
 // Battle home, first in the list: the daily block button.dly#bdaily, or '' when funDaily() is null (SPEC-FUN 1.2).
 // Not a .mis and with no data-i: the TD's loop over .mis never binds it (CR2); openCamp sets its handler (S28).
 // <b> the name, <i> "+10 stars" or "Done", <span> "Mission {n}: {name} \u00b7 {modifier}" and, from 2 in a row, the run (X1).
-let FUN_DREW = '';   // the block as it was made last, for funWake
-function funDailyHtml() { return FUN_DREW = funBlock(funDaily()); }
+let FUN_DREW = '';   // what the block was made from last, for funWake (the data: its small English may be paler the next time)
+function funDailyHtml() { const c = funDaily(); FUN_DREW = JSON.stringify(c); return funBlock(c); }
 function funBlock(c) {
   if (!c) return '';
-  const T = FUN_TXT, line = T.DAILY_SPAN.replace('{n}', c.mi + 1).replace('{name}', MISSIONS[c.mi].name).replace('{mod}', T.MODS[c.mod][0]) +
-    (c.run >= 2 ? T.DAILY_RUN.replace('{run}', c.run) : '');
-  return '<button class="dly" id="bdaily"><b>' + esc(T.DAILY) + '</b><i>' + esc(c.done ? T.DAILY_DONE : T.DAILY_STARS.replace('{s}', c.stars)) + '</i>' +
-    '<span>' + esc(line) + '</span></button>';
+  const T = FUN_TXT, M = MISSIONS[c.mi], m = T.MODS[c.mod], run = c.run >= 2, s = T.DAILY_STARS.replace('{s}', c.stars), ks = 'mission_n ' + M.h + ' ' + m[2] + (run ? ' inarow' : '');
+  const e = T.DAILY_SPAN.replace('{n}', c.mi + 1).replace('{name}', hebEn(M)).replace('{mod}', m[0]) + (run ? T.DAILY_RUN.replace('{run}', c.run) : '');
+  const he = hebH('mission_n', c.mi + 1) + ': ' + hebH(M.h) + ' \u00b7 ' + hebH(m[2]) + (run ? ' \u00b7 ' + hebH('inarow') + ':&nbsp;<bdi>' + c.run + '</bdi>' : '');
+  return '<button class="dly" id="bdaily"><b>\ud83d\udcc5 ' + hebHG('daily', T.DAILY_H1) + '</b><i>' +
+    (c.done ? hebHG('done', T.DAILY_DONE) : hebJ('stars', '<bdi>+' + c.stars + '</bdi> ' + hebH('stars'), s) + hebG('stars', s)) + '</i><span>' + hebJ(ks, he, e, m[1]) + hebG(ks, e) + '</span></button>';
 }
 // The page comes back (the phone was locked on Battle), or the app says that the learner's record grew (another device's came in from
 // the cloud, 17-battle.js btNews). Battle home is drawn again, at the same place of its list, when it would look different now: after a
@@ -4069,7 +4456,7 @@ function funWake() {
   if (!ROOT || !API || document.hidden) return;
   const c = $('camp'), b = $('brief');
   if (c && !c.hidden && $('cclose')) {
-    const was = FUN_DREW, more = funGrown(); if (funDailyHtml() === was && !more) return;
+    const was = FUN_DREW, more = funGrown(); if (JSON.stringify(funDaily()) === was && !more) return;
     const at = c.querySelector('.scroll'), y = at ? at.scrollTop : 0; openCamp();
     const sc = c.querySelector('.scroll'); if (sc) sc.scrollTop = y;
   } else if (b && !b.hidden && FUN_BRIEF) {
@@ -4094,7 +4481,7 @@ function funToday() { const c = funDaily(); if (c) openBrief(c.mi, null, {mod: c
 // Battle home, after mission i's stars: its radio medal <em class="md" ...>, or '' with none (SPEC-FUN 1.2).
 function funPipHtml(i) {
   const m = SAVE.md[i];
-  return m >= 1 && m <= 3 ? '<em class="md" role="img" aria-label="' + esc(FUN_TXT.MEDAL_ARIA[m]) + '">' + FUN_TXT.PIP[m] + '<small>' + FUN_TXT.PIP_WORD[m] + '</small></em>' : '';
+  return m >= 1 && m <= 3 ? '<em class="md" role="img" aria-label="' + esc(FUN_TXT.MEDAL_ARIA[m]) + '">' + FUN_TXT.PIP[m] + '<small>' + hebHG(FUN_TXT.PIP_K[m], FUN_TXT.PIP_WORD[m]) + '</small></em>' : '';
 }
 // Briefing, right after the commander: the .meet.rew block "Today: {modifier}", or '' when dly is null (SPEC-FUN 1.3).
 // dly: {mod, d}, the pick of day d (the daily block's handler reads funDaily() at the tap). After the modifier's line:
@@ -4104,9 +4491,10 @@ function funPipHtml(i) {
 function funTodayHtml(dly) {
   FUN_BRIEF = dly ? dly.d : 0; FUN_DLY = dly || null;   // for funLeft and funWake: openBrief calls this at every draw of every briefing, the daily's or not
   const m = dly ? FUN_TXT.MODS[dly.mod] : null; if (!m) return '';
-  const y = funDay(), open = funOpen(dly, y);
-  return '<div class="meet rew"><p><b>' + esc(FUN_TXT.DAILY_TODAY.replace('{mod}', m[0])) + '</b><br>' +
-    esc(m[1] + (open ? FUN_TXT.DAILY_WIN.replace('{s}', y.stars) : FUN_TXT.DAILY_AGAIN)) + '</p></div>';
+  const y = funDay(), open = funOpen(dly, y), ks = 'today ' + m[2], e = FUN_TXT.DAILY_TODAY.replace('{mod}', m[0]), w = open ? FUN_TXT.DAILY_WIN.replace('{s}', y.stars) : FUN_TXT.DAILY_AGAIN;
+  return '<div class="meet rew"><p><b>' + hebJ(ks, hebH('today') + ': ' + hebH(m[2]), e, m[1]) + '</b>' + hebG(ks, e + '. ' + m[1]) + '<span class="l2">' +
+    (open ? hebJ('stars onceday', '<bdi>+' + y.stars + '</bdi> ' + hebH('stars') + ' \u00b7 ' + hebH('onceday'), w) + hebG('stars onceday', w)
+      : hebJ('done today', hebH('done') + ' ' + hebH('today'), w) + hebG('done today', w)) + '</span></p></div>';
 }
 // "Learn today's words first" and "Check my words first" close Battle from a briefing; "Back to Battle" opens it again on
 // that briefing (SPEC 1.9, X68), but the app sends the mission's number alone. So the page remembers here whether it was the
@@ -4135,7 +4523,7 @@ function funRvKeys(mi) {
 }
 // Briefing, after the TD's meet blocks: one .meet.rv block per key, a title and a text, no art (SPEC-FUN 1.3).
 function funRvHtml(keys) {
-  return keys.map(k => FUN_TXT.RV[k]).filter(Boolean).map(t => '<div class="meet rv"><p><b>' + esc(t[0]) + '</b><br>' + esc(t[1]) + '</p></div>').join('');
+  return keys.map(k => FUN_TXT.RV[k]).filter(Boolean).map(t => '<div class="meet rv"><p>' + hebNew(t[2], t[0]) + '<span class="les">' + hebLes(t[1]) + '</span></p></div>').join('');   // the text explains the game: English that never fades
 }
 // Result, after the TD's own reward block: FUN's first-win block for this battle, in the TD's own markup, or ''
 // (SPEC-FUN 1.5). Only on the first win of Mission 2, 3, 4 or 6 (G.firstWin, set by finishBattle): never on a second
@@ -4143,8 +4531,8 @@ function funRvHtml(keys) {
 // mission of the day's) only for a learner to whom orders can come (X78).
 function funRewHtml() {
   if (FUN_OFF || !G || !G.M || G.result !== 'win' || !G.firstWin) return '';
-  const t = G.opt.mission === FUN.DAILY.FROM || funModOk('hq3') ? FUN_TXT.REW[G.opt.mission] : '';
-  return t ? '<div class="meet rew"><p><b>New:</b> ' + esc(t) + '</p></div>' : '';
+  const t = G.opt.mission === FUN.DAILY.FROM || funModOk('hq3') ? FUN_TXT.REW[G.opt.mission] : null;
+  return t ? '<div class="meet rew"><p>' + hebNew(t[0], t[1]) + '</p></div>' : '';
 }
 /* === 62-look.js === */
 // The look layer (step G4, notes/battle/SPEC-LOOK.md): more for the eye, nothing for the rules.
@@ -4488,6 +4876,7 @@ for (const [f, set] of [[hpBar, v => { hpBar = v; }], [bigBar, v => { bigBar = v
 let cv = null;   /* HB S10: the canvas of the current mount (95-mount.js) */
 let raf = 0, lastT = 0, DPRCAP = 3, ftAcc = 0, ftN = 0, ftQ = 0 /* HB H8 */, VIEW = {s: 1, w: W, h: H};
 function show(id) {
+  hebPeekClose();   /* HB L16: an open word bubble belongs to the screen it was opened on */
   for (const s of ['load', 'title', 'camp', 'brief', 'battle']) $(s).hidden = s !== id;
   // the pause and result boxes belong to the battle: any other screen closes them
   if (id !== 'battle') { radioCancel(); cancelAnimationFrame(raf); raf = 0; ambient(0); closeOv(); }   /* HB H8: and any radio call (safe with G null) */
@@ -4519,7 +4908,7 @@ function frame(now) {
     if (++ftN >= 120) { if (ftAcc / ftN > .022 && (ftQ > 4 || LOOK.free || ftAcc / ftN > .037) && DPRCAP > 2) { DPRCAP = 2; fit(); } ftAcc = 0; ftN = 0; ftQ = 0; }   /* HB H8 */
   }
   if (!G) return;
-  if (!G.paused && !G.hold) {   /* HB H8: a radio call holds the battle: it renders, it does not step */
+  if (!G.paused && !G.hold && !hebStill()) {   /* HB H8 L23: a radio call holds the battle, and so does a word that is looked up: it renders, it does not step */
     simAcc += dt * (G.speed || 1);
     let n = 0;
     while (simAcc >= STEP && n < 8 && !G.hold) { stepBattle(STEP); simAcc -= STEP; n++; }   /* HB H8 */
@@ -4555,6 +4944,9 @@ function twMount(root, api, opts) {
   if (window.ResizeObserver) { RO = new ResizeObserver(RO_FN); RO.observe($('stage')); }
   if (AC && AC.state !== 'running' && AC.state !== 'closed' && AC.resume) AC.resume().catch(() => {});
   const was = SAVE_KEY; loadSave();                            // every mount: records may have synced from another device
+  hebLoad();                                                   /* HB L17: how much small English this player still gets (SPEC-HEB L4) */
+  try { for (const f of ['600 16px Rubik', '700 20px "Frank Ruhl Libre"']) document.fonts.load(f, '\u05D0').catch(() => {}); } catch (e) {}   // the Hebrew letters, before the first screen needs them
+  try { if (API.preloadHe) API.preloadHe(HEB_VO.map(k => HEB_T[k][0])); } catch (e) {}   // the lines the battle speaks by itself
   if (SAVE_KEY !== was) { TUT.seen = {}; FUN_LEFT = 0; }       // another player: not the tips and the briefing of the one before
   $('lclose').onclick = () => { if (API) API.close(); };
   show('load');
@@ -4579,6 +4971,7 @@ function twUnmount() {
   if (!ROOT) return;
   MID++; funLeft();                                            /* X68: which briefing Battle is closed from, for the next mount's funBack */
   try { radioCancel(); } catch (e) {}
+  try { hebCount(true); hebPeekClose(); } catch (e) {}         /* HB L17: this visit counts too */
   cancelAnimationFrame(raf); raf = 0; ambient(0); G = null; RAD = null;
   IN.drag = null; IN.sp = null; IN.f = null; TUT.on = false; TUT.q = []; TUT.cur = null;
   for (const l of LST) if (l.t) { l.t.removeEventListener(l.n, l.f, l.o); l.t = null; }

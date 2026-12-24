@@ -2685,7 +2685,7 @@ function sayLineSheet(text,tr,en){stopSpeech();const ov=overlay([h('span',{class
    radio medals and the mission of the day: notes/battle/SPEC-FUN.md) ----------
    The battle lives in battle/battle.js (its own IIFE, window.TWBattle) and is mounted in a shadow root on a fixed host.
    Everything it may do to the learner's records goes through BT_API below (SPEC §7.2): it never grades a word. */
-const LEARN_FIRST=true, BATTLE_V='ae1b178c';
+const LEARN_FIRST=true, BATTLE_V='3ae259c7';
 const BT_MAPS=['farms','industrial','camp','ruins'], BT_TUT=['m1','radio','order'];
 /* never asked, never an option, never a picture (SPEC §2.6, App. A.3: 56 words) */
 const BT_BLOCK=/\b(dead|die|death|blood|wound|wounded|injured|hurt|burn|terror|attack|bomb|gun|guns|shoot|kill|hostage|weapon|weapons|knife|war|wars|army|soldier|soldiers|enemy|missile|missiles|rocket|rockets|fire|siren|shelter|reserve duty|enlist|enlistment|officer|commander|home front|god|pray|prayer|synagogue|church|mosque|rabbi|torah|sabbath|kosher|religious|jewish|arab|ugly|stupid|crazy|hate|cockroach|animals|liar|sucker|cowardly|disgusting|dirty|rude|hatred|get out)\b/i;
@@ -2695,8 +2695,15 @@ const BT_NOHOOK=new Set(['h039']);
 const BT_NOPIC=/[\u{1F466}-\u{1F478}\u{1F47C}\u{1F481}-\u{1F483}\u{1F486}-\u{1F487}\u{1F48F}\u{1F491}\u{1F574}-\u{1F575}\u{1F57A}\u{1F645}-\u{1F647}\u{1F64B}-\u{1F64F}\u{1F6A3}\u{1F6B4}-\u{1F6B6}\u{1F6C0}\u{1F6CC}\u{1F926}\u{1F930}-\u{1F939}\u{1F93C}-\u{1F93E}\u{1F9B8}-\u{1F9B9}\u{1F9CD}-\u{1F9CF}\u{1F9D1}-\u{1F9DF}\u{1FAC3}-\u{1FAC5}\u{1F3C3}-\u{1F3C4}\u{1F3C7}\u{1F3CA}-\u{1F3CC}\u{26F9}\u{1F385}\u{1F52A}\u{1F52B}\u{1F4A3}\u{1F5E1}\u{2694}\u{1FA96}\u{1FA78}\u{26B0}\u{1FAA6}\u{1F480}\u{2620}\u{1F915}\u{1F6A8}]/u;
 const BT_MARK=/\s*\((?:m|f|pl|plural|to m|to f|to a man|to a woman|m, object|f, object)\)/gi;   // the markers sense1 strips
 const btSenses=en=>String(en).split(' / ').map(s=>plainEn(s.replace(BT_MARK,''))).filter(Boolean);   // without its signs: "open!" means what "open" means
+/* every English that is right for a word: its own and the accepted ones, without what stands in brackets. So "to know (a person)" is never a wrong answer to "to know", nor "error" to "mistake" */
+const BT_ENS=new WeakMap(),btEns=w=>{let e=BT_ENS.get(w);if(!e){const f=s=>plainEn(String(s).replace(/\(.*?\)/g,' ')),own=String(w.en).replace(/\(.*?\)/g,' ').split('/').map(f).filter(Boolean);
+  BT_ENS.set(w,e={own,all:own.concat((w.alt||[]).map(f).filter(Boolean))});}return e;};
 const BT_FONT='fonts/battle.css';
-const BT_KINDS=['hear','read','pic','say','mark'];   // mark: an HQ order, answered on the map (SPEC-FUN §2.4)
+const BT_KINDS=['hear','read','pic','say','heb','hheb','mark'];   // heb, hheb: the answers are Hebrew words (SPEC-HEB §L6.2); mark: an HQ order, answered on the map (SPEC-FUN §2.4)
+/* the battle's head line over each kind of question (HEB_T's in battle/src/heb-glossary.json; tests/battle_heb.js holds them equal): a word that is in its own head line is never asked with it */
+const BT_HEADS={hear:'מָה הַפֵּרוּשׁ',pic:'אֵיזוֹ תְּמוּנָה',say:'אֵיךְ אוֹמְרִים',heb:'אֵיךְ כּוֹתְבִים',hheb:'אֵיזוֹ מִלָּה'};
+const btStrip=s=>String(s||'').normalize('NFC').replace(/[\u0591-\u05C7]/g,'').replace(/\s+/g,' ').trim();   // the letters without their points
+const BT_HEADW=Object.fromEntries(Object.entries(BT_HEADS).map(([k,v])=>[k,new Set([btStrip(v),...btStrip(v).split(' ')])]));
 /* S.bt = {st: mission 0-11 -> best stars 1-3, best: map id -> most waves held, tut: {m1, radio, order}, seen: tip keys,
    md: mission 0-11 -> best radio medal 1-3, dy: the mission of the day {d: the last day it paid, run: in a row, n: won ever}}.
    Every path into S.bt goes through here: it validates, max-merges and returns a canonical copy (SPEC §7.6, SPEC-FUN
@@ -2738,8 +2745,9 @@ let VISIT=null,BRET=null;
 function btShadow(){for(const x of BT_SH)try{const r=JSON.parse(localStorage.getItem(pk()+x)||'null');if(r)S.bt=btMerge(S.bt,r);}catch(e){}}
 btShadow();
 
-/* the words this battle can ask (SPEC §4.1): learned, not blocked, not due today; weakest first, due-tomorrow last */
-function btDeck(){const t=today(),its=[];let due=0;
+/* the words this battle can ask (SPEC §4.1): learned, not blocked, not due today; weakest first, due-tomorrow last.
+   o.gw: the ids of the battle's own words (a card's name, a button). Among words that are equally strong such a one comes first (SPEC-HEB §L7.1). */
+function btDeck(o){const t=today(),its=[],gw=new Set(o&&Array.isArray(o.gw)?o.gw:[]);let due=0;
   for(const w of learned()){if(BT_BLOCK.test(w.en))continue;const st=S.words[w.id];
     if(st.due<=t){due++;continue;}                                   // due words wait for their check (C3)
     const tier=st.b===1&&lastDay(st)===t&&!st.ms?1                    // 1 new today (record made at 08-session.js:173)
@@ -2747,8 +2755,8 @@ function btDeck(){const t=today(),its=[];let due=0;
       :st.fl?3                                                         // 3 shaky
       :st.b<=3?4                                                       // 4 on the way
       :5;                                                              // 5 mine
-    its.push({w,tier,late:tier>=4&&st.due===t+1?1:0,rc:recallOf(st,t),r:Math.random()});}
-  its.sort((a,b)=>a.late-b.late||a.tier-b.tier||a.rc-b.rc||a.r-b.r);   // due tomorrow last; weakest first
+    its.push({w,tier,gw:gw.has(w.id)?1:0,late:tier>=4&&st.due===t+1?1:0,rc:recallOf(st,t),r:Math.random()});}
+  its.sort((a,b)=>a.late-b.late||a.tier-b.tier||b.gw-a.gw||a.rc-b.rc||a.r-b.r);   // due tomorrow last; weakest first
   const n=its.length,quiet=n<3,pair=nextPair();
   /* the words this battle can ask: the 40 weakest, with a place kept for the 6 weakest code words. An HQ order needs 3 of
      them in the deck and only 47 of the 2,500 words can be one, so without it a learner of 200 words got orders in 1 battle
@@ -2760,20 +2768,23 @@ function btDeck(){const t=today(),its=[];let due=0;
 /* one radio question (SPEC §2.4, §2.6). kinds is an ordered fallback list; the first possible kind is used.
    No option is blocked, in avoid, or shares a meaning with the asked word; the 3 labels differ (for pictures: the
    words under them too; the asked word's is kept apart by its meanings); one is right.
+   Kinds heb and hheb (SPEC-HEB §L6.2): the labels are Hebrew words with their points, and no two have the same letters.
    Kind mark (an HQ order, SPEC-FUN §2.4): the word and both other points are learned code words (btHqOK), the labels are
    their pictures, and no studio clip is needed (without one the battle shows a text order). Its other points are looked
    for among every word, in distractors()' own order: the first 14 seldom hold 2 of the few code words. */
 function btAsk(id,kinds,must,avoid){const w=BY[id];if(!w||!S.words[id]||BT_BLOCK.test(w.en))return null;
   const snd=studioOn()&&!!clipOf(w.he),av=new Set(avoid||[]),mw=(must||[]).map(i=>BY[i]).filter(Boolean);
-  const ws=btSenses(w.en),also=x=>btSenses(x.en).some(s=>ws.includes(s));   // x shares a meaning with w (§2.6)
+  const ws=btSenses(w.en),we=btEns(w),also=x=>{const y=btEns(x);return btSenses(x.en).some(s=>ws.includes(s))||y.all.some(s=>we.own.includes(s))||y.own.some(s=>we.all.includes(s));};   // x shares a meaning with w (§2.6), or would be right as well
   for(const kind of kinds||[]){if(!BT_KINDS.includes(kind))continue;
-    if((kind==='hear'||kind==='pic')&&!snd)continue; if(kind==='pic'&&!btPicOK(w))continue;
+    if((kind==='hear'||kind==='pic'||kind==='hheb')&&!snd)continue; if(kind==='pic'&&!btPicOK(w))continue;
     if(kind==='mark'&&!btHqOK(w))continue;
-    const lab=kind==='say'?x=>x.tr:kind==='pic'||kind==='mark'?x=>x.emoji:x=>sense1(x.en);
-    const labs=new Set([String(lab(w)).toLowerCase()]),opts=[];
+    const own=BT_HEADW[kind];if(own&&own.has(btStrip(w.he)))continue;       // the head line would show the word
+    const heb=kind==='heb'||kind==='hheb',key=heb?btStrip:l=>String(l||'').toLowerCase();
+    const lab=kind==='say'?x=>x.tr:kind==='pic'||kind==='mark'?x=>x.emoji:heb?x=>x.he:x=>sense1(x.en);
+    const labs=new Set([key(lab(w))]),opts=[];
     for(const x of distractors(w,kind==='mark'?WORDS.length:14,mw)){
-      if(av.has(x.id)||BT_BLOCK.test(x.en)||(kind==='pic'&&!btPicOK(x))||(kind==='mark'&&(!S.words[x.id]||!btHqOK(x)))||also(x))continue;
-      const l=lab(x),k=String(l||'').toLowerCase();if(!l||labs.has(k)||(kind!=='say'&&opts.some(y=>picWord(y)===picWord(x))))continue;labs.add(k);opts.push(x);if(opts.length===2)break;}
+      if(av.has(x.id)||BT_BLOCK.test(x.en)||(kind==='pic'&&!btPicOK(x))||(kind==='mark'&&(!S.words[x.id]||!btHqOK(x)))||heb&&own.has(btStrip(x.he))||also(x))continue;
+      const l=lab(x),k=key(l);if(!l||labs.has(k)||(kind!=='say'&&opts.some(y=>picWord(y)===picWord(x))))continue;labs.add(k);opts.push(x);if(opts.length===2)break;}
     if(opts.length<2)continue;
     return{id,kind,he:w.he,tr:w.tr,mean:String(w.en).split(' / ')[0].trim()||sense1(w.en),
       emoji:btPicOK(w)?w.emoji:'',ms:btMs(w.he,false),
@@ -2786,6 +2797,22 @@ function btSay(id,slow){const w=BY[id];if(!w)return{ms:0,studio:false,done:Promi
   if(soundOn&&studioOn()&&clipOf(w.he)){try{speechSynthesis.cancel();}catch(e){}
     return{ms,studio:true,done:playClip(w.he,sl).catch(()=>false)};}
   return{ms,studio:false,done:Promise.resolve(speak(w.he,slow?true:undefined)).catch(()=>false)};}
+/* ---- Battle's own Hebrew: its names, buttons and messages (SPEC-HEB §L10.2). They are no words of the learner's: nothing here
+   asks, counts or grades. ---- */
+function btKnown(ids){const o={};for(const id of ids||[]){const st=S.words[id];o[id]=!st?0:st.b>=3&&!st.fl?2:1;}return o;}   // 0 not learned, 1 learned, 2 known well
+const BT_HEB_READY=new Set();                                          // the packs that are in memory for these lines
+/* their own packs only (names from y, tools/audio-pack.py): a name that is also one of the 2,500 words lies in a word pack, which comes when it is tapped */
+function btPreloadHe(texts){if(!STUDIO.man)return false;for(const t of texts||[]){const c=t&&clipOf(t);
+  if(c&&!BT_HEB_READY.has(c[0])&&/^y/.test(STUDIO.man.packs[c[0]]||''))packBuf(c[0]).then(()=>BT_HEB_READY.add(c[0])).catch(()=>{});}return true;}   // false: the list of clips has not come yet, the battle asks again
+/* o.ev: a line the battle speaks by itself: the studio clip, whatever voice was chosen, and only when its pack is in memory and no
+   device voice is speaking; else null, and the line is left out. o.any: a word the learner tapped: the studio clip, or the voice they chose. */
+function btSayHe(he,o){o=o||{};if(!soundOn||!he)return null;const sl=!!S.slow,c=clipOf(he);
+  if(o.ev){if(!c||!BT_HEB_READY.has(c[0]))return null;
+    try{if(window.speechSynthesis&&speechSynthesis.speaking)return null;}catch(e){}
+    return{ms:btMs(he,sl),studio:true,done:playClip(he,sl).catch(()=>false)};}
+  if(studioOn()&&c){try{speechSynthesis.cancel();}catch(e){}
+    return{ms:btMs(he,sl),studio:true,done:playClip(he,sl).catch(()=>false)};}
+  return{ms:btMs(he,sl),studio:false,done:Promise.resolve(speak(he)).catch(()=>false)};}
 /* ---- HQ's lines (SPEC-FUN §2.6, §2.7). An order is a frame line and then the code word's own studio clip. ---- */
 const BT_HQ=Object.freeze({                     // equal to content/hq.json
   smoke: Object.freeze({he:'עָשָׁן לִנְקוּדַּת',tr:'a-SHAN lin-ku-DAT',en:'Smoke to point'}),
@@ -2862,6 +2889,7 @@ const BT_API=Object.freeze({v:2,
   deck:btSafe(btDeck,()=>({items:[],n:0,fresh:0,fix:0,due:0,quiet:true,offer:null,pair:0})),
   ask:btSafe(btAsk,null),
   say:btSafe(btSay,()=>({ms:0,studio:false,done:Promise.resolve(false)})),
+  sayHe:btSafe(btSayHe,null),known:btSafe(btKnown,()=>({})),preloadHe:btSafe(btPreloadHe),
   hqText:btSafe(btHqText,null),hqSay:btSafe(btHqSay,()=>({ms:0,studio:false,done:Promise.resolve(false)})),
   daily:btSafe(btDaily,()=>({d:0,done:true,run:0,n:0,stars:0})),dailyWin:btSafe(btDailyWin,()=>({stars:0,run:0,n:0})),
   stop:btSafe(()=>stopSpeech()),preload:btSafe(ids=>preload((ids||[]).map(id=>BY[id]&&BY[id].he).filter(Boolean))),
@@ -2972,7 +3000,7 @@ function hvBest(){try{const d=JSON.parse(localStorage.getItem(pk()+'-harbor.v1')
 /* ---------- Words on Wheels: the racing game (kart/README.md) ----------
    The game is a page of its own, dist/kart/ (kart/page as it is). It is loaded on demand in a frame, so nothing of it can touch the app. It asks its own 157 picture words with its own voice.
    It gets one object, ktApi: where this player's save is, and the way back. Right answers in a race or a fashion show bring stars and the Play stamp; no word of the app changes. */
-const KART_V='e1d5b150',KT={on:false,gen:0,host:null,shell:null,frame:null,game:null};
+const KART_V='8a6f0d56',KT={on:false,gen:0,host:null,shell:null,frame:null,game:null};
 function ktApi(gen){const id=who,mine=()=>KT.on&&KT.gen===gen;return Object.freeze({v:1,
   key:pk(id)+'-kart',                                                 // its own saved progress: one garage for each player, on this device
   /* and a copy with the account, where the app has one. The game reads it before it writes, and joins the two copies itself */
@@ -3142,7 +3170,7 @@ function kdSay(texts,slow){const my=++KD.tok;kdWake();let wake;const stopped=new
       const clip=playClip(String(t),!!slow),over=kdOver(String(t),!!slow);   // playClip first: its fetch is the one both wait for
       const r=await Promise.race([clip,over.p,stopped]);over.off();if(r==='stop'||my!==KD.tok)return false;if(r!==true)all=false;}
     if(KD.wake===wake)KD.wake=null;return all;})().catch(()=>false);}
-function kdMs(text,slow){const c=clipOf(text);if(!c)return 0;const pk=STUDIO.man.packs[c[0]]||'',ms=c[2]/(/^[wt]/.test(pk)?6:5);
+function kdMs(text,slow){const c=clipOf(text);if(!c)return 0;const pk=STUDIO.man.packs[c[0]]||'',ms=c[2]/(/^[wtyz]/.test(pk)?6:5);   // bytes a millisecond: 48 kbit/s in these packs (tools/audio-pack.py), 40 in the others
   return Math.round(slow?ms/0.72:ms);}
 /* loading ahead: one pack after the other in the order of the list, the last list first. So on a slow line the first words of a planet are there
    long before its last ones. A word that is said does not wait for its turn (packBuf), and a pack that takes longer than KD_PACK holds up no other */
@@ -3651,13 +3679,13 @@ window.addEventListener('pagehide',plHere);
 (() => {
   'use strict';
 
-  const BUILD = 'b4d12bf40d49';
+  const BUILD = '97397bb4ab29';
   /* path -> [sha256, bytes]: every file of the app but this page. A page cannot hold its own
      sum; the worker tells it (see ask). */
   const FILES = {
    "audio/k000.mp3": ["365506ff7c3d732833a9954d2094a81710f1d4dc71affccccf6773c38c719b32", 79200],
    "audio/k001.mp3": ["b0aaad51c793c8cba296325b81385a0ad2de033c0ca62a2ed1cbf8fc394c34b2", 4320],
-   "audio/manifest.json": ["b57147a5f10fa8eb548558d7890e8f10826b1671c97868dbf9b7d83dc754fe72", 215163],
+   "audio/manifest.json": ["f917b481b9138ba0fbb0165f5a665061d1b6beb6956dd8bfa6fd8fda51c1c0df", 215232],
    "audio/s000.mp3": ["4bf021ce8195386815821412e58af3f6e50f696c09000a6dbb416e2196f869b4", 216120],
    "audio/s001.mp3": ["8d61ebcee15e11bb3612b9976da7ebf4cca9d92b4f10c7d0490557a9bd6159bf", 218640],
    "audio/s002.mp3": ["c07befae5c35beea26a207a553b6726a97b89f2f56a0d36fce80f6d2a6cf3eab", 217200],
@@ -3818,6 +3846,7 @@ window.addEventListener('pagehide',plHere);
    "audio/y002.mp3": ["70b815d47241d3393a573af5e93cfac87a118932c5c60db79ecf0e15d833c5c4", 384912],
    "audio/y003.mp3": ["b96512eefa3ac0db7b7fdd4085c8104171965eee53304366671dc4791b072b66", 378288],
    "audio/y004.mp3": ["8a4fb7def1fd377cbd9ad726b074ae92cbe0dd6c70d7eb194f240a28191ac8e0", 14976],
+   "audio/y005.mp3": ["fc735d94a685254ac18b16bedc3474125585d6f774362076684ef0023c18da49", 124272],
    "audio/z000.mp3": ["96f276263067f7efc90841ff82115d4ec4671a7459bd90f8a7764afd0147036f", 45216],
    "battle/assets/anim.webp": ["1838c51285c38c035e18105b99de36593f21e954a1002bd043812fb1c6ea0b82", 896384],
    "battle/assets/banner.jpg": ["336d1f132d0fadd8c5840eb6421987bae13aa579aa868b2056ae40e7c2804228", 35980],
@@ -3843,7 +3872,7 @@ window.addEventListener('pagehide',plHere);
    "battle/assets/units_act.webp": ["6c71dde1409a1d107d7b9a1f908421e918be55ecd01b12a098d5074d40980f74", 179244],
    "battle/assets/veh.webp": ["d8907665bcb20bc697c473c2b463abb20187b3e87f4b61aa6a004b85d8c5deff", 51366],
    "battle/assets/veh2.webp": ["7264464ace65bf16fa6d2181632e4e35c78fdad45525a34062e5b7fa4c853f5f", 74260],
-   "battle/battle.js": ["2bfc80ce2d82a806cc8454816f76767c43822d6b4a5cc6434b12c3687559628a", 370667],
+   "battle/battle.js": ["ae209919d310d7e2464f29b7000d3f15d8e695cba461f087f8569c65b13d93a9", 463622],
    "fonts/barlow-condensed-latin-500.woff2": ["31ff5e6e96a096fde4d78bc838719e69b093db2d0b062b96e423c065a6d1b2b1", 14680],
    "fonts/barlow-condensed-latin-600.woff2": ["5bc49d41f32810a114765314392332ce2acae2276635eee265a50319a12c1b49", 14844],
    "fonts/barlow-condensed-latin-700.woff2": ["e3e520cb7468f2efd60bc2ce96694567c3312f4ef414fffbe605e3ad146b24e6", 14888],
@@ -3921,10 +3950,10 @@ window.addEventListener('pagehide',plHere);
    "kart/assets/pics.webp": ["3b4cf3e182dd6bae193b9d702714adb626e5024850d94d79518775fa46a57c8b", 1057616],
    "kart/assets/sfx.bin": ["84646f8ebdd5c71d5b599acff3d43c8d93d3de96c1f8e6760e2fa7f1ac7e704f", 884660],
    "kart/assets/sfx.json": ["78e6781f3f997430062d18a81213ea54a3046d506a1d8bcba900884045087c67", 1676],
-   "kart/assets/shouts.bin": ["57e1d0c301808f85b4d9e82b8d15d69ee75fae713b650399e47fdece9467e1c7", 362675],
-   "kart/assets/shouts.json": ["9111449a73e6c6a3f1eed6fa6c7331af65bf4da2135f121f07a3761f378b3574", 4460],
-   "kart/assets/voice.bin": ["7fc1bd74f41385b01a8eb40be3c6e1a5e5450d9f16821a12c8d37171764ca4cf", 1453920],
-   "kart/assets/words.json": ["44d866f17f799c24620585c1b601b5b0eee9b8ebc39e4677af7fe66173fb538e", 38801],
+   "kart/assets/shouts.bin": ["308f1e8fc21de8f512edb31130e15615732f11509218beca4ba19166d192a959", 362715],
+   "kart/assets/shouts.json": ["f94a924ce4fb9d77f611702a3f23feadce6dac8900ab222bb63e6d7705d61801", 4460],
+   "kart/assets/voice.bin": ["49752147a5f55dd19c442ba66e812780057d4dbf3e83504ac23d3073e2f02c4c", 1454640],
+   "kart/assets/words.json": ["75cbae62efd032229b3aa937fb703168731d7ea9fd75090425c0f51190704391", 38801],
    "kart/assets/world.bin": ["4d1a5dc6784a4ba9f6533b61fcbbb3bfa1119b8cb54403e0b786423ff144dbcb", 758261],
    "kart/assets/world.json": ["53860a523e602360c9dfc65eda305c3af1de2313c571f0bdd86681e2d456f995", 51833],
    "kart/assets/world_beach.webp": ["1441258c222f979acd06c518e3211f5dd0c636920a005aae06c456da7ac77d7c", 38998],

@@ -8,12 +8,12 @@
    The build (build_pwa.py) fills in BUILD, FILES and TYPES. */
 'use strict';
 
-const BUILD = 'b4d12bf40d49';
+const BUILD = '97397bb4ab29';
 /* path -> [sha256, bytes]: every file the app can ask for */
 const FILES = {
  "audio/k000.mp3": ["365506ff7c3d732833a9954d2094a81710f1d4dc71affccccf6773c38c719b32", 79200],
  "audio/k001.mp3": ["b0aaad51c793c8cba296325b81385a0ad2de033c0ca62a2ed1cbf8fc394c34b2", 4320],
- "audio/manifest.json": ["b57147a5f10fa8eb548558d7890e8f10826b1671c97868dbf9b7d83dc754fe72", 215163],
+ "audio/manifest.json": ["f917b481b9138ba0fbb0165f5a665061d1b6beb6956dd8bfa6fd8fda51c1c0df", 215232],
  "audio/s000.mp3": ["4bf021ce8195386815821412e58af3f6e50f696c09000a6dbb416e2196f869b4", 216120],
  "audio/s001.mp3": ["8d61ebcee15e11bb3612b9976da7ebf4cca9d92b4f10c7d0490557a9bd6159bf", 218640],
  "audio/s002.mp3": ["c07befae5c35beea26a207a553b6726a97b89f2f56a0d36fce80f6d2a6cf3eab", 217200],
@@ -174,6 +174,7 @@ const FILES = {
  "audio/y002.mp3": ["70b815d47241d3393a573af5e93cfac87a118932c5c60db79ecf0e15d833c5c4", 384912],
  "audio/y003.mp3": ["b96512eefa3ac0db7b7fdd4085c8104171965eee53304366671dc4791b072b66", 378288],
  "audio/y004.mp3": ["8a4fb7def1fd377cbd9ad726b074ae92cbe0dd6c70d7eb194f240a28191ac8e0", 14976],
+ "audio/y005.mp3": ["fc735d94a685254ac18b16bedc3474125585d6f774362076684ef0023c18da49", 124272],
  "audio/z000.mp3": ["96f276263067f7efc90841ff82115d4ec4671a7459bd90f8a7764afd0147036f", 45216],
  "battle/assets/anim.webp": ["1838c51285c38c035e18105b99de36593f21e954a1002bd043812fb1c6ea0b82", 896384],
  "battle/assets/banner.jpg": ["336d1f132d0fadd8c5840eb6421987bae13aa579aa868b2056ae40e7c2804228", 35980],
@@ -199,7 +200,7 @@ const FILES = {
  "battle/assets/units_act.webp": ["6c71dde1409a1d107d7b9a1f908421e918be55ecd01b12a098d5074d40980f74", 179244],
  "battle/assets/veh.webp": ["d8907665bcb20bc697c473c2b463abb20187b3e87f4b61aa6a004b85d8c5deff", 51366],
  "battle/assets/veh2.webp": ["7264464ace65bf16fa6d2181632e4e35c78fdad45525a34062e5b7fa4c853f5f", 74260],
- "battle/battle.js": ["2bfc80ce2d82a806cc8454816f76767c43822d6b4a5cc6434b12c3687559628a", 370667],
+ "battle/battle.js": ["ae209919d310d7e2464f29b7000d3f15d8e695cba461f087f8569c65b13d93a9", 463622],
  "fonts/barlow-condensed-latin-500.woff2": ["31ff5e6e96a096fde4d78bc838719e69b093db2d0b062b96e423c065a6d1b2b1", 14680],
  "fonts/barlow-condensed-latin-600.woff2": ["5bc49d41f32810a114765314392332ce2acae2276635eee265a50319a12c1b49", 14844],
  "fonts/barlow-condensed-latin-700.woff2": ["e3e520cb7468f2efd60bc2ce96694567c3312f4ef414fffbe605e3ad146b24e6", 14888],
@@ -254,7 +255,7 @@ const FILES = {
  "icons/icon-192.png": ["cab12ca6fdcd91c90e1cd4936325776967ac393ecd3e6835f84efc105a5efda1", 14144],
  "icons/icon-512.png": ["7795e38db8839d19a4a64d55f0247dc8883f0f69073f21b4653494175115ed61", 41836],
  "icons/icon-maskable-512.png": ["747cdbcd857034ad23e749a4e42ad385808e8db0291a1d6835c4c2d732755f4f", 23903],
- "index.html": ["f87a1fa0939472d31a3d1d37f42c74a1f6251c503ab23e61eeb41cea22aaae4f", 469127],
+ "index.html": ["ab751caa2ece7077f8bad71505802470985c6fb292782059f7bf32a2aaed6007", 473075],
  "kart/assets/amb_beach.mp3": ["961353978c733130d90aaf374a3b58aae9f3062346911bcc66b2c92a6dcfb16e", 65828],
  "kart/assets/amb_crowd.mp3": ["dc6b6a63b95e2fb209eb72de807bec1f8f965c6b1bb0e39459ffa528a8aec991", 49946],
  "kart/assets/amb_forest.mp3": ["8e66d3bfa1b01f40b2ef01df9b9f93047888ee06fc0f527ec1a79976299449c7", 65828],
@@ -278,10 +279,10 @@ const FILES = {
  "kart/assets/pics.webp": ["3b4cf3e182dd6bae193b9d702714adb626e5024850d94d79518775fa46a57c8b", 1057616],
  "kart/assets/sfx.bin": ["84646f8ebdd5c71d5b599acff3d43c8d93d3de96c1f8e6760e2fa7f1ac7e704f", 884660],
  "kart/assets/sfx.json": ["78e6781f3f997430062d18a81213ea54a3046d506a1d8bcba900884045087c67", 1676],
- "kart/assets/shouts.bin": ["57e1d0c301808f85b4d9e82b8d15d69ee75fae713b650399e47fdece9467e1c7", 362675],
- "kart/assets/shouts.json": ["9111449a73e6c6a3f1eed6fa6c7331af65bf4da2135f121f07a3761f378b3574", 4460],
- "kart/assets/voice.bin": ["7fc1bd74f41385b01a8eb40be3c6e1a5e5450d9f16821a12c8d37171764ca4cf", 1453920],
- "kart/assets/words.json": ["44d866f17f799c24620585c1b601b5b0eee9b8ebc39e4677af7fe66173fb538e", 38801],
+ "kart/assets/shouts.bin": ["308f1e8fc21de8f512edb31130e15615732f11509218beca4ba19166d192a959", 362715],
+ "kart/assets/shouts.json": ["f94a924ce4fb9d77f611702a3f23feadce6dac8900ab222bb63e6d7705d61801", 4460],
+ "kart/assets/voice.bin": ["49752147a5f55dd19c442ba66e812780057d4dbf3e83504ac23d3073e2f02c4c", 1454640],
+ "kart/assets/words.json": ["75cbae62efd032229b3aa937fb703168731d7ea9fd75090425c0f51190704391", 38801],
  "kart/assets/world.bin": ["4d1a5dc6784a4ba9f6533b61fcbbb3bfa1119b8cb54403e0b786423ff144dbcb", 758261],
  "kart/assets/world.json": ["53860a523e602360c9dfc65eda305c3af1de2313c571f0bdd86681e2d456f995", 51833],
  "kart/assets/world_beach.webp": ["1441258c222f979acd06c518e3211f5dd0c636920a005aae06c456da7ac77d7c", 38998],
