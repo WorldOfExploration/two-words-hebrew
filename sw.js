@@ -8,7 +8,7 @@
    The build (build_pwa.py) fills in BUILD, FILES and TYPES. */
 'use strict';
 
-const BUILD = 'ace0e6c9f268';
+const BUILD = 'b4d12bf40d49';
 /* path -> [sha256, bytes]: every file the app can ask for */
 const FILES = {
  "audio/k000.mp3": ["365506ff7c3d732833a9954d2094a81710f1d4dc71affccccf6773c38c719b32", 79200],
@@ -254,7 +254,7 @@ const FILES = {
  "icons/icon-192.png": ["cab12ca6fdcd91c90e1cd4936325776967ac393ecd3e6835f84efc105a5efda1", 14144],
  "icons/icon-512.png": ["7795e38db8839d19a4a64d55f0247dc8883f0f69073f21b4653494175115ed61", 41836],
  "icons/icon-maskable-512.png": ["747cdbcd857034ad23e749a4e42ad385808e8db0291a1d6835c4c2d732755f4f", 23903],
- "index.html": ["f2bbeb2535ed09435a1ddd1b07b706c09469030a4006b24cb51b46e134f93805", 469127],
+ "index.html": ["f87a1fa0939472d31a3d1d37f42c74a1f6251c503ab23e61eeb41cea22aaae4f", 469127],
  "kart/assets/amb_beach.mp3": ["961353978c733130d90aaf374a3b58aae9f3062346911bcc66b2c92a6dcfb16e", 65828],
  "kart/assets/amb_crowd.mp3": ["dc6b6a63b95e2fb209eb72de807bec1f8f965c6b1bb0e39459ffa528a8aec991", 49946],
  "kart/assets/amb_forest.mp3": ["8e66d3bfa1b01f40b2ef01df9b9f93047888ee06fc0f527ec1a79976299449c7", 65828],
@@ -300,18 +300,18 @@ const FILES = {
  "kart/js/fx.js": ["1b7c0f6f236033515ab35e4acbeee201a22fc74c0c69537006d3717f6eb81d5c", 21054],
  "kart/js/garage.js": ["f5e53702b765a8bcab85d55192a7fc4cf749a2276304e238fad8611671cd53cf", 15750],
  "kart/js/light.js": ["53907b970108cbd5078de70b211a2d475a274d32fd36b544dc6617ca88dd0ffc", 2711],
- "kart/js/main.js": ["ebd6b448aa102d7a5da85ef443742a7d54b0bb8f09370b3590f712dd61f00a69", 21934],
+ "kart/js/main.js": ["ead62a1091e102a2fcc14510600d0a9f933e2e306859af7a8a96089981aacba1", 22959],
  "kart/js/post.js": ["0c05b346173e06afe3af79b411f6ab205fc79a2c50de8ee44a87ea3f1252c051", 6600],
- "kart/js/race.js": ["ad1fc504ffc0c2d63ad064a7c1ad98c8a70421239b1e53e7c844e014172a726b", 40003],
+ "kart/js/race.js": ["0d50c2cd01d98cd8c04d1991d838e9ef8f301f19104c0518b587c589fcc86d4b", 40192],
  "kart/js/racer.js": ["5f17d4d161e77f5ba929bcd666d7244641778389fd61b071584025ef46abbf6a", 17778],
  "kart/js/save.js": ["5e0418f3b2094fbd28ec8fc580e1c0a2443fb453dc36d1720543c2b18ba217c9", 10592],
- "kart/js/sim.js": ["e0f82019d2679844ae92d566d332bef65a275d78cc11a5a74e7c3bcfe8cfde94", 31321],
+ "kart/js/sim.js": ["769c9a4f838f59e4d7dfa184461dba5beeb449fd700a9e10b733cd2c6adcb602", 31586],
  "kart/js/sound.js": ["cce6779453552f1047004294c60d065a196f6429fecfda7535302eee2b4e6cb6", 9885],
  "kart/js/stage.js": ["c1db83caac11d83077d0ea31d7f67155a4a6c2a44068df01791bf7bdeba5645e", 14346],
  "kart/js/throw.js": ["1cfa7ea63d5c49721a186b683755e4c3a545ae5412a1d63a83243db304b193f3", 6866],
  "kart/js/toy.js": ["cf9604683185ca6ec41fd77674c0bc9d213d043c2984f2fec06565791327c4dd", 16082],
  "kart/js/track.js": ["f78351a036bb00f50bd3227b8a5af4ddcf96f93ff8de035ec1d6d13e4f719085", 6759],
- "kart/js/ui.js": ["d367e34bed529575a5a570129cab3f931e453878573159a3ce3ea640bd56712f", 32238],
+ "kart/js/ui.js": ["a93e3f0f522df623d18ce233d49465fbc0648107bb0d9881f3a38ced466f53a3", 32613],
  "kart/js/words.js": ["f9a4f8548a8e35039e519ecdf0a39a03956f3f670b59565cd40262e9373ae5e0", 5460],
  "kart/js/worlds.js": ["a63e4686c9fb388daeda83e73796a010c0bfadf99677f26df573486c53123c8d", 55072],
  "kart/lib/three.js": ["08fd7545d13d2c7fb65ab691530a802dafefd638596501854f267d0fb13c39e7", 691648],
