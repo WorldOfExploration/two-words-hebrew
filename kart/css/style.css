@@ -251,6 +251,7 @@ h1.logo{position:absolute;left:0;right:0;top:calc(6px + var(--sat));font-size:cl
 @media (max-width:350px){.race .super{bottom:calc(236px + var(--sab))}.race.sup .bam:not(.low){top:36%}}
 /* on a low screen the pop-up of a hit stands under the letters she collects */
 @media (max-height:700px){.bam:not(.low){top:44%}}
+@media (max-height:480px) and (orientation:portrait){.bam:not(.low){top:48%}}
 @media (max-height:480px){.bam.low{top:74%}.bam .pw{position:absolute;right:100%;top:50%;margin-right:4px;transform:translateY(-50%)}}
 /* the hand that shows how to slide keeps clear of the buttons, so that no finger follows it onto them */
 @media (orientation:portrait){.race .finger:not(.tap){bottom:calc(232px + var(--sab))}}
