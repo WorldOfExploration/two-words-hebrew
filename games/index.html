@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Game Room</title>
-<meta name="description" content="Three games to play in the browser. No login, nothing to install.">
+<meta name="description" content="Three games to play in the browser. No login.">
 <meta name="robots" content="noindex">
 <meta property="og:title" content="Game Room">
-<meta property="og:description" content="Three games to play in the browser. No login, nothing to install.">
+<meta property="og:description" content="Three games to play in the browser. No login.">
 <meta property="og:image" content="https://worldofexploration.github.io/two-words-hebrew/games/covers/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#12352c">
@@ -57,53 +57,83 @@ footer{margin-top:26px;display:flex;flex-direction:column;align-items:center;gap
 @media (min-width:760px){#shelf{grid-template-columns:repeat(3,1fr)}}
 @media (prefers-reduced-motion:reduce){#door.opens .leaf{transform:none;opacity:0;transition:opacity .2s}}
 h2,.save{text-wrap:balance}
-@media (min-width:760px){.foot{min-height:48px}}
+#all,#steps{display:grid;gap:4px 24px;margin-bottom:22px;padding:16px 18px 18px;border-radius:18px;background:#0a221cb8;box-shadow:0 0 0 1px #ffffff14 inset,0 12px 28px #0005}
+#all h2,#steps h2{font:800 23px/1.15 var(--sign);letter-spacing:-.01em;outline:0}
+#all p,#steps p{color:#dfe6da}
+#all .brass{margin-top:10px}
+.bar{height:10px;margin-top:12px;border-radius:10px;background:#ffffff1c;overflow:hidden}
+.bar::after{content:"";display:block;width:100%;height:100%;border-radius:10px;background:var(--brass);transform-origin:0 0;transform:scaleX(var(--k,0))}
+#steps ol{list-style:none;display:grid;gap:12px 24px;margin:10px 0 8px;padding:0;counter-reset:step}
+#steps li{position:relative;min-height:30px;padding:3px 0 0 42px}
+#steps li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--brass);color:var(--ink);font:800 17px/30px var(--sign);text-align:center}
+#steps svg{display:inline-block;width:18px;height:22px;margin:0 2px -4px 4px}
+#steps .small{color:var(--dim);font-size:16px}
+@media (min-width:760px){.foot{min-height:48px}#all{grid-template-columns:1fr 340px;align-items:center}#all h2,#all p{grid-column:1}#all .brass,.bar{grid-column:2;grid-row:1/3;margin-top:0}#steps ol{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
 <main id="room">
   <header><h1>Game Room</h1><p id="news" role="status"></p></header>
+  <section id="all" aria-label="Install" aria-live="polite" hidden></section>
+  <section id="steps" aria-labelledby="steps-title" hidden>
+    <h2 id="steps-title">Install everything</h2>
+    <ol>
+      <li>Tap Share<svg viewBox="0 0 20 24" aria-hidden="true"><path d="M6 8H3v14h14V8h-3M10 15V2M6 5.8 10 1.8l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+      <li>Tap "Add to Home Screen", then "Add"</li>
+      <li>Open the new icon with wifi. It installs all three games by itself.</li>
+    </ol>
+    <p class="small">No Share there? Open this page in Safari.</p>
+  </section>
   <ul id="shelf">
     <li><a class="cover" href="../" tabindex="-1" aria-hidden="true"><img src="covers/hebrew.jpg" alt="" width="640" height="360"></a>
-      <div class="words"><h2>Two Words Hebrew</h2><p class="line">Learn Hebrew, two words at a time. Its games open at 6 words: a battle, a car race and a harbor. With a space station for kids.</p><a class="brass" href="../" aria-label="Play Two Words Hebrew">Play</a><div class="foot"></div></div></li>
+      <div class="words"><h2>Two Words Hebrew</h2><p class="line">Learn Hebrew, two words at a time. Its games open at 6 words: a battle, a car race and a harbor. With a space station for kids.</p><a class="brass" href="../" aria-label="Play Two Words Hebrew">Play</a><div class="foot" data-size="76258198"></div></div></li>
     <li><a class="cover" href="southern-front/index.html" tabindex="-1" aria-hidden="true"><img src="covers/front.jpg" alt="" width="640" height="360"></a>
       <div class="words"><h2>Southern Front</h2><p class="line">The war game with cards. Pick your deck and take the enemy post.</p><a class="brass" href="southern-front/index.html" aria-label="Play Southern Front">Play</a><div class="foot" data-game="front" data-size="17518296"></div></div></li>
     <li><a class="cover" href="hold-the-line/index.html" tabindex="-1" aria-hidden="true"><img src="covers/line.jpg" alt="" width="640" height="360"></a>
       <div class="words"><h2>Southern Front: Hold the Line</h2><p class="line">The tower game. Hold the border fence, wave after wave.</p><a class="brass" href="hold-the-line/index.html" aria-label="Play Southern Front: Hold the Line">Play</a><div class="foot" data-game="line" data-size="6385808"></div></div></li>
   </ul>
   <footer>
-    <p id="tip" hidden>Tap Share, then Add to Home Screen. Safari may forget your wins if you stay away for a week.</p>
+    <p id="tip" hidden>Here your wins may go away after a week without play. In the icon they stay.</p>
     <p>What you win is saved on this device.</p>
   </footer>
 </main>
 <script>
 /* Game Room, the open page: what it adds to its three links. The games are plain files and play without any of this.
 
-   It saves a war game on the device for days with no wifi. Only a tap on "Save for no wifi" brings a worker (sw.js) onto
-   the device; until then nothing stands between the games and the web. The Hebrew app saves itself, in its own way, and
+   It saves them on the device for days with no wifi: all three with one tap ("Install everything", and without a tap in the
+   icon on a home screen), or one war game at a time ("Save for no wifi"). Only that brings a worker (sw.js) onto the device;
+   until then nothing stands between the games and the web. The Hebrew app has a worker of its own (../../pwa/src/sw.js) and
+   saves itself when it is opened. For who wants everything this page saves it in the same way, into the same place. The app
    shows the way back to this page to everybody who came from here (../../pwa/src/boot.js). */
 (() => {
   'use strict';
   const $ = id => document.getElementById(id), HERE = new URL('./', location.href).href, CACHE = 'open-games:' + new URL(HERE).pathname;
   const el = (tag, props, ...inside) => { const e = Object.assign(document.createElement(tag), props); e.append(...inside); return e; };
-  const FULL = 'This device is out of space.', AGAIN = 'Not everything is saved yet. Go online and tap once more.';
+  const sleep = ms => new Promise(done => setTimeout(done, ms));
+  const FULL = 'This device is out of space.', AGAIN = 'Not everything is saved yet. Go online and tap once more.', NONE = 'This browser does not save games.', WHOLE = 'Saved. It plays with no wifi.';
   if (location.search) { if (location.search === '?off') $('news').textContent = 'That game is not saved yet. Go online and tap "Save for no wifi".'; history.replaceState(null, '', HERE + 'index.html'); }
-  $('tip').hidden = !(/iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1)) || navigator.standalone === true;
 
   const framed = (() => { try { return window.top !== window.self; } catch (error) { return true; } })();
+  const icon = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || / GameRoom\//.test(navigator.userAgent);   // opened from its icon, not in the browser. The last one is the Android app (../../android/)
+  /* an iPhone or iPad that shows the page in its browser. The icon keeps a store of its own there: everything is saved in the icon, and here stand the steps to it */
+  const apple = !icon && (/iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1));
+  $('tip').hidden = $('steps').hidden = !apple || framed;
+
   if (framed || !('serviceWorker' in navigator) || !('caches' in window) || !window.crypto || !crypto.subtle) return;
-  const sw = navigator.serviceWorker, feet = [...document.querySelectorAll('.foot[data-game]')];
-  let table = null, saving = false;                                             // table: what the worker in charge knows: {build, files, games}
-  const line = [];                                                              // games that wait while another one is being saved
-  let full = false; sw.addEventListener('message', event => { if (event.data && event.data.type === 'games-full') full = true; });   // the worker found no room
+  const sw = navigator.serviceWorker, feet = [...document.querySelectorAll('.foot[data-game]')], appFoot = document.querySelector('.foot:not([data-game])'), app = new URL('../', HERE).href;
+  let table = null, book = null, saving = null;                                 // table: what the worker in charge knows: {build, files, games}; book: the same of the Hebrew app: {build, files, types, cache}; saving: the card that is being saved
+  const line = [];                                                              // cards that wait while another one is being saved
+  let full = false; sw.addEventListener('message', event => { if (event.data && /^(games-)?full$/.test(event.data.type)) full = true; });   // a worker found no room
 
   /* ---------- what lies on the device ---------- */
-  const ours = async () => (await sw.getRegistrations()).find(reg => reg.scope === HERE) || null;
+  const regOf = async scope => (await sw.getRegistrations()).find(reg => reg.scope === scope) || null;
   const urlOf = path => HERE + path + '?h=' + table.files[path][0], markOf = id => HERE + '~saved/' + id;
-  const kept = async () => new Set(await caches.has(CACHE) ? (await (await caches.open(CACHE)).keys()).map(request => request.url) : []);
+  const kept = async (name = CACHE) => new Set(await caches.has(name) ? (await (await caches.open(name)).keys()).map(request => request.url) : []);
   const left = (id, have) => [...(table.shell || []), ...table.games[id]].filter(path => !have.has(urlOf(path)));   // with no wifi a game needs this page, too
-  const weight = paths => paths.reduce((n, path) => n + table.files[path][1], 0);
+  const weigh = (paths, files) => paths.reduce((n, path) => n + files[path][1], 0), weight = paths => weigh(paths, table.files);
   const mb = n => (n < 1e7 ? (n / 1e6).toFixed(1) : Math.round(n / 1e6)) + ' MB';
+  const appUrl = path => new URL(path + '?h=' + book.files[path][0].slice(0, 16), app).href;   // as in the app's own worker
+  const appLeft = async () => { const have = await kept(book.cache); return Object.keys(book.files).filter(path => !have.has(appUrl(path))); };
   function ready(reg) {
     if (reg.active) return Promise.resolve(reg.active);
     return new Promise((done, no) => {
@@ -111,17 +141,24 @@ h2,.save{text-wrap:balance}
       worker.addEventListener('statechange', () => { if (worker.state === 'activated') done(worker); else if (worker.state === 'redundant') no(new Error('the worker did not start')); });
     });
   }
-  const ask = worker => new Promise((done, no) => {
-    const pipe = new MessageChannel(), late = setTimeout(() => no(new Error('the worker does not answer')), 15000);
+  const ask = (worker, ms = 15000) => new Promise((done, no) => {
+    const pipe = new MessageChannel(), late = setTimeout(() => no(new Error('the worker does not answer')), ms);
     pipe.port1.onmessage = event => { clearTimeout(late); done(event.data); };
     worker.postMessage({type: 'table'}, [pipe.port2]);
   });
+  /* what the two workers know, where they are on this device. An older worker of the Hebrew app does not know this question */
+  async function learnGames() { const reg = await regOf(HERE); if (reg && reg.active) table = await ask(reg.active); }
+  async function learnApp() { const reg = await regOf(app); appHere = !!(reg && reg.active); if (appHere) book = await ask(reg.active, 3000).catch(() => null); }
 
-  /* a file did not come: perhaps a newer build lies on the web by now, and no longer the files of this one. Waits until that one is in charge, or did not get there */
-  async function newer(reg) {
+  /* a file did not come: perhaps a newer build lies on the web by now, and no longer the files of this one. Waits until that one is in charge, or did not get
+     there. A new worker of the Hebrew app waits for a word before it takes over (tell): here nobody is in the middle of a lesson */
+  async function newer(reg, tell) {
     try { await reg.update(); } catch (error) { return; }
     const worker = reg.installing || reg.waiting;
-    if (worker) await new Promise(done => { const look = () => { if (/^(activated|redundant)$/.test(worker.state)) done(); }; worker.addEventListener('statechange', look); look(); });
+    if (worker) await new Promise(done => {
+      const look = () => { if (tell && worker.state === 'installed') { worker.postMessage({type: 'skip'}); setTimeout(done, 10000); } if (/^(activated|redundant)$/.test(worker.state)) done(); };
+      worker.addEventListener('statechange', look); look();
+    });
   }
 
   /* what stands under a game. Who is there with the keys or a screen reader stays there */
@@ -129,13 +166,19 @@ h2,.save{text-wrap:balance}
     const held = foot.contains(document.activeElement), first = nodes[0]; foot.replaceChildren(...nodes);
     if (held) { if (first.tagName !== 'BUTTON') first.tabIndex = -1; first.focus({preventScroll: true}); }
   }
+  const tell = (foot, text) => put(foot, el('p', {className: 'save', textContent: text}));
   function draw(foot, have, bad) {
     const id = foot.dataset.game, todo = table ? left(id, have) : null, whole = !!todo && !todo.length && have.has(markOf(id));
     const what = 'Save for no wifi (' + mb(todo && todo.length ? weight(todo) : +foot.dataset.size) + ')', but = el('button', {type: 'button', className: 'save', textContent: what, onclick: () => save(foot)});
     but.setAttribute('aria-label', what + ', ' + foot.parentElement.querySelector('h2').textContent);
-    put(foot, ...(bad ? [el('p', {className: 'save', textContent: bad})] : []), whole ? el('p', {className: 'save', textContent: 'Saved. It plays with no wifi.'}) : but);
+    put(foot, ...(bad ? [el('p', {className: 'save', textContent: bad})] : []), whole ? el('p', {className: 'save', textContent: WHOLE}) : but);
   }
   async function drawAll(but) { const have = await kept(); feet.forEach(foot => { if (!saving && foot !== but && !line.includes(foot)) draw(foot, have); }); return have; }
+  /* the Hebrew app saves itself when it is opened (on an iPhone only from the home screen) */
+  async function drawApp(bad) {
+    const whole = !!book && !(await appLeft()).length; if (saving === appFoot || line.includes(appFoot)) return;
+    if (bad || whole || !apple) tell(appFoot, bad || (whole ? WHOLE : 'It saves itself when you open it.'));
+  }
   /* a game that somebody saved stays saved: what is missing (a build that changed at that very moment, a file the browser threw out) is fetched again */
   async function mend() {
     for (const foot of feet) { const have = await drawAll(); if (table && !saving && have.has(markOf(foot.dataset.game)) && left(foot.dataset.game, have).length && navigator.onLine !== false) await save(foot); }
@@ -160,53 +203,140 @@ h2,.save{text-wrap:balance}
     return null;
   }
 
+  /* ---------- to save one card ---------- */
+  /* the files of a list, four at a time: '' or what went wrong */
+  async function bring(list, cache, file, count) {
+    let next = 0, bad = '';
+    const one = async () => {
+      while (next < list.length && !bad) {
+        const [url, want, type] = file(list[next++]), got = await take(url, want, type);
+        if (!got) { bad = bad || AGAIN; return; }
+        try { await cache.put(url, got); } catch (error) { bad = FULL; return; }
+        count(want[1]);
+      }
+    };
+    await Promise.all([one(), one(), one(), one()]);
+    return bad;
+  }
+  async function saveGame(id, job) {
+    const reg = await sw.register('sw.js', {scope: './', updateViaCache: 'none'}), cache = await caches.open(CACHE);
+    for (let round = 0; round < 3; round++) {                                   // once more when a newer worker took over meanwhile
+      table = await ask(await ready(reg)); job.bad = ''; const build = table.build, list = left(id, await kept()), all = weight(list) || 1; let done = 0;
+      job.bad = await bring(list, cache, path => [urlOf(path), table.files[path], (table.types || {})[path.split('.').pop()]], n => { done += n; job.show(done / all); });
+      if (!job.bad) await cache.put(markOf(id), new Response('1'));
+      if (job.bad === AGAIN) await newer(reg);
+      if (job.bad === FULL || (await ask(await ready(reg))).build === build) break;
+    }
+  }
+  /* the app's own worker brings what the app needs to start, this page the rest: its sound and the car game */
+  async function saveApp(job) {
+    const before = await regOf(app), reg = await sw.register(app + 'sw.js', {scope: app, updateViaCache: 'none'});
+    if (before && before.active) await newer(reg, true);
+    for (let round = 0; round < 3; round++) {
+      const worker = ready(reg); let there = false; worker.catch(() => {}).then(() => { there = true; });
+      if (!reg.active && reg.installing) try { book = await ask(reg.installing, 5000); while (!there) { job.show(1 - weigh(await appLeft(), book.files) / weigh(Object.keys(book.files), book.files)); await sleep(400); } } catch (error) { /* then nobody counts along */ }
+      book = await ask(await worker, 5000); job.bad = ''; appHere = true;
+      const build = book.build, list = await appLeft(), all = weigh(Object.keys(book.files), book.files); let done = all - weigh(list, book.files);
+      job.bad = await bring(list, await caches.open(book.cache), path => [appUrl(path), book.files[path], book.types[path.split('.').pop()]], n => { done += n; job.show(done / all); });
+      if (job.bad === AGAIN) await newer(reg, true);
+      if (job.bad === FULL || (await ask(await ready(reg), 5000)).build === build) break;
+    }
+  }
+  /* gives '' back, or what went wrong */
   async function save(foot) {
-    if (saving) { if (!line.includes(foot)) line.push(foot); put(foot, el('p', {className: 'save', textContent: 'Next in line…'})); return; }
-    saving = true; full = false;
-    const id = foot.dataset.game, bar = el('i', {}), words = el('span', {textContent: 'Saving…'}), news = el('p', {className: 'save'}, words, bar);
-    put(foot, news);
-    let awake = null, bad = '';
+    if (saving) { if (!line.includes(foot)) line.push(foot); tell(foot, 'Next in line…'); return ''; }
+    saving = foot; full = false;
+    const id = foot.dataset.game, bar = el('i', {}), words = el('span', {textContent: 'Saving…'});
+    put(foot, el('p', {className: 'save'}, words, bar));
+    const job = {bad: '', show: k => { k = Math.min(1, k); bar.style.setProperty('--k', k.toFixed(3)); words.textContent = 'Saving… ' + Math.floor(k * 100) + '%'; }};
+    let awake = null;
     try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (error) { /* it is saved all the same */ }
     try { if (navigator.wakeLock) awake = await navigator.wakeLock.request('screen'); } catch (error) { /* the screen may go dark */ }
-    try {
-      const reg = await sw.register('sw.js', {scope: './', updateViaCache: 'none'}), cache = await caches.open(CACHE);
-      for (let round = 0; round < 3; round++) {                                 // once more when a newer worker took over meanwhile
-        table = await ask(await ready(reg)); bad = ''; const build = table.build, list = left(id, await kept()), all = weight(list) || 1; let done = 0, next = 0;
-        const one = async () => {
-          while (next < list.length && !bad) {
-            const path = list[next++], file = await take(urlOf(path), table.files[path], (table.types || {})[path.split('.').pop()]);
-            if (!file) { bad = bad || AGAIN; return; }
-            try { await cache.put(urlOf(path), file); } catch (error) { bad = FULL; return; }
-            done += table.files[path][1]; const k = Math.min(1, done / all); bar.style.setProperty('--k', k.toFixed(3)); words.textContent = 'Saving… ' + Math.floor(k * 100) + '%';
-          }
-        };
-        await Promise.all([one(), one(), one(), one()]);
-        if (!bad) await cache.put(markOf(id), new Response('1'));
-        if (bad === AGAIN) await newer(reg);
-        if (bad === FULL || (await ask(await ready(reg))).build === build) break;
-      }
-    } catch (error) {
-      await new Promise(done => setTimeout(done, 300));                         // the worker's own word may come a moment later
-      bad = bad || (full ? FULL : /^(Security|NotSupported)Error$/.test(error.name) ? 'This browser does not save games.' : navigator.onLine === false || error instanceof TypeError ? 'No connection. Go online and try again.' : AGAIN);
+    try { await (id ? saveGame(id, job) : saveApp(job)); } catch (error) {
+      await sleep(300);                                                         // the worker's own word may come a moment later
+      job.bad = job.bad || (full ? FULL : /^(Security|NotSupported)Error$/.test(error.name) ? NONE : navigator.onLine === false || error instanceof TypeError ? 'No connection. Go online and try again.' : AGAIN);
     }
     try {                                                                       // half a game helps nobody and fills the device
-      if (bad === FULL && table) { const cache = await caches.open(CACHE); for (const url of [...table.games[id].map(urlOf), markOf(id)]) await cache.delete(url); } else if (bad === FULL) await caches.delete(CACHE);
+      if (job.bad === FULL && id && table) { const cache = await caches.open(CACHE); for (const url of [...table.games[id].map(urlOf), markOf(id)]) await cache.delete(url); } else if (job.bad === FULL && id) await caches.delete(CACHE);
     } catch (error) { /* then it stays */ }
     try { if (awake) await awake.release(); } catch (error) { /* gone already */ }
-    saving = false;
-    draw(foot, await kept().catch(() => new Set()), bad); await drawAll(foot).catch(() => {});
+    saving = null;
+    if (id) draw(foot, await kept().catch(() => new Set()), job.bad); else await drawApp(job.bad).catch(() => {});
+    await drawAll(foot).catch(() => {});
     if (line.length && !saving) await save(line.shift());
+    return job.bad;
   }
 
-  /* the Hebrew app saves itself when it is opened (on an iPhone only from the home screen). With no connection it opens only where that was done */
-  const app = new URL('../', HERE).href, appFoot = document.querySelector('.foot:not([data-game])'), tell = text => appFoot.replaceChildren(el('p', {className: 'save', textContent: text}));
+  /* with no connection the Hebrew app opens only where it was opened or saved before */
   let appHere = true;
-  for (const link of document.querySelectorAll('#shelf a')) if (link.href === app) link.addEventListener('click', event => { if (navigator.onLine === false && !appHere) { event.preventDefault(); tell('It is not saved yet. Open it once with wifi.'); } });
+  for (const link of document.querySelectorAll('#shelf a')) if (link.href === app) link.addEventListener('click', event => { if (navigator.onLine === false && !appHere) { event.preventDefault(); tell(appFoot, 'It is not saved yet. Open it once with wifi.'); } });
+
+  /* ---------- everything in one go ---------- */
+  const strip = $('all'), WISH = markOf('all');                                 // WISH: somebody wanted everything on this device. What is missing later is brought without a tap
+  let begun = false, running = false, owed = false, fresh = false, placed = false, box = null;   // fresh: it was brought in this visit; box: the browser's own "Install app?"
+  const lean = () => { const net = navigator.connection; return !!net && (net.saveData === true || net.type === 'cellular'); };   // then nothing big is brought without a tap
+
+  /* how much of the three lies here: {all, done} in bytes, and whether that is everything */
+  async function tally() {
+    const have = await kept(), mine = table ? [...new Set([...(table.shell || []), ...feet.flatMap(foot => table.games[foot.dataset.game])])] : null, theirs = book ? Object.keys(book.files) : null;
+    const all = (mine ? weight(mine) : feet.reduce((n, foot) => n + +foot.dataset.size, 0)) + (theirs ? weigh(theirs, book.files) : +appFoot.dataset.size);
+    const done = (mine ? weight(mine.filter(path => have.has(urlOf(path)))) : 0) + (theirs ? weigh(theirs, book.files) - weigh(await appLeft(), book.files) : 0);
+    return {all, done, whole: !!mine && !!theirs && done === all && feet.every(foot => have.has(markOf(foot.dataset.game)))};
+  }
+  const about = n => 'about ' + (n >= 2e7 ? Math.round(n / 1e7) * 10 + ' MB' : mb(n));
+  const button = (text, tap) => el('button', {type: 'button', className: 'brass', textContent: text, onclick: tap});
+  const askBox = () => { const event = box; box = null; try { event.prompt(); } catch (error) { /* it was asked already */ } };
+
+  /* what the strip above the games says while nothing is being brought */
+  async function offer(bad = '') {
+    if (!begun || running || apple) return;
+    const now = await tally(); if (running) return;
+    const say = (title, text, but) => { put(strip, el('h2', {textContent: title}), el('p', {textContent: text}), ...(but ? [but] : [])); strip.hidden = false; };
+    const go = () => { if (box) askBox(); everything(); };
+    if (!now.whole && bad === FULL) say('This device is out of space', 'Everything needs ' + about(now.all) + '.', button('Try again', go));
+    else if (!now.whole && bad === NONE) strip.hidden = true;
+    else if (!now.whole && bad) say('Not finished yet', 'Go online and tap once more.', button('Try again', go));
+    else if (!now.whole) say('All three games on this device', 'That is ' + about(now.all - now.done) + '. Then they play with no wifi.', button('Install everything', go));
+    else if (box && !icon) say('Everything is saved', 'Now the icon.', button('Add the icon', () => { askBox(); fresh = true; offer(); }));
+    else if (fresh) say(icon || placed ? 'Everything is installed' : 'Everything is saved', placed ? 'Tap the icon "Game Room" to play.' : !icon && /Android/.test(navigator.userAgent) ? 'For an icon, open the browser menu and tap "Add to Home screen".' : 'It plays with no wifi.');
+    else strip.hidden = true;
+  }
+
+  async function everything() {
+    if (running) return; running = true; let bad = '', best = 0;
+    const words = el('h2', {textContent: 'Installing…', ariaLive: 'off'}), bar = el('div', {className: 'bar', role: 'progressbar', ariaLabel: 'Installing'});
+    put(strip, words, el('p', {textContent: 'Keep this open.'}), bar); strip.hidden = false;
+    (async () => {
+      while (running) {
+        try { if (!table) await learnGames(); if (!book && !saving) await learnApp(); const now = await tally(); best = Math.max(best, Math.min(.99, now.done / now.all)); if (running) { words.textContent = 'Installing… ' + Math.floor(best * 100) + '%'; bar.style.setProperty('--k', best.toFixed(3)); bar.ariaValueNow = String(Math.floor(best * 100)); } } catch (error) { /* the next look */ }
+        await sleep(500);
+      }
+    })();
+    const work = async () => {
+      try { await (await caches.open(CACHE)).put(WISH, new Response('1')); } catch (error) { /* then it takes one more tap some day */ }
+      while (saving) await sleep(200);
+      await learnGames(); await learnApp();                                     // another window may have brought it while this one waited
+      for (const foot of [appFoot, ...feet]) {
+        const have = await kept(), id = foot.dataset.game, whole = id ? !!table && !left(id, have).length && have.has(markOf(id)) : !!book && !(await appLeft()).length;
+        if (whole) continue;
+        const wrong = await save(foot); bad = bad || wrong; if (wrong && wrong !== AGAIN) break;
+      }
+    };
+    /* the page in the browser and the icon's own window share one store: only one of them brings, and the other one counts along */
+    try { if (navigator.locks && navigator.locks.request) await navigator.locks.request(CACHE + ':all', work); else await work(); } catch (error) { bad = bad || AGAIN; }
+    const now = await tally().catch(() => ({whole: false})); running = false; fresh = now.whole; owed = !now.whole;
+    if (!bad) { await drawAll().catch(() => {}); await drawApp().catch(() => {}); }   // else the card says what went wrong
+    await offer(now.whole ? '' : bad || AGAIN).catch(() => {});
+  }
+  window.addEventListener('beforeinstallprompt', event => { event.preventDefault(); box = event; offer().catch(() => {}); });
+  window.addEventListener('appinstalled', () => { box = null; placed = true; offer().catch(() => {}); });
+  const again = () => { if (begun && owed && !running && !saving && !document.hidden && navigator.onLine !== false) start(); };
+  window.addEventListener('online', again); document.addEventListener('visibilitychange', again);
 
   /* a newer build took over: what was saved is saved again already (sw.js does that before it takes over) */
   sw.addEventListener('controllerchange', async () => {
     try {
-      const reg = await ours(); if (!reg || !reg.active || saving) return;
+      const reg = await regOf(HERE); if (!reg || !reg.active || saving) return;
       const before = table && table.build; table = await ask(reg.active);
       if (before && before !== table.build) $('news').textContent = 'New version.';
       await mend();
@@ -214,9 +344,14 @@ h2,.save{text-wrap:balance}
   });
   async function start() {
     try { await caches.has(CACHE); } catch (error) { return; }                  // a private tab saves nothing: then nothing is offered
-    try { if ($('tip').hidden) tell('It saves itself when you open it.'); appHere = (await sw.getRegistrations()).some(reg => reg.scope === app && reg.active); const reg = await ours(); if (reg && reg.active) table = await ask(reg.active); await mend(); await drawAll(); } catch (error) { /* the games play all the same */ }
+    try {
+      if (!apple) tell(appFoot, 'It saves itself when you open it.');
+      table = book = null; await learnGames(); await mend(); await drawAll(); await learnApp(); await drawApp(); begun = true;
+      const now = await tally(); owed = !apple && !now.whole && (icon || (await kept()).has(WISH));
+      if (owed && navigator.onLine !== false && !lean()) await everything(); else await offer();
+    } catch (error) { /* the games play all the same */ }
   }
-  window.addEventListener('pageshow', event => { if (event.persisted) { saving = false; start(); } });
+  window.addEventListener('pageshow', event => { if (event.persisted) { saving = null; running = false; start(); } });
   start();
 })();
 </script>
