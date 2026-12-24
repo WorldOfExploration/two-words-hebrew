@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Words on Wheels - מילים על גלגלים</title>
+<meta name="claude:search" content="Words on Wheels is a 3D kart racing game for children who learn Hebrew. The player hears a Hebrew word and drives through the right picture to get a turbo; the place at the finish depends on the right answers. There is a big dressing room for the driver, her kart and her pet, a fashion show with Hebrew clothes and colors, three worlds, and a sticker album with 157 words with sound and nikud.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#ff8fc8">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="c" aria-label="The race"></canvas>
+<div id="ui"></div>
+<div id="boot"><div class="bootcard"><b lang="he" dir="rtl">מִלִּים עַל גַּלְגַּלִּים</b><span>Words on Wheels</span><i class="bar"><i id="bar"></i></i><p id="bootmsg"></p></div></div>
+<noscript><p style="padding:2em;font:18px sans-serif">This game needs JavaScript.</p></noscript>
+<script>
+/* If one of the game's files does not come, or this browser is too old for it, main.js never runs. Then the page says so itself, and tells the app. */
+(function(){var old=!('noModule' in document.createElement('script'));
+addEventListener('error',function(e){if(e.error instanceof SyntaxError||/SyntaxError/.test(e.message||''))old=true},true);
+addEventListener('load',function(){if(document.documentElement.getAttribute('data-run'))return;
+document.getElementById('bootmsg').textContent=old?'This device is too old for this game. Please try a newer phone or computer.':'The game could not be loaded. Check the connection and try again.';
+try{var a=window.frameElement&&frameElement.__kart;if(a)a.failed()}catch(e){}})})();
+</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

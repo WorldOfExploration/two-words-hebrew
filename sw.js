@@ -8,7 +8,7 @@
    The build (build_pwa.py) fills in BUILD, FILES and TYPES. */
 'use strict';
 
-const BUILD = 'caf34518303a';
+const BUILD = 'a37e889690ff';
 /* path -> [sha256, bytes]: every file the app can ask for */
 const FILES = {
  "audio/k000.mp3": ["365506ff7c3d732833a9954d2094a81710f1d4dc71affccccf6773c38c719b32", 79200],
@@ -249,7 +249,64 @@ const FILES = {
  "icons/icon-192.png": ["cab12ca6fdcd91c90e1cd4936325776967ac393ecd3e6835f84efc105a5efda1", 14144],
  "icons/icon-512.png": ["7795e38db8839d19a4a64d55f0247dc8883f0f69073f21b4653494175115ed61", 41836],
  "icons/icon-maskable-512.png": ["747cdbcd857034ad23e749a4e42ad385808e8db0291a1d6835c4c2d732755f4f", 23903],
- "index.html": ["0b630b697b3d4195abae7521ca040addc51b764836a9b229b4408a5e3486faf6", 454778],
+ "index.html": ["07386a32da2dc3c585d7749ce3cf6b2e27ad0d58cae42a96d0a796f5be9f30af", 468325],
+ "kart/assets/amb_beach.mp3": ["961353978c733130d90aaf374a3b58aae9f3062346911bcc66b2c92a6dcfb16e", 65828],
+ "kart/assets/amb_crowd.mp3": ["dc6b6a63b95e2fb209eb72de807bec1f8f965c6b1bb0e39459ffa528a8aec991", 49946],
+ "kart/assets/amb_forest.mp3": ["8e66d3bfa1b01f40b2ef01df9b9f93047888ee06fc0f527ec1a79976299449c7", 65828],
+ "kart/assets/amb_sky.mp3": ["58dc923deb7db7c849c11e50ec1e3b1b60850ed3825e435232d1bc7919dab4ad", 65828],
+ "kart/assets/animals.bin": ["032f01bcb754cdd33cf6c7eb85f6fe5cbfa24504f58df20c2119d1a0c8ce7d64", 598546],
+ "kart/assets/animals.json": ["84d9aa4a023809e7e887a95f826b28df74eb6ba5e4e5b42d8507b88d359e0f4d", 69878],
+ "kart/assets/icons.webp": ["2051e40d868a0def1df2f17d089730892845e3df8c437bfbfa4c5957729cfb2b", 345812],
+ "kart/assets/items.json": ["8d1bbfac8686372cc227ae7f7d1c82e44d86d110b6b063fea87c8553e190d236", 1401],
+ "kart/assets/items.webp": ["3bdd960f7c3e7ea2972525f0dd95a5914f8e04ecb1b39a9f7eeb0179432d3cd0", 343262],
+ "kart/assets/karts.bin": ["3640b93d0ba48f34b45c4753d7fdc635d1e9d0d7013550c025cfe390ca4a471d", 1006543],
+ "kart/assets/karts.json": ["2fd4e3cff3acb79e0958be401c9f8552b4fe31300426944fc934adfe470b0765", 50948],
+ "kart/assets/music_beach.mp3": ["ed098e94204cf58266a9927e06931140977192709527e55d4cf916150d3cfea4", 1070445],
+ "kart/assets/music_forest.mp3": ["c30194fa839e3b714c5b5b90a5b1ab0925d405d1fbecacf648abdd162870a7ef", 1105554],
+ "kart/assets/music_home.mp3": ["aa4e86795cb438b1315a457d0820809042d2b2c5822f53a4d5440c5178165f16", 1018148],
+ "kart/assets/music_show.mp3": ["a699fd364f532b34d49ed4193064b927477603bff07b286c8130fd952f0305ba", 900023],
+ "kart/assets/music_sky.mp3": ["278c2d1e5aeefa205c2a29602a03ca032c1b57e2df1377efc5b2a1652cd4c839", 1156023],
+ "kart/assets/people.bin": ["4ae12870f66821d113974c5a20f1fb4d4118b411acfa1383992365ad5cc58ef4", 848618],
+ "kart/assets/people.json": ["05e65a5650eba1af270f9f59cb0635d2276f5083cf4e9350437533e37aad9329", 18799],
+ "kart/assets/pics.webp": ["3b4cf3e182dd6bae193b9d702714adb626e5024850d94d79518775fa46a57c8b", 1057616],
+ "kart/assets/sfx.bin": ["84646f8ebdd5c71d5b599acff3d43c8d93d3de96c1f8e6760e2fa7f1ac7e704f", 884660],
+ "kart/assets/sfx.json": ["78e6781f3f997430062d18a81213ea54a3046d506a1d8bcba900884045087c67", 1676],
+ "kart/assets/shouts.bin": ["7b2daebe07fc5915bcbbf547b81baffbde81d4ee544fbb6bf852068f1b31edcc", 363657],
+ "kart/assets/shouts.json": ["1508cb7c91eb9508d9c3b745401fd66537f8a66e5561e112fa38ca32f76b8618", 4460],
+ "kart/assets/voice.bin": ["efce27c9132ea7ba9c68da3ff638b4d51a7ec9e817e13ae7c27cfd7a1c12dba5", 1450656],
+ "kart/assets/words.json": ["9ed75acb84226c8c4ec39ed457e4ff72ff3922f8bb55d3c2cb843aa901880b18", 38801],
+ "kart/assets/world.bin": ["4d1a5dc6784a4ba9f6533b61fcbbb3bfa1119b8cb54403e0b786423ff144dbcb", 758261],
+ "kart/assets/world.json": ["53860a523e602360c9dfc65eda305c3af1de2313c571f0bdd86681e2d456f995", 51833],
+ "kart/assets/world_beach.webp": ["1441258c222f979acd06c518e3211f5dd0c636920a005aae06c456da7ac77d7c", 38998],
+ "kart/assets/world_forest.webp": ["b7f0a71a2c027630f95506347a40e11b6443bac47236225542e8a20f91df9b6f", 47660],
+ "kart/assets/world_sky.webp": ["80d33f76a6601fed471278a032e5d7f6b2e384044aeda2e31ad7309ffbea08ac", 38750],
+ "kart/css/style.css": ["2d2abe575a738ec804bcf6789707e818bd15698bee810fbd17703d3b13a7aaab", 41549],
+ "kart/fonts/fredoka-hebrew-500-normal.woff2": ["e55736f8bb9eea2eb30d7f1526d630ee96bbd4065ca6c3c78193e8896a942f59", 5148],
+ "kart/fonts/fredoka-hebrew-600-normal.woff2": ["7521b23981c7dc8a240d4cd1568e299bb2b591693b185e30fcb726fc118d6c6f", 5188],
+ "kart/fonts/fredoka-hebrew-700-normal.woff2": ["8db0c34bbf298aad8c4ddfe6eda5769822c4e15f5633d189d7840af6a5aa4a6a", 5012],
+ "kart/fonts/fredoka-latin-500-normal.woff2": ["7d76e44a94b02894b384fc98c124ccf521d8460bf0e0bbe31c1b6b4be6099620", 16248],
+ "kart/fonts/fredoka-latin-600-normal.woff2": ["b62f2898de150f019961f4884a49f83dcd2ce74375be5e0992c594ebb8f30294", 16468],
+ "kart/fonts/fredoka-latin-700-normal.woff2": ["ee61b48acab42fcfee4e1c398b03bbae7e09d1be8471779c440a97dc85118c16", 15900],
+ "kart/index.html": ["797f957d9a4556310bf41635224f30d77a2e8a11e6be19484dd0f187f82a95b9", 1947],
+ "kart/js/catalog.js": ["777105263d40878933f63e1bba1b2581db88f98ef1d784ed9a56252047622221", 11132],
+ "kart/js/face.js": ["a923db94067634f1659aaf24fad95460233e7e16ba41ea7e687f32979a507af3", 6463],
+ "kart/js/fx.js": ["1b7c0f6f236033515ab35e4acbeee201a22fc74c0c69537006d3717f6eb81d5c", 21054],
+ "kart/js/garage.js": ["f5e53702b765a8bcab85d55192a7fc4cf749a2276304e238fad8611671cd53cf", 15750],
+ "kart/js/light.js": ["53907b970108cbd5078de70b211a2d475a274d32fd36b544dc6617ca88dd0ffc", 2711],
+ "kart/js/main.js": ["8d582becc1050a20d7f245e06a9a6de90a7f340da7794d5c416c391e795a249d", 20281],
+ "kart/js/post.js": ["0c05b346173e06afe3af79b411f6ab205fc79a2c50de8ee44a87ea3f1252c051", 6600],
+ "kart/js/race.js": ["8b6566b2ce3cd307235ac5f55c2349c4a059a83788cfe44d342bc2280394e550", 35972],
+ "kart/js/racer.js": ["5f17d4d161e77f5ba929bcd666d7244641778389fd61b071584025ef46abbf6a", 17778],
+ "kart/js/save.js": ["5e0418f3b2094fbd28ec8fc580e1c0a2443fb453dc36d1720543c2b18ba217c9", 10592],
+ "kart/js/sim.js": ["5317769d4310aceac5ad2cd900d128b5fbfb8f20b09a681732c515f7513b8b62", 22211],
+ "kart/js/sound.js": ["cce6779453552f1047004294c60d065a196f6429fecfda7535302eee2b4e6cb6", 9885],
+ "kart/js/stage.js": ["c1db83caac11d83077d0ea31d7f67155a4a6c2a44068df01791bf7bdeba5645e", 14346],
+ "kart/js/toy.js": ["cf9604683185ca6ec41fd77674c0bc9d213d043c2984f2fec06565791327c4dd", 16082],
+ "kart/js/track.js": ["f78351a036bb00f50bd3227b8a5af4ddcf96f93ff8de035ec1d6d13e4f719085", 6759],
+ "kart/js/ui.js": ["9b6546b19c866ae5a29ba1517e0a2fa5811d4fffdcdad7076e185be06f6428c0", 29290],
+ "kart/js/words.js": ["f9a4f8548a8e35039e519ecdf0a39a03956f3f670b59565cd40262e9373ae5e0", 5460],
+ "kart/js/worlds.js": ["a63e4686c9fb388daeda83e73796a010c0bfadf99677f26df573486c53123c8d", 55072],
+ "kart/lib/three.js": ["08fd7545d13d2c7fb65ab691530a802dafefd638596501854f267d0fb13c39e7", 691648],
  "kids/kids.js": ["a0740c57c0d6ebf61757945d91c52393e942b311a336afbf908e89e11b13cbc5", 318578],
  "manifest.webmanifest": ["fc99357739cf6fc097039dcd449836558e578cae36481f68eeb213a4ba36b8c5", 592],
  "stories.json": ["9d1d2f5cea89352f784a539964ca46ab8c2a40b8809bdfe263e6af14fdef5bdf", 147513],
@@ -257,6 +314,7 @@ const FILES = {
 };
 /* file ending -> content type: the answers come from the cache, not from a web server */
 const TYPES = {
+ "bin": "application/octet-stream",
  "css": "text/css; charset=utf-8",
  "html": "text/html; charset=utf-8",
  "jpg": "image/jpeg",
@@ -274,13 +332,15 @@ const SCOPE_PATH = new URL(SCOPE).pathname;
 const CACHE = 'two-words-hebrew:' + SCOPE_PATH;        // two copies on one host keep apart
 const PATHS = Object.keys(FILES);
 const KEY = new Map(PATHS.map(path => [path, new URL(path + '?h=' + FILES[path][0].slice(0, 16), SCOPE).href]));
-/* The sound packs are most of the weight. The page saves them after the start (the boot script
-   in index.html): a worker may be stopped at any time, a page stays while it is open. */
-const isPack = path => path.startsWith('audio/') && path.endsWith('.mp3');
+/* The sound packs and the car game are most of the weight, and the first lesson does not wait for
+   them. The page saves them after the start (the boot script in index.html): a worker may be
+   stopped at any time, a page stays while it is open. */
+const isPack = path => (path.startsWith('audio/') && path.endsWith('.mp3')) || path.startsWith('kart/');
 const CORE = PATHS.filter(path => !isPack(path));
-/* From the last to the first: a page that is still saving goes the other way, so the two meet
-   once and do not fetch the same files side by side. */
-const PACKS = PATHS.filter(isPack).reverse();
+/* The sound first, then the car game, as on the page. Each from the last to the first: a page that
+   is still saving goes the other way, so the two meet and do not fetch the same files side by side. */
+const isGame = path => path.startsWith('kart/');
+const PACKS = PATHS.filter(path => isPack(path) && !isGame(path)).reverse().concat(PATHS.filter(isGame).reverse());
 
 const hex = buffer => Array.from(new Uint8Array(buffer), byte => byte.toString(16).padStart(2, '0')).join('');
 const typeOf = path => TYPES[path.slice(path.lastIndexOf('.') + 1)] || 'application/octet-stream';
@@ -337,7 +397,9 @@ async function eachOf(items, atOnce, task) {
    this device before. It may start with no network, days later, and it drops the older packs
    then: without this, words that spoke would be silent. In a browser that shows the iPhone hint
    no sound was saved, and none is fetched here. A device with no room left for the sound does
-   not hold the new version back: the page says so, and the app runs.
+   not hold the new version back: the page says so, and the app runs. Nor does a file of the car
+   game that does not come: one game must not keep the whole app from its new version. The page
+   fetches it later, and says until then that something is missing.
 
    At the end it looks at the cache again. An older version may have started in the meantime and
    dropped files that were there when this one began (see activate). */
@@ -347,18 +409,20 @@ async function install() {
   const save = async path => cache.put(KEY.get(path), stored(path, await fetchChecked(path)));
   const withSound = !!self.registration.active && [...await savedNow()].some(url => /\.mp3\?h=/.test(url));
   let full = false;
+  const leftOut = new Set();
   const savePack = async path => {
     if (full || await cache.match(KEY.get(path))) return;   // the open page may have saved it meanwhile
     try {
       await save(path);
     } catch (error) {
-      if (!noRoom(error)) throw error;
-      full = true;
+      if (noRoom(error)) full = true;
+      else if (isGame(path)) leftOut.add(path);
+      else throw error;
     }
   };
   for (let turn = 1; ; turn++) {
     const have = await savedNow();
-    const missing = paths => paths.filter(path => !have.has(KEY.get(path)));
+    const missing = paths => paths.filter(path => !have.has(KEY.get(path)) && !leftOut.has(path));
     const core = missing(CORE);
     const packs = withSound && !full ? missing(PACKS) : [];
     if (!core.length && !packs.length) return;
@@ -461,10 +525,11 @@ self.addEventListener('fetch', event => {
   if (path === '') path = 'index.html';                                     // the query ("?v=...") is not part of the name
   if (KEY.has(path)) {
     event.respondWith(answer(request, path));
-  } else if (request.mode === 'navigate' && !/\.[A-Za-z0-9]+$/.test(path)) {
+  } else if (request.mode === 'navigate' && !/\.[A-Za-z0-9]+$/.test(path) && !/^play(\/|$)/.test(path)) {
     /* Any other page address in here is the app. It is one page and its links are relative, so it
        must run at the scope's own address. An address that names a file (README.md, a licence)
-       is not the app's: it is left to the network, like everything else that is not in FILES. */
+       is not the app's: it is left to the network, like everything else that is not in FILES.
+       So is play/: that is the Game Room, a site of its own with its own worker. */
     event.respondWith(Response.redirect(SCOPE, 302));
   }
 });

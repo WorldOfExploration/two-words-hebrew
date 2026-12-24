@@ -532,6 +532,17 @@ body[data-view=battle] #app{display:none}
 #harbor-shell .btn.ghost{color:#f5edd9;border-color:rgba(245,237,217,.45)}
 body[data-view=harbor]{overflow:hidden}
 body[data-view=harbor] #app{display:none}
+/* === 22-kart.css === */
+/* ---------- Words on Wheels' host (src/17c-kart.js). The game's own look lives only inside its frame. ---------- */
+#kart-host{position:fixed;inset:0;z-index:30;background:#ffc4e2;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#kart-host[hidden],#kart-shell[hidden]{display:none}
+#kart-frame{display:block;width:100%;height:100%;border:0;background:#ffc4e2}
+#kart-shell{position:absolute;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom,0px));z-index:1;display:flex;flex-direction:column;align-items:center;gap:12px;padding:0 24px;color:#5a2a82;text-align:center;pointer-events:none}
+#kart-shell[data-state=none]{top:0;bottom:0;justify-content:center;background:#ffc4e2}
+#kart-shell .btn{min-width:160px;width:auto;pointer-events:auto}
+#kart-shell .btn.ghost{color:#5a2a82;border-color:rgba(90,42,130,.5);background:rgba(255,255,255,.55)}
+body[data-view=kart]{overflow:hidden}
+body[data-view=kart] #app{display:none}
 /* === 30-games.css === */
 /* The mini-games of notes/games/SPEC-GAMES.md: Match Rush's picture, listen and Double pieces, and Word Bricks */
 .rb.pic{font-size:34px;line-height:1;padding:4px 10px}
@@ -1247,7 +1258,7 @@ function scenery(si,o){o=o||{};const stop=STOPS[si]||STOPS[0],P=LAND[stop[4]]||L
 /* ---------- shared screen pieces ---------- */
 let autoT=0,timers=[],dragPick=null,HEX=null;
 function setView(v){view=v;document.body.dataset.view=v;}
-function leave(){battleOff();harborOff();brkStop();arcStop();stopListen();clearTimeout(autoT);timers.forEach(t=>{clearInterval(t);clearTimeout(t);});timers=[];stopSpeech();document.querySelectorAll('.ov,.dragghost,.burst,.fly').forEach(x=>x.remove());dragPick=null;}
+function leave(){battleOff();harborOff();kartOff();brkStop();arcStop();stopListen();clearTimeout(autoT);timers.forEach(t=>{clearInterval(t);clearTimeout(t);});timers=[];stopSpeech();document.querySelectorAll('.ov,.dragghost,.burst,.fly').forEach(x=>x.remove());dragPick=null;}
 const every=(fn,ms)=>{const t=setInterval(fn,ms);timers.push(t);return t;};
 const later=(fn,ms)=>{const t=setTimeout(fn,ms);timers.push(t);return t;};
 function back(fn,label){return h('button',{class:'link',id:'back',type:'button',onclick:()=>(fn||home)(),text:label||'Home'});}
@@ -1576,7 +1587,7 @@ function finishRound(){const t0=today(),r=R,m=r.mode;R=null;if(!r.side)clearRoun
 /* ---------- games: quick play with words already learned. Games never move a word up; a miss only marks it shaky. ---------- */
 function games(){if(plGate())return;leave();setView('games');const L=nL(),cap=capsuleWords(8).length;
   const card=(id,e,title,line,best,fn,off)=>h('button',{class:'gcard'+(off?' locked':''),id,type:'button',disabled:!!off,onclick:fn},em(e,'hugeem'),h('span',{class:'gtxt'},h('b',{text:title}),h('span',{class:'small muted',text:off||line})),best?h('span',{class:'gbest small',text:best}):null);
-  show(head('Games'),h('p',{class:'muted',text:'Two minutes each. Only words you have met.'}),
+  show(head('Games'),h('p',{class:'muted',text:'Most take two minutes and ask words you have met.'}),
     card('g-shuk','🧺','Shuk Stall','Customers ask in Hebrew. Hand over the right thing before they walk.',S.shuk?'best ₪'+S.shuk:null,()=>shuk(),L<6?'Opens at 6 words':null),
     card('g-rush','⚡','Match Rush','Pair Hebrew with meaning. 60 seconds.',S.rush?'best '+S.rush:null,()=>rush(),L<6?'Opens at 6 words':null),
     card('g-read','🎙️','Read Aloud','Read Hebrew out loud. See what came through.',(sp=>sp.n>=3?Math.round(sp.pct*100)+'% clear':null)(spkStats(14)),()=>readAloud(),L<6?'Opens at 6 words':null),
@@ -1584,6 +1595,7 @@ function games(){if(plGate())return;leave();setView('games');const L=nL(),cap=ca
     card('g-battle','📻','Battle','Hold the outpost. The radio tests your Hebrew words. 3 to 13 minutes.',
       btStars()?'★ '+btStars()+' of 36':null,()=>openBattle(),L<6?'Opens at 6 words':null),
     card('g-harbor','⚓','Saltgate Harbor','Tower defense. Your Hebrew is the power of every tower. 30 waves, kept after each one.',hvBest(),()=>openHarbor(),L<6?'Opens at 6 words':null),
+    card('g-kart','🏎️','Words on Wheels','A kart race. Hear a Hebrew word, drive through its picture. Then dress up.',ktBest(),()=>openKart(),null),
     card('g-bricks','🧱','Word Bricks','Break the wall. Aim for the picture of the Hebrew word.',S.score&&S.score.brk?'best '+S.score.brk.toLocaleString():null,()=>bricks(),picLock(brkPool().length)),
     card('g-lane','🛣️','Fast Lane','Drive north. Steer into the lane with the picture of the Hebrew word.',S.score&&S.score.lane?'best '+S.score.lane.toLocaleString():null,()=>lane(),picLock(arcPool().length)),
     card('g-catch','🫧','Bubble Catch','Catch the bubble with the picture of the Hebrew word.',S.score&&S.score.catch?'best '+S.score.catch.toLocaleString():null,()=>bubbleCatch(),picLock(arcPool().length)),
@@ -2956,6 +2968,49 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&HV.on)hvBa
 addEventListener('pagehide',()=>{if(HV.on)hvBank();});
 /* the furthest wave this player has held, for the Games screen */
 function hvBest(){try{const d=JSON.parse(localStorage.getItem(pk()+'-harbor.v1')||'null'),b=d&&d.best?Math.max(0,...Object.values(d.best).map(Number).filter(Number.isFinite)):0;return b>0?'wave '+b:null;}catch(e){return null;}}
+/* === 17c-kart.js === */
+/* ---------- Words on Wheels: the racing game (kart/README.md) ----------
+   The game is a page of its own, dist/kart/ (kart/page as it is). It is loaded on demand in a frame, so nothing of it can touch the app. It asks its own 157 picture words with its own voice.
+   It gets one object, ktApi: where this player's save is, and the way back. Right answers in a race or a fashion show bring stars and the Play stamp; no word of the app changes. */
+const KART_V='1f8b7727',KT={on:false,gen:0,host:null,shell:null,frame:null,game:null};
+function ktApi(gen){const id=who,mine=()=>KT.on&&KT.gen===gen;return Object.freeze({v:1,
+  key:pk(id)+'-kart',                                                 // its own saved progress: one garage for each player, on this device
+  /* and a copy with the account, where the app has one. The game reads it before it writes, and joins the two copies itself */
+  cloud:async()=>{try{await initCloud();}catch(e){}return db&&uid?ktDoc(col().doc(dn('kart',id))):null;},
+  ready:g=>{if(mine()){KT.game=g;ktShell(null);}},failed:()=>{if(mine())ktShell('fail');},
+  again:()=>{setTimeout(()=>{if(mine())openKart();},0);},                // the phone took the 3D picture away: the game is opened anew, with the way back under its bar
+  home:btSafe(()=>{if(!mine()||!plMust())return false;setTimeout(()=>{if(mine())home();},0);return true;},false),   // a new race is a new start: with several players the one who plays has to be known first. True: the app is about to ask
+  won:btSafe(n=>{if(!mine())return;const s=addStars(Math.min(40,n));let got=false;if(s>=5)got=stamp('b');if(s||got){checkBadges();save();}}),
+  close:()=>{setTimeout(()=>{if(mine())games();},0);}});}
+/* the copy with the account. The door does the sending, because it outlives the game's frame: what was won in the last second still goes out. It looks before it writes. When another
+   device has played on, it hands that copy over instead (newer), and the game joins the two. seen: the copy the game knows. Of several that wait only the last is sent */
+function ktDoc(d){let own=null,n=0,q=Promise.resolve();return{get:()=>limited(d.get()),set(o,seen){const c=clone(o),k=++n;return q=q.catch(()=>{}).then(async()=>{if(k!==n)return;
+  const s=await limited(d.get());if(s.metadata&&s.metadata.fromCache)throw new Error('an old answer');const at=s.exists?+(s.data()||{}).at||0:null;
+  if(at!==null&&at!==seen&&at!==own)throw Object.assign(new Error('newer'),{newer:clone(s.data())});await limited(d.set(c));own=c.at;});}};}
+/* nobody is in the middle of a race: it is loading, or one of its rooms is shown */
+const ktIdle=()=>{try{return !KT.game||KT.game.idle();}catch(e){return true;}};
+function ktHost(){if(KT.host)return;KT.shell=h('div',{id:'kart-shell'});KT.host=h('div',{id:'kart-host',hidden:true},KT.shell);document.body.appendChild(KT.host);}
+/* load: the game shows its own bar, and under it is the way back. fail: it says why itself, or nothing of it came at all */
+function ktShell(k){const s=KT.shell;if(!k){s.hidden=true;s.replaceChildren();return;}
+  const B=(id,text,fn,cls)=>h('button',{class:'btn'+(cls?' '+cls:''),id,type:'button',onclick:fn,text});
+  put(s,k==='none'?h('p',{id:'kt-msg',role:'status',text:'The race did not load. Check your connection.'}):null,k==='load'?null:B('kt-retry','Try again',()=>openKart()),B('kt-close','Back to games',()=>games(),'ghost'));s.dataset.state=k;s.hidden=false;
+  if(k==='load'){const b=s.querySelector('#kt-close');b.style.pointerEvents='none';setTimeout(()=>{b.style.pointerEvents='';},450);}}   // the second tap of a double tap on the card must not close it again
+function openKart(){if(plGate())return;leave();setView('kart');ktHost();KT.host.hidden=false;ktShell('load');KT.on=true;KT.game=null;const gen=++KT.gen;
+  const f=document.createElement('iframe'),mine=()=>KT.on&&KT.gen===gen&&KT.frame===f,none=()=>{if(mine()){f.remove();KT.frame=null;ktShell('none');}};
+  f.id='kart-frame';f.title='Words on Wheels';f.__kart=ktApi(gen);f.setAttribute('allow','autoplay');KT.frame=f;
+  const late=setTimeout(none,60000);                                  // a request that never answers. A slow line needs its time (about 1 MB before the game shows its bar), and the way back is there all along
+  f.addEventListener('load',()=>{clearTimeout(late);if(!mine())return;let there=false;try{there=!!f.contentDocument.getElementById('bootmsg')||!!KT.game;}catch(e){}if(!there)return none();try{f.contentWindow.focus();}catch(e){}});
+  f.src='kart/index.html?v='+KART_V;KT.host.appendChild(f);}
+function kartOff(){if(!KT.on)return;KT.on=false;KT.gen++;try{if(KT.game)KT.game.stop();}catch(e){}KT.game=null;
+  if(KT.frame){KT.frame.remove();KT.frame=null;}ktShell(null);KT.host.hidden=true;}
+/* the garage goes along with "Move my progress". What comes in lies next to the save (-in), and the game joins it at its next start */
+function ktCopies(k){try{return[].concat(JSON.parse(localStorage.getItem(pk()+k)||'[]')).filter(moveMap);}catch(e){return[];}}
+const ktList=x=>[].concat(x||[]).filter(d=>moveMap(d)&&d.at>0&&JSON.stringify(d).length<6e4).slice(-4);
+function ktOut(){const l=ktList(ktCopies('-kart').concat(ktCopies('-kart-in')));return l.length?l:null;}
+function ktIn(l){l=ktList(l);if(!l.length)return;const now=Date.now();for(const d of l)for(const k of['at','born','lookAt','setAt'])if(d[k]>now)d[k]=now;   // a phone whose clock ran ahead
+  try{localStorage.setItem(pk()+'-kart-in',JSON.stringify(ktList(ktCopies('-kart-in').concat(l))));}catch(e){}}
+/* the races this player has won, for the Games screen */
+function ktBest(){try{const n=Math.max(0,...ktCopies('-kart').concat(ktCopies('-kart-in')).map(d=>Math.round(+d.wins)||0));return n>0?n+(n===1?' win':' wins'):null;}catch(e){return null;}}
 /* === 18-kids.js === */
 /* ---------- Kids: picture-and-sound Hebrew for children 7 to 9, loaded on demand (notes/kids/SPEC-KIDS.md) ----------
    Never reads or writes the adult's S; its own device keys (-kids, -kids-lock, -kids-dev) and its own cloud doc 'kids'. */
@@ -3299,17 +3354,17 @@ try{if(localStorage.getItem(KD_LOCK)==='1')kdOpen({boot:true});}catch(e){}
 /* === 18-move.js === */
 /* ---------- move my progress: a code to copy in one app and paste in another ----------
    For a phone or an app that the cloud does not reach (the home-screen app keeps its own progress). The code is
-   everything the app saves of this player (S, and their Kids record as kids), packed: TWH1-<check>-<length>-<base64 of the gzipped JSON>; TWH0- is the same without
+   everything the app saves of this player (S, their Kids record as kids, and the garage of their car game as kart), packed: TWH1-<check>-<length>-<base64 of the gzipped JSON>; TWH0- is the same without
    gzip, where the browser has none. Bringing a code in takes nothing away from either side (moveIn), so it can be done
    twice, and in both directions. A code that is cut, changed or something else changes nothing. */
 const moveSum=s=>{let x=0x811c9dc5;for(let i=0;i<s.length;i++)x=Math.imul(x^s.charCodeAt(i),0x01000193);return(x>>>0).toString(16).padStart(8,'0');};
 const moveZip=async(u,T)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new T('gzip'))).arrayBuffer());
 const moveMap=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
-async function moveCode(){const kids=kdOut();let k=0,u=new TextEncoder().encode(JSON.stringify(kids?Object.assign({},S,{kids}):S)),s='';
+async function moveCode(){const kids=kdOut(),kart=ktOut();let k=0,u=new TextEncoder().encode(JSON.stringify(kids||kart?Object.assign({},S,kids?{kids}:{},kart?{kart}:{}):S)),s='';
   if(window.CompressionStream)try{u=await moveZip(u,CompressionStream);k=1;}catch(e){}
   for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));
   s=btoa(s).replace(/=+$/,'');return'TWH'+k+'-'+moveSum(s)+'-'+s.length+'-'+s;}
-/* a pasted text → {r: the progress in it, n: its words, kids: its Kids record or null}, or {why}: 'none' there is no code in it · 'cut' a part of the code is missing
+/* a pasted text → {r: the progress in it, n: its words, kids: its Kids record or null, kart: its garage, as a list, or null}, or {why}: 'none' there is no code in it · 'cut' a part of the code is missing
    or changed · 'old' this browser cannot unpack it · 'new' a later version of the app made it. The last whole code in the text
    counts: a cut one may still stand in the box in front of it. */
 async function moveRead(text){const bad=why=>({why}),t=String(text).replace(/[\s\u00ad\u200b-\u200f\u202a-\u202e\u2060\ufeff]+/g,'');let m=null,s='',r=null;
@@ -3318,7 +3373,7 @@ async function moveRead(text){const bad=why=>({why}),t=String(text).replace(/[\s
   if(m[1]==='1'&&!window.DecompressionStream)return bad('old');
   try{let u=Uint8Array.from(atob(s),c=>c.charCodeAt(0));if(m[1]==='1')u=await moveZip(u,DecompressionStream);r=JSON.parse(new TextDecoder().decode(u));}catch(e){return bad('cut');}
   if(!moveMap(r)||!moveMap(r.words))return bad('cut');if(r.v>FRESH().v)return bad('new');
-  const kids=kdClean(r.kids);r=moveClean(r);return{r,n:Object.keys(r.words).length,kids};}
+  const kids=kdClean(r.kids),kart=ktList(r.kart);r=moveClean(r);return{r,n:Object.keys(r.words).length,kids,kart};}
 /* only what the app itself saves, in the kinds it saves: whole numbers from 0 up, no day or time after now (a phone whose clock ran
    ahead would stop the streak and hold words back), only rides, shields and words that exist. A code with other things in it must
    never stop the app. */
@@ -3398,7 +3453,7 @@ function moveScreen(home1){if(plGate())return;leave();setView('move');if(db&&!se
       if(!known&&!(alone&&!db)){anyB.hidden=++fails<2||!!db;
         return say(inMsg,'Could not check your saved progress. Check your connection, then tap Bring them in again.'+(fails<2?'':' If this does not help, reload the app'+(db?'.':' or tap Bring them in anyway.')),'bad');}}
     if(!me&&plMust())return home();
-    const kids=got.kids,only=!got.n,add=only?0:moveIn(got.r),n=plural(nL(),'word')+(kids?' and '+KIDS_P:'');kdIn(kids);got=null;inp.value='';was=0;inB.hidden=anyB.hidden=true;homeB.hidden=false;
+    const kids=got.kids,only=!got.n,add=only?0:moveIn(got.r),n=plural(nL(),'word')+(kids?' and '+KIDS_P:'');kdIn(kids);ktIn(got.kart);got=null;inp.value='';was=0;inB.hidden=anyB.hidden=true;homeB.hidden=false;
     if(!localOK&&!db)say(inMsg,'Your words are here now, but this tab can’t keep them. Open the app in a normal tab, not a private one, and do this again.','bad');
     else say(inMsg,only?'Done. The '+KIDS_P+' is here now.':add?'Done. You have '+n+' here now.':'Done. You had all these words here already. You have '+n+'.','up');
     make();homeB.focus();near(homeB);}
@@ -3541,10 +3596,10 @@ fetch('words.json').then(r=>r.json()).then(d=>{WORDS=d;WORDS.forEach((w,i)=>{w.i
   .catch(()=>{show(h('p',{text:'The word list did not load. Reload the page to try again.'}));});
 /* coming back to the tab on a new day, or after the second look has opened: redraw home. With more than one player, and after a quarter of an hour away:
    ask who is playing, and read the cloud again: another device may have gone on since (without that, its days are missing in the row of days here). In the middle of something it is the next screen to choose from that asks, or the next thing that starts (plGate) */
-let awayAt=0;const MIDDLE=['play','quiz','read','reader','rush','shuk','bricks','lane','catch','battle','harbor','kids','move','player'];
+let awayAt=0;const MIDDLE=['play','quiz','read','reader','rush','shuk','bricks','lane','catch','battle','harbor','kart','kids','move','player'];
 /* somebody is in the middle of something. Not yet: a round without an answer, a Match Rush whose clock has not started, the Move screen that names nobody (it was opened
    before the players were known), the war game without a battle */
-const midway=()=>MIDDLE.includes(view)&&!(view==='play'&&R&&!R.stats.a)&&!(view==='rush'&&!rushOn)&&!(view==='move'&&!document.getElementById('move-who'))&&!(view==='battle'&&btIdle())&&!(view==='harbor'&&hvIdle());
+const midway=()=>MIDDLE.includes(view)&&!(view==='play'&&R&&!R.stats.a)&&!(view==='rush'&&!rushOn)&&!(view==='move'&&!document.getElementById('move-who'))&&!(view==='battle'&&btIdle())&&!(view==='harbor'&&hvIdle())&&!(view==='kart'&&ktIdle());
 document.addEventListener('visibilitychange',()=>{if(document.hidden){awayAt=Date.now();plHere();return;}if(!WORDS.length)return;
   if(awayAt&&Date.now()-awayAt>PL_AWAY){plAsked=false;if(db&&!seat.saving)readAll();}awayAt=0;if(view==='home'||plMust()&&!midway())home();plLook();});
 window.addEventListener('pagehide',plHere);
@@ -3587,7 +3642,7 @@ window.addEventListener('pagehide',plHere);
 <script id="twp-boot">
 /* Two Words Hebrew: what the home-screen app adds to the page.
 
-   It registers the service worker (sw.js), saves the sound packs on the device while the app is
+   It registers the service worker (sw.js), saves the sound and the car game on the device while the app is
    open, and shows short notes: saving, ready, not all saved, new version, and the iPhone hint.
 
    It keeps to itself: its own closure, its own localStorage keys ("twh-pwa:..."), its own
@@ -3596,7 +3651,7 @@ window.addEventListener('pagehide',plHere);
 (() => {
   'use strict';
 
-  const BUILD = 'caf34518303a';
+  const BUILD = 'a37e889690ff';
   /* path -> [sha256, bytes]: every file of the app but this page. A page cannot hold its own
      sum; the worker tells it (see ask). */
   const FILES = {
@@ -3838,6 +3893,63 @@ window.addEventListener('pagehide',plHere);
    "icons/icon-192.png": ["cab12ca6fdcd91c90e1cd4936325776967ac393ecd3e6835f84efc105a5efda1", 14144],
    "icons/icon-512.png": ["7795e38db8839d19a4a64d55f0247dc8883f0f69073f21b4653494175115ed61", 41836],
    "icons/icon-maskable-512.png": ["747cdbcd857034ad23e749a4e42ad385808e8db0291a1d6835c4c2d732755f4f", 23903],
+   "kart/assets/amb_beach.mp3": ["961353978c733130d90aaf374a3b58aae9f3062346911bcc66b2c92a6dcfb16e", 65828],
+   "kart/assets/amb_crowd.mp3": ["dc6b6a63b95e2fb209eb72de807bec1f8f965c6b1bb0e39459ffa528a8aec991", 49946],
+   "kart/assets/amb_forest.mp3": ["8e66d3bfa1b01f40b2ef01df9b9f93047888ee06fc0f527ec1a79976299449c7", 65828],
+   "kart/assets/amb_sky.mp3": ["58dc923deb7db7c849c11e50ec1e3b1b60850ed3825e435232d1bc7919dab4ad", 65828],
+   "kart/assets/animals.bin": ["032f01bcb754cdd33cf6c7eb85f6fe5cbfa24504f58df20c2119d1a0c8ce7d64", 598546],
+   "kart/assets/animals.json": ["84d9aa4a023809e7e887a95f826b28df74eb6ba5e4e5b42d8507b88d359e0f4d", 69878],
+   "kart/assets/icons.webp": ["2051e40d868a0def1df2f17d089730892845e3df8c437bfbfa4c5957729cfb2b", 345812],
+   "kart/assets/items.json": ["8d1bbfac8686372cc227ae7f7d1c82e44d86d110b6b063fea87c8553e190d236", 1401],
+   "kart/assets/items.webp": ["3bdd960f7c3e7ea2972525f0dd95a5914f8e04ecb1b39a9f7eeb0179432d3cd0", 343262],
+   "kart/assets/karts.bin": ["3640b93d0ba48f34b45c4753d7fdc635d1e9d0d7013550c025cfe390ca4a471d", 1006543],
+   "kart/assets/karts.json": ["2fd4e3cff3acb79e0958be401c9f8552b4fe31300426944fc934adfe470b0765", 50948],
+   "kart/assets/music_beach.mp3": ["ed098e94204cf58266a9927e06931140977192709527e55d4cf916150d3cfea4", 1070445],
+   "kart/assets/music_forest.mp3": ["c30194fa839e3b714c5b5b90a5b1ab0925d405d1fbecacf648abdd162870a7ef", 1105554],
+   "kart/assets/music_home.mp3": ["aa4e86795cb438b1315a457d0820809042d2b2c5822f53a4d5440c5178165f16", 1018148],
+   "kart/assets/music_show.mp3": ["a699fd364f532b34d49ed4193064b927477603bff07b286c8130fd952f0305ba", 900023],
+   "kart/assets/music_sky.mp3": ["278c2d1e5aeefa205c2a29602a03ca032c1b57e2df1377efc5b2a1652cd4c839", 1156023],
+   "kart/assets/people.bin": ["4ae12870f66821d113974c5a20f1fb4d4118b411acfa1383992365ad5cc58ef4", 848618],
+   "kart/assets/people.json": ["05e65a5650eba1af270f9f59cb0635d2276f5083cf4e9350437533e37aad9329", 18799],
+   "kart/assets/pics.webp": ["3b4cf3e182dd6bae193b9d702714adb626e5024850d94d79518775fa46a57c8b", 1057616],
+   "kart/assets/sfx.bin": ["84646f8ebdd5c71d5b599acff3d43c8d93d3de96c1f8e6760e2fa7f1ac7e704f", 884660],
+   "kart/assets/sfx.json": ["78e6781f3f997430062d18a81213ea54a3046d506a1d8bcba900884045087c67", 1676],
+   "kart/assets/shouts.bin": ["7b2daebe07fc5915bcbbf547b81baffbde81d4ee544fbb6bf852068f1b31edcc", 363657],
+   "kart/assets/shouts.json": ["1508cb7c91eb9508d9c3b745401fd66537f8a66e5561e112fa38ca32f76b8618", 4460],
+   "kart/assets/voice.bin": ["efce27c9132ea7ba9c68da3ff638b4d51a7ec9e817e13ae7c27cfd7a1c12dba5", 1450656],
+   "kart/assets/words.json": ["9ed75acb84226c8c4ec39ed457e4ff72ff3922f8bb55d3c2cb843aa901880b18", 38801],
+   "kart/assets/world.bin": ["4d1a5dc6784a4ba9f6533b61fcbbb3bfa1119b8cb54403e0b786423ff144dbcb", 758261],
+   "kart/assets/world.json": ["53860a523e602360c9dfc65eda305c3af1de2313c571f0bdd86681e2d456f995", 51833],
+   "kart/assets/world_beach.webp": ["1441258c222f979acd06c518e3211f5dd0c636920a005aae06c456da7ac77d7c", 38998],
+   "kart/assets/world_forest.webp": ["b7f0a71a2c027630f95506347a40e11b6443bac47236225542e8a20f91df9b6f", 47660],
+   "kart/assets/world_sky.webp": ["80d33f76a6601fed471278a032e5d7f6b2e384044aeda2e31ad7309ffbea08ac", 38750],
+   "kart/css/style.css": ["2d2abe575a738ec804bcf6789707e818bd15698bee810fbd17703d3b13a7aaab", 41549],
+   "kart/fonts/fredoka-hebrew-500-normal.woff2": ["e55736f8bb9eea2eb30d7f1526d630ee96bbd4065ca6c3c78193e8896a942f59", 5148],
+   "kart/fonts/fredoka-hebrew-600-normal.woff2": ["7521b23981c7dc8a240d4cd1568e299bb2b591693b185e30fcb726fc118d6c6f", 5188],
+   "kart/fonts/fredoka-hebrew-700-normal.woff2": ["8db0c34bbf298aad8c4ddfe6eda5769822c4e15f5633d189d7840af6a5aa4a6a", 5012],
+   "kart/fonts/fredoka-latin-500-normal.woff2": ["7d76e44a94b02894b384fc98c124ccf521d8460bf0e0bbe31c1b6b4be6099620", 16248],
+   "kart/fonts/fredoka-latin-600-normal.woff2": ["b62f2898de150f019961f4884a49f83dcd2ce74375be5e0992c594ebb8f30294", 16468],
+   "kart/fonts/fredoka-latin-700-normal.woff2": ["ee61b48acab42fcfee4e1c398b03bbae7e09d1be8471779c440a97dc85118c16", 15900],
+   "kart/index.html": ["797f957d9a4556310bf41635224f30d77a2e8a11e6be19484dd0f187f82a95b9", 1947],
+   "kart/js/catalog.js": ["777105263d40878933f63e1bba1b2581db88f98ef1d784ed9a56252047622221", 11132],
+   "kart/js/face.js": ["a923db94067634f1659aaf24fad95460233e7e16ba41ea7e687f32979a507af3", 6463],
+   "kart/js/fx.js": ["1b7c0f6f236033515ab35e4acbeee201a22fc74c0c69537006d3717f6eb81d5c", 21054],
+   "kart/js/garage.js": ["f5e53702b765a8bcab85d55192a7fc4cf749a2276304e238fad8611671cd53cf", 15750],
+   "kart/js/light.js": ["53907b970108cbd5078de70b211a2d475a274d32fd36b544dc6617ca88dd0ffc", 2711],
+   "kart/js/main.js": ["8d582becc1050a20d7f245e06a9a6de90a7f340da7794d5c416c391e795a249d", 20281],
+   "kart/js/post.js": ["0c05b346173e06afe3af79b411f6ab205fc79a2c50de8ee44a87ea3f1252c051", 6600],
+   "kart/js/race.js": ["8b6566b2ce3cd307235ac5f55c2349c4a059a83788cfe44d342bc2280394e550", 35972],
+   "kart/js/racer.js": ["5f17d4d161e77f5ba929bcd666d7244641778389fd61b071584025ef46abbf6a", 17778],
+   "kart/js/save.js": ["5e0418f3b2094fbd28ec8fc580e1c0a2443fb453dc36d1720543c2b18ba217c9", 10592],
+   "kart/js/sim.js": ["5317769d4310aceac5ad2cd900d128b5fbfb8f20b09a681732c515f7513b8b62", 22211],
+   "kart/js/sound.js": ["cce6779453552f1047004294c60d065a196f6429fecfda7535302eee2b4e6cb6", 9885],
+   "kart/js/stage.js": ["c1db83caac11d83077d0ea31d7f67155a4a6c2a44068df01791bf7bdeba5645e", 14346],
+   "kart/js/toy.js": ["cf9604683185ca6ec41fd77674c0bc9d213d043c2984f2fec06565791327c4dd", 16082],
+   "kart/js/track.js": ["f78351a036bb00f50bd3227b8a5af4ddcf96f93ff8de035ec1d6d13e4f719085", 6759],
+   "kart/js/ui.js": ["9b6546b19c866ae5a29ba1517e0a2fa5811d4fffdcdad7076e185be06f6428c0", 29290],
+   "kart/js/words.js": ["f9a4f8548a8e35039e519ecdf0a39a03956f3f670b59565cd40262e9373ae5e0", 5460],
+   "kart/js/worlds.js": ["a63e4686c9fb388daeda83e73796a010c0bfadf99677f26df573486c53123c8d", 55072],
+   "kart/lib/three.js": ["08fd7545d13d2c7fb65ab691530a802dafefd638596501854f267d0fb13c39e7", 691648],
    "kids/kids.js": ["a0740c57c0d6ebf61757945d91c52393e942b311a336afbf908e89e11b13cbc5", 318578],
    "manifest.webmanifest": ["fc99357739cf6fc097039dcd449836558e578cae36481f68eeb213a4ba36b8c5", 592],
    "stories.json": ["9d1d2f5cea89352f784a539964ca46ab8c2a40b8809bdfe263e6af14fdef5bdf", 147513],
@@ -3845,6 +3957,7 @@ window.addEventListener('pagehide',plHere);
   };
   /* file ending -> content type, for what the page stores itself */
   const TYPES = {
+   "bin": "application/octet-stream",
    "css": "text/css; charset=utf-8",
    "html": "text/html; charset=utf-8",
    "jpg": "image/jpeg",
@@ -3876,7 +3989,7 @@ window.addEventListener('pagehide',plHere);
     const CACHE = 'two-words-hebrew:' + new URL(base).pathname;      // the same name as in sw.js
     const all = Object.assign({}, FILES);                            // plus index.html, once the worker has told its sum
     const keyOf = path => new URL(path + '?h=' + all[path][0].slice(0, 16), base).href;
-    const isPack = path => path.startsWith('audio/') && path.endsWith('.mp3');
+    const isPack = path => (path.startsWith('audio/') && path.endsWith('.mp3')) || path.startsWith('kart/');   // as in sw.js: saved after the start
     const typeOf = path => TYPES[path.slice(path.lastIndexOf('.') + 1)] || 'application/octet-stream';
     const hex = buffer => Array.from(new Uint8Array(buffer), byte => byte.toString(16).padStart(2, '0')).join('');
     const noop = () => {};
@@ -3974,9 +4087,9 @@ window.addEventListener('pagehide',plHere);
         pill.append(make('span', 'twp-text', 'Ready. You can play with no wifi.'));
         return pill;
       },
-      nosound() { return note('Not all sound is saved yet. Go online once to finish.', 'offline'); },
+      nosound() { return note('Not everything is saved yet. Go online once to finish.', 'offline'); },
       nothing() { return note('The app is not saved yet. Go online once to finish.', 'offline'); },
-      full() { return note('This device is out of space. Not all sound is saved.', 'full'); },
+      full() { return note('This device is out of space. Not everything is saved.', 'full'); },
       noroom() { return note('This device is out of space. The app is not saved.', 'full'); },
       update() {
         const pill = make('div', 'twp-pill twp-update');
@@ -4042,7 +4155,8 @@ window.addEventListener('pagehide',plHere);
       const offline = navigator.onLine === false || netDown;
       let status = null;
       let thin = false;
-      if (Date.now() < readyUntil || (readyStays && home)) status = 'ready';
+      if (asked) status = null;    // the update was tapped: its note stands alone
+      else if (Date.now() < readyUntil || (readyStays && home)) status = 'ready';
       else if (full) status = home && !closed.full ? (mine && !coreLeft ? 'full' : 'noroom') : null;
       else if (wanted && offline) status = home && !closed.offline ? (mine && !coreLeft ? 'nosound' : 'nothing') : null;
       else if (wanted) {
@@ -4258,8 +4372,8 @@ window.addEventListener('pagehide',plHere);
       return count;
     }
 
-    /* Word packs first (audio/w...): the next lessons need them before the sentences. */
-    const rank = path => (!isPack(path) ? 0 : path.startsWith('audio/w') ? 1 : 2);
+    /* Word packs first (audio/w...): the next lessons need them before the sentences. The car game last. */
+    const rank = path => (!isPack(path) ? 0 : path.startsWith('audio/w') ? 1 : path.startsWith('kart/') ? 3 : 2);
     const order = paths => paths.sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : a > b ? 1 : 0));
 
     async function fillLoop() {
@@ -4434,6 +4548,7 @@ window.addEventListener('pagehide',plHere);
       mine = false;                // this page's files are about to be the old ones
       const pill = shown.update && shown.update.node;
       if (pill) pill.replaceChildren(make('span', 'twp-text', 'Updating. One moment.'));
+      render();
       const waiting = reg && reg.waiting;
       if (!waiting) { reload(); return; }
       const old = inCharge();

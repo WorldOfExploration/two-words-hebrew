@@ -9,3 +9,4 @@ keep it open until it says "Ready". After that it plays with no wifi.
 
 - Recorded voice: “noa” Piper Hebrew voice by thewh1teagle, CC BY 4.0.
 - Fonts: Barlow, Barlow Condensed, Barlow Semi Condensed, Bricolage Grotesque, Frank Ruhl Libre, Fredoka, Rubik and Titan One. Each is under the SIL Open Font License 1.1; see `fonts/LICENSES.md`.
+- The car game: see `kart/LICENSES.txt`.
