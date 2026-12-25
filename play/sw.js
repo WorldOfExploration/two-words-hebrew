@@ -4,7 +4,7 @@
 
    build.js fills in the build, the shell (the files of the door itself) and room.js. */
 'use strict';
-const BUILD = 'cd5a759b5039', SHELL = ["index.html","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","icons/apple-touch-icon.png","icons/favicon.png","fonts/bricolage-grotesque-latin.woff2","fonts/rubik-latin.woff2"];
+const BUILD = '98531551c23f', SHELL = ["index.html","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","icons/apple-touch-icon.png","icons/favicon.png","fonts/bricolage-grotesque-latin.woff2","fonts/rubik-latin.woff2"];
 /* Game Room: the lock. The same code runs in the page (index.html) and in the worker (sw.js); build.js puts it into both.
 
    Every file of every game lies on the server scrambled (AES-256-GCM). The key of a file stands in the list, and the list
@@ -122,8 +122,9 @@ self.addEventListener('install', event => {
     const cache = await caches.open(SHELL_CACHE);
     await Promise.all(SHELL.map(async path => {
       const answer = await fetch(SCOPE + path, {cache: 'reload'});
+      const bytes = await answer.arrayBuffer();                                 // an error answer, too: while three that are marked no-store lie unread, Chromium sends no more requests of a worker
       if (!answer.ok) throw new Error(path + ': ' + answer.status);
-      await cache.put(SCOPE + path, new Response(await answer.arrayBuffer(), {headers: {'Content-Type': answer.headers.get('Content-Type') || 'application/octet-stream'}}));
+      await cache.put(SCOPE + path, new Response(bytes, {headers: {'Content-Type': answer.headers.get('Content-Type') || 'application/octet-stream'}}));
     }));
     await self.skipWaiting();                                                   // the door is small, and no game runs in it
   })());
@@ -164,8 +165,8 @@ async function scrambled(name) {
   let cache = null;
   try { cache = await caches.open(FILE_CACHE); const hit = await cache.match(at); if (hit) return hit.arrayBuffer(); } catch (error) { /* the browser's store is out of order: then from the server */ }
   const answer = await fetch(at);
-  if (!answer.ok) throw new Error('the server answered ' + answer.status);
   const bytes = await answer.arrayBuffer();
+  if (!answer.ok) throw new Error('the server answered ' + answer.status);
   return {bytes, keep: () => cache && cache.put(at, new Response(bytes.slice(0))).catch(() => { /* no room on the device: it plays all the same */ })};
 }
 function opened(entry) {
