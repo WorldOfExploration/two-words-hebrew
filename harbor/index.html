@@ -741,7 +741,8 @@ h3{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)
   </div>
 </div>
 
-<script>try{window.HARBOR=window.frameElement.__harbor}catch(e){}</script>
+<script>try{window.HARBOR=window.frameElement.__harbor}catch(e){}
+(p => { if (!p.roundRect) p.roundRect = function (x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); }; })(CanvasRenderingContext2D.prototype);</script>
 <script>
 (() => {
 'use strict';

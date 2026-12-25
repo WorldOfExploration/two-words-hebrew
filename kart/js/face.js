@@ -50,8 +50,9 @@ export function drawFace(c, o, mood) {
   const mx = X(0), my = Y(-27);
   c.lineWidth = 8; c.strokeStyle = '#a8324f';
   if (mood === 2) {
-    c.beginPath(); c.moveTo(mx - 40, my - 10); c.quadraticCurveTo(mx, my - 2, mx + 40, my - 10); c.bezierCurveTo(mx + 34, my + 42, mx - 34, my + 42, mx - 40, my - 10); c.closePath(); c.fillStyle = '#8d1f3d'; c.fill();
-    c.save(); c.clip(); c.fillStyle = '#ff7d92'; c.beginPath(); c.ellipse(mx, my + 34, 25, 17, 0, 0, TAU); c.fill(); c.fillStyle = '#fff'; c.fillRect(mx - 34, my - 12, 68, 14); c.restore(); c.lineWidth = 6; c.stroke();
+    const lips = () => { c.beginPath(); c.moveTo(mx - 40, my - 10); c.quadraticCurveTo(mx, my - 2, mx + 40, my - 10); c.bezierCurveTo(mx + 34, my + 42, mx - 34, my + 42, mx - 40, my - 10); c.closePath(); };
+    lips(); c.fillStyle = '#8d1f3d'; c.fill();
+    c.save(); c.clip(); c.fillStyle = '#ff7d92'; c.beginPath(); c.ellipse(mx, my + 34, 25, 17, 0, 0, TAU); c.fill(); c.fillStyle = '#fff'; c.fillRect(mx - 34, my - 12, 68, 14); c.restore(); lips(); c.lineWidth = 6; c.lineJoin = 'round'; c.stroke();
   } else if (mood === 3) {
     c.beginPath(); c.ellipse(mx, my + 5, 17, 21, 0, 0, TAU); c.fillStyle = '#8d1f3d'; c.fill(); c.lineWidth = 6; c.stroke();
     c.fillStyle = '#ff7d92'; c.beginPath(); c.ellipse(mx, my + 15, 10, 8, 0, 0, TAU); c.fill();

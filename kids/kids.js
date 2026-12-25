@@ -1,6 +1,6 @@
 "use strict";
 (function(){
-const KD_CSS = ":host{all:initial;display:block;height:100%}\n/* Kids styles (notes/kids/SPEC-KIDS.md 2.11, 7.1, 7.3, 8.6), inside the shadow root. The build puts\n   :host{all:initial;display:block;height:100%} first, so no app property is inherited; Kids uses only its own --k-\n   custom properties. First cut (B-K1): the root column, the screen box, buttons, Hebrew text. Each screen step adds\n   its own rules. */\n.kd{--k-space:#14123a;--k-panel:#24205e;--k-text:#ffffff;--k-soft:#cfd3ff;--k-teal:#2ec4b6;--k-pink:#ff6fb5;\n  --k-yellow:#ffd166;--k-green:#7bd389;--k-purple:#9b5de5;--k-tile:#ffffff;\n  --k-latin:Fredoka,\"Rubik\",system-ui,sans-serif;--k-he:\"Frank Ruhl Libre\",\"Times New Roman\",serif;\n  position:relative;box-sizing:border-box;height:100%;display:flex;flex-direction:column;overflow:hidden;\n  background:var(--k-space);color:var(--k-text);font-family:var(--k-latin);font-size:18px;line-height:1.3;\n  -webkit-text-size-adjust:100%;text-size-adjust:100%}\n.kd *,.kd *::before,.kd *::after{box-sizing:border-box}\n.kd-scr{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column}\n.kd p,.kd h2{margin:0}\n.kd canvas{display:block}\n.kd button{font:inherit;color:var(--k-text);background:var(--k-panel);border:0;margin:0;min-width:44px;min-height:44px;\n  padding:8px 14px;border-radius:16px;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;\n  -webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}\n.kd button.kd-main{background:var(--k-yellow);color:var(--k-space);font-weight:700}\n.kd button:disabled{cursor:default}\n.kd button:focus-visible{outline:3px solid var(--k-yellow);outline-offset:2px}\n.kd .kd-he{font-family:var(--k-he);font-weight:700;direction:rtl;unicode-bidi:isolate}\n/* B-K2: the shared pieces (20-ui.js UI.*). Tap targets 7.3: every button >= 44 x 44, main actions 64 tall, pictures\n   >= 96; reduced motion (2.11's table) at the end. */\n.kd-top{flex:0 0 64px;height:64px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 10px}\n.kd-top-l,.kd-top-r{flex:1 1 0;display:flex;align-items:center;gap:8px;min-width:0}\n.kd-top-r{justify-content:flex-end}\n.kd-top-m{flex:0 1 auto;display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;font-weight:600}\n.kd-body{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;padding:0 16px}\n.kd-bar{flex:0 0 88px;height:88px;display:flex;align-items:center;justify-content:center;gap:12px;padding:0 16px}\n.kd button.kd-next{min-height:64px;min-width:160px;font-size:22px}\n.kd button.kd-back{width:44px;height:44px;padding:0;font-size:22px;line-height:1}\n.kd .kd-word{font-size:48px;line-height:1.25;text-align:center;margin:8px 0 0;white-space:nowrap}\n.kd .kd-tr{font-family:var(--k-latin);font-size:24px;font-weight:600;line-height:1.3;text-align:center;white-space:nowrap}\n.kd .kd-tr .kd-st{font-weight:700}\n.kd canvas.kd-pic{display:block;pointer-events:none}\n.kd button.kd-picb{padding:0;border-radius:16px;background:transparent;display:grid;place-items:center;min-width:96px;min-height:96px}\n.kd-wcard{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0}\n.kd-wcard>.kd-spk{margin-top:8px}\n.kd button.kd-spk{position:relative;padding:0;border-radius:50%;display:grid;place-items:center;line-height:1;background:var(--k-panel)}\n.kd .kd-spk-i{display:block}\n.kd .kd-ring{position:absolute;inset:-4px;border-radius:50%;border:4px solid transparent;pointer-events:none;opacity:0}\n.kd .kd-spk.kd-load .kd-ring{opacity:1;border-color:var(--k-teal) transparent transparent transparent;animation:kd-spin 0.9s linear infinite}\n.kd-cap{position:relative;flex:0 0 auto}\n.kd-cap canvas{display:block}\n.kd-cap .kd-cap-m{position:absolute;left:39%;width:22%;top:71%;height:5%;border-radius:999px;background:var(--k-space);transform-origin:50% 0}\n.kd-cap.kd-talk .kd-cap-m{animation:kd-talk 0.22s ease-in-out infinite alternate}\n.kd-card{background:var(--k-panel);border-radius:20px;padding:20px;display:flex;flex-direction:column;align-items:center;gap:12px;animation:kd-up 0.3s ease-out}\n.kd-stars{display:inline-flex;gap:2px;color:var(--k-soft);font-size:16px;line-height:1}\n.kd-stars i{font-style:normal}\n.kd-stars i.on{color:var(--k-yellow)}\n.kd-dots{display:flex;gap:8px;align-items:center}\n.kd-dots i{width:12px;height:12px;border-radius:50%;background:var(--k-panel);box-shadow:inset 0 0 0 2px var(--k-soft)}\n.kd-dots i.on{background:var(--k-yellow);box-shadow:none}\n.kd-dots i.cur{box-shadow:inset 0 0 0 3px var(--k-yellow)}\n.kd-a-bounce{animation:kd-bounce 0.6s ease-out}\n.kd-a-wiggle{animation:kd-wiggle 0.5s ease-in-out}\n.kd-a-shake{animation:kd-shake 0.45s ease-in-out}\n.kd-a-pop{animation:kd-pop 0.3s ease-out}\n@keyframes kd-spin{to{transform:rotate(360deg)}}\n@keyframes kd-talk{from{transform:scaleY(1)}to{transform:scaleY(3.2)}}\n@keyframes kd-up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}\n@keyframes kd-bounce{0%,100%{transform:none}30%{transform:translateY(-14px) scale(1.06)}60%{transform:translateY(0) scale(0.97)}}\n@keyframes kd-wiggle{0%,100%{transform:none}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}\n@keyframes kd-shake{0%,100%{transform:none}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}\n@keyframes kd-pop{0%{transform:scale(1)}50%{transform:scale(1.1)}100%{transform:scale(1)}}\n@keyframes kd-flash{0%,100%{box-shadow:none}50%{box-shadow:0 0 0 6px var(--k-yellow)}}\n@keyframes kd-fade{from{opacity:0}to{opacity:1}}\n@keyframes kd-throb{0%,100%{opacity:1}50%{opacity:0.35}}\n@media (prefers-reduced-motion:reduce){\n  .kd-card{animation:kd-fade 0.3s ease-out}\n  .kd-a-bounce,.kd-a-wiggle,.kd-a-pop{animation:kd-flash 0.3s ease-out}\n  .kd-a-shake{animation:none}\n  .kd .kd-spk.kd-load .kd-ring{animation:kd-throb 1s ease-in-out infinite;border-color:var(--k-teal)}\n}\n/* B-K3: the Star Map (2.4), the Planet (2.5) and Meet (2.6); reduced motion at the end (2.11's table). */\n/* 7.5: above 540 px wide every screen is a column centred at 540 px max; #kd keeps the space background full width. */\n.kd-scr{width:100%;max-width:540px;margin:0 auto}\n.kd-scr[data-screen=\"map\"]{background:var(--k-space)}\n.kd-scr[data-screen=\"map\"]::before,.kd-scr[data-screen=\"map\"]::after{content:\"\";position:absolute;inset:0;pointer-events:none;z-index:0;\n  background-image:radial-gradient(1.5px 1.5px at 12% 18%,#fff 60%,transparent 61%),radial-gradient(1px 1px at 33% 72%,#fff 60%,transparent 61%),\n  radial-gradient(1.5px 1.5px at 58% 35%,#fff 60%,transparent 61%),radial-gradient(1px 1px at 81% 12%,#fff 60%,transparent 61%),\n  radial-gradient(2px 2px at 90% 64%,#ffd166 60%,transparent 61%),radial-gradient(1px 1px at 6% 88%,#fff 60%,transparent 61%);\n  background-size:220px 260px;opacity:0.8;animation:kd-twinkle 3s ease-in-out infinite alternate}\n.kd-scr[data-screen=\"map\"]::after{background-position:110px 130px;background-size:180px 210px;animation-delay:1.5s}\n.kd-scr[data-screen=\"map\"]>*:not(.kd-hello){position:relative;z-index:1}\n.kd .kd-top button{font-size:16px;padding:0 10px;min-height:44px;height:44px;white-space:nowrap}\n.kd-scr[data-screen=\"map\"] .kd-top-l{flex:1 1 auto}\n.kd-scr[data-screen=\"map\"] .kd-top-r{flex:0 0 auto}\n.kd .kd-top button.kd-fx{width:44px;padding:0;font-size:22px;line-height:1}\n.kd .kd-top button.kd-grown{font-size:15px;color:var(--k-soft)}\n.kd-map-body{padding:24px 16px}\n.kd .kd-who{flex:none;max-width:100%;margin:-14px 0 12px;font-size:18px;line-height:24px;font-weight:600;color:#cfd3ff;overflow-wrap:anywhere}\n.kd-planets{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}\n.kd button.kd-planet{position:relative;background:transparent;padding:14px 0 0;border-radius:16px;min-width:0;\n  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;line-height:1}\n.kd-pl-c{display:grid;place-items:center;border-radius:50%;background:var(--k-teal);box-shadow:inset 0 -6px 0 rgba(20,18,58,.25)}\n.kd-locked .kd-pl-c{background:#4a4870}\n.kd-pl-n{display:block;font-size:16px;font-weight:600;line-height:20px;height:20px;white-space:nowrap;color:var(--k-text)}\n.kd-locked .kd-pl-n{color:#a9a7c6}\n.kd-planet .kd-stars{height:16px}\n.kd-hand{position:absolute;left:50%;top:-14px;margin-left:-14px;width:28px;font-size:28px;line-height:28px;pointer-events:none;\n  z-index:2;animation:kd-hand 0.8s ease-in-out infinite alternate}\n.kd-planet .kd-hand{top:0}   /* clear of the stars of the planet above, also at the top of its bounce */\n.kd-next-pl .kd-pl-c{animation:kd-glow 1.6s ease-in-out infinite}\n.kd-review .kd-pl-c{animation:kd-ring 2.4s ease-in-out infinite}\n.kd-hello{position:absolute;left:12px;bottom:16px;z-index:3;padding:8px;border-radius:50%;background:var(--k-panel);\n  animation:kd-popup 0.45s ease-out;transition:opacity 0.5s}\n.kd-hello.kd-hello-out{opacity:0}\n.kd-hello,.kd-hello *{pointer-events:none}\n.kd .kd-top button.kd-tomap{font-size:17px}\n.kd-pl-title{display:flex;align-items:center;gap:6px;font-size:22px;line-height:28px;font-weight:600;white-space:nowrap}\n.kd-pl-icon{font-size:26px}\n.kd-pl-body{padding:8px 16px 16px}\n.kd-cards{width:100%;max-width:508px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}\n.kd button.kd-wc{aspect-ratio:1/1;width:100%;min-width:0;padding:0;border-radius:18px;display:flex;flex-direction:column;\n  align-items:center;justify-content:center;gap:6px;background:var(--k-panel)}\n.kd button.kd-wc-new{background:rgba(36,32,94,.55);box-shadow:inset 0 0 0 2px rgba(207,211,255,.25)}\n.kd-q{font-size:40px;font-weight:700;line-height:1;color:var(--k-soft);opacity:0.8}\n.kd-pl-bar{gap:12px}\n.kd button.kd-step{position:relative;font-size:20px;border-radius:20px;white-space:nowrap}\n.kd button.kd-big{min-height:64px;height:64px;min-width:160px}\n.kd button.kd-small{min-height:44px;height:44px;font-size:17px;padding:0 12px}\n.kd button.kd-even{flex:1 1 0;min-height:64px;height:64px;max-width:220px;padding:0 10px}\n.kd button.kd-glow{animation:kd-glow 1.6s ease-in-out infinite}\n.kd-step .kd-hand{top:-34px}\n.kd-meet-body{padding:8px 16px 0}\n.kd-meet-bar{justify-content:space-between;max-width:540px;width:100%;margin:0 auto}\n.kd button.kd-next:disabled{opacity:0.45}\n@keyframes kd-twinkle{from{opacity:0.35}to{opacity:0.9}}\n@keyframes kd-hand{from{transform:translateY(0)}to{transform:translateY(-8px)}}\n@keyframes kd-glow{0%,100%{box-shadow:0 0 0 3px rgba(255,209,102,.9),0 0 10px 2px rgba(255,209,102,.5)}50%{box-shadow:0 0 0 5px rgba(255,209,102,1),0 0 22px 8px rgba(255,209,102,.7)}}\n@keyframes kd-ring{0%,100%{box-shadow:0 0 0 3px rgba(255,111,181,.35)}50%{box-shadow:0 0 0 6px rgba(255,111,181,.8)}}\n@keyframes kd-popup{from{transform:translateY(40px) scale(0.6);opacity:0}to{transform:none;opacity:1}}\n@media (prefers-reduced-motion:reduce){\n  .kd-scr[data-screen=\"map\"]::before,.kd-scr[data-screen=\"map\"]::after{animation:none}\n  .kd-hand{animation:kd-throb 1s ease-in-out infinite}\n  .kd-next-pl .kd-pl-c,.kd button.kd-glow{animation:none;box-shadow:0 0 0 4px rgba(255,209,102,1),0 0 16px 4px rgba(255,209,102,.6)}\n  .kd-review .kd-pl-c{animation:none;box-shadow:0 0 0 4px rgba(255,111,181,.6)}\n  .kd-hello{animation:kd-fade 0.45s ease-out}\n}\n/* B-K4: Play (2.7; 7.2's stack: top bar 64, the captain row 96, 8, the line 64, 12, the pictures, 16), the sticker\n   book and the new-sticker card (2.9); reduced motion at the end (2.11's table). */\n.kd-top-m .kd-play-dots{gap:7px;flex-wrap:nowrap}\n.kd-play-dots i{width:14px;height:14px}\n.kd-play-dots i.star{background:var(--k-yellow);box-shadow:0 0 0 3px rgba(255,209,102,.45)}\n.kd .kd-play-body{padding:0 0 16px}\n.kd-play-cap{flex:0 0 96px;height:96px;display:flex;align-items:center;justify-content:center;gap:20px}\n.kd-line{flex:0 0 64px;height:64px;margin-top:8px;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;\n  overflow:hidden;visibility:hidden}\n.kd-line.on{visibility:visible}\n.kd .kd-line .kd-word{font-size:30px;line-height:36px;margin:0}\n.kd .kd-line .kd-tr{font-size:20px;line-height:26px}\n.kd-pics{flex:0 0 auto;margin-top:12px;width:100%;display:flex;align-items:center;justify-content:center}\n.kd .kd-pics button.kd-picb{flex:0 0 auto;border-radius:16px;position:relative}\n.kd .kd-pics button.kd-picb:disabled{cursor:default}\n.kd .kd-pics button.kd-in{animation:kd-popin 0.28s ease-out}\n.kd .kd-pics button.kd-a-shake{animation:kd-shake 0.45s ease-in-out}\n.kd .kd-pics button.kd-miss{opacity:0.35}\n.kd .kd-pics button.kd-hint{animation:kd-glow 1.2s ease-in-out infinite}\n.kd .kd-pics button.kd-right{animation:kd-bounce 0.6s ease-out}\n.kd .kd-pics button.kd-right::after{content:\"\";position:absolute;inset:-10px;border-radius:22px;pointer-events:none;\n  background:radial-gradient(3px 3px at 10% 20%,#ffd166 60%,transparent 61%),radial-gradient(3px 3px at 88% 14%,#fff 60%,transparent 61%),\n  radial-gradient(4px 4px at 92% 80%,#ffd166 60%,transparent 61%),radial-gradient(3px 3px at 6% 86%,#ff6fb5 60%,transparent 61%),\n  radial-gradient(3px 3px at 50% 2%,#fff 60%,transparent 61%);animation:kd-sparkle 0.7s ease-out forwards}\n.kd-fly{position:absolute;z-index:5;width:28px;height:28px;font-size:28px;line-height:28px;text-align:center;color:var(--k-yellow);\n  pointer-events:none;animation:kd-flyto 0.6s ease-in forwards}\n.kd .kd-end{margin:16px auto 0;width:min(100%,360px)}\n.kd-end-ws{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}\n.kd-end-w{display:flex;flex-direction:column;align-items:center;gap:6px}\n.kd-stk-body{padding:16px}\n.kd-stk-grid{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}\n.kd .kd-stk-c{aspect-ratio:1/1;width:100%;min-width:0;padding:0;border-radius:16px;display:grid;place-items:center;background:var(--k-panel)}\n.kd-stk-none{background:rgba(36,32,94,.55)}\n.kd-stk-q{display:grid;place-items:center;border-radius:50%;background:rgba(207,211,255,.12);color:var(--k-soft);opacity:0.6;\n  font-size:28px;font-weight:700;line-height:1}\n.kd .kd-stk-cardbox{justify-content:center;padding:16px}\n.kd .kd-stk-card{width:min(100%,320px);gap:24px;padding:28px 20px}\n.kd-stk-new{width:120px;height:120px}\n.kd-spin-in{animation:kd-spinin 0.8s ease-out}\n@keyframes kd-popin{from{transform:scale(0.4);opacity:0}70%{transform:scale(1.06);opacity:1}to{transform:none}}\n@keyframes kd-sparkle{from{opacity:1;transform:scale(0.8)}to{opacity:0;transform:scale(1.25)}}\n@keyframes kd-flyto{from{transform:none}to{transform:translate(var(--dx),var(--dy)) scale(0.5);opacity:0.9}}\n@keyframes kd-spinin{from{transform:rotate(-540deg) scale(0.1);opacity:0}to{transform:none;opacity:1}}\n@keyframes kd-ring6{0%,100%{box-shadow:0 0 0 4px var(--k-yellow)}}\n@media (prefers-reduced-motion:reduce){\n  .kd .kd-pics button.kd-in,.kd .kd-pics button.kd-a-shake{animation:none}\n  .kd .kd-pics button.kd-right{animation:kd-ring6 0.6s linear}\n  .kd .kd-pics button.kd-right::after{display:none}\n  .kd .kd-pics button.kd-hint{animation:none;box-shadow:0 0 0 4px rgba(255,209,102,1),0 0 16px 4px rgba(255,209,102,.6)}\n  .kd-fly{animation:kd-fade 0.4s ease-out}\n  .kd-spin-in{animation:kd-fade 0.5s ease-out}\n}\n/* B-K6: the level (2.8; 7.2: the HUD 56 or 44 px, the canvas under it; 7.3: \"\u23f8\" 44 x 44, menu buttons 64, the 64 px\n   \"\u2b05 Map\" when the level cannot run); reduced motion at the end (2.11's table). */\n.kd-scr[data-screen=\"level\"]{background:var(--k-space);overflow:hidden}\n.kd-hud{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:0 6px 0 12px;font-size:20px;font-weight:600;line-height:1;white-space:nowrap}\n.kd-hud-n{flex:0 0 auto;display:inline-flex;align-items:center;font-variant-numeric:tabular-nums}\n.kd-waves{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;overflow:hidden}\n.kd-waves i{flex:0 0 auto;width:10px;height:10px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--k-soft)}\n.kd-waves i.on{background:var(--k-green);box-shadow:none}\n.kd-waves i.kd-bossdot{width:auto;height:auto;border-radius:0;box-shadow:none;background:none;font-style:normal;font-size:16px;line-height:1;opacity:0.35}\n.kd-waves i.kd-bossdot.on{opacity:1;background:none}\n/* a column under 380 px (kd-lv-narrow, set by 31-level.js layout()): 8 px dots, 4 px gaps, a 14 px boss face, so 7 waves and\n   the boss still fit beside \"\ud83c\udf69 10\", a 3-digit \"\u26a1\" and \"\u23f8\" at 320 px (B-K6-C1) */\n.kd-lv-narrow .kd-hud{gap:6px;padding:0 4px 0 8px}\n.kd-lv-narrow .kd-waves{gap:4px}\n.kd-lv-narrow .kd-waves i{width:8px;height:8px}\n.kd-lv-narrow .kd-waves i.kd-bossdot{width:auto;height:auto;font-size:14px}\n.kd button.kd-pausebtn{flex:0 0 44px;width:44px;height:44px;min-height:44px;padding:0;font-size:20px;line-height:1}\n.kd-stage{position:relative;flex:1 1 auto;min-height:0}\n.kd canvas.kd-lv-cv{display:block;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}\n.kd-lv-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden}\n.kd-menu{position:absolute;z-index:2;display:flex;justify-content:center;gap:8px;padding:8px;border-radius:20px;background:var(--k-panel);\n  box-shadow:0 4px 14px rgba(0,0,0,.45),0 0 0 2px rgba(207,211,255,.25);pointer-events:auto;animation:kd-fade 0.2s ease-out}\n.kd button.kd-rb{flex:0 0 64px;width:64px;height:64px;min-height:64px;padding:2px 0 0;border-radius:14px;background:#3a3585;display:flex;\n  flex-direction:column;align-items:center;justify-content:center;font-size:15px;font-weight:700;line-height:1.1}\n.kd button.kd-rb canvas{display:block}\n.kd button.kd-rb.kd-off{opacity:0.4;filter:grayscale(1)}\n.kd button.kd-upb{flex:0 0 96px;width:96px;font-size:20px}\n.kd button.kd-rb.kd-newbot{animation:kd-hop 0.7s ease-in-out infinite}\n.kd-lv-hand{position:absolute;z-index:3;display:none;width:28px;height:28px;font-size:28px;line-height:28px;text-align:center;pointer-events:none;\n  animation:kd-poke 0.7s ease-in-out infinite alternate}\n.kd button.kd-lv-map{position:absolute;left:8px;top:8px;z-index:5;display:none;height:64px;min-height:64px;padding:0 16px;font-size:20px;border-radius:18px}\n.kd-lv-small .kd-hud{display:none}\n.kd-lv-small button.kd-lv-map{display:block}\n.kd-lv-over{position:absolute;inset:0;z-index:6;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(20,18,58,.55)}\n.kd-lv-over.on{display:flex}\n.kd .kd-pause,.kd .kd-lv-endcard{position:relative;width:min(100%,300px);padding:64px 20px 24px;gap:16px}\n.kd .kd-lv-endcard{padding:24px 20px}\n.kd-lv-ptitle{font-size:28px;line-height:36px;font-weight:700}\n.kd button.kd-lv-pmap{position:absolute;left:10px;top:10px;height:44px;min-height:44px;padding:0 12px;font-size:16px;background:#3a3585}\n.kd button.kd-lv-play,.kd button.kd-lv-again{min-height:64px;height:64px;min-width:180px;font-size:24px;border-radius:20px}\n.kd button.kd-lv-emap{min-height:64px;height:64px;min-width:180px;font-size:20px;border-radius:20px;background:#3a3585}\n@keyframes kd-poke{from{transform:translateY(0)}to{transform:translateY(-9px)}}\n@keyframes kd-hop{0%,100%{transform:none}40%{transform:scale(1.04,1.12)}70%{transform:scale(1.02,0.95)}}\n@media (prefers-reduced-motion:reduce){\n  .kd-lv-hand{animation:kd-throb 1s ease-in-out infinite}\n  .kd button.kd-rb.kd-newbot{animation:none;box-shadow:0 0 0 4px rgba(255,209,102,1),0 0 14px 4px rgba(255,209,102,.6)}\n  .kd-menu{animation:kd-fade 0.2s ease-out}\n}\n/* B-K7: the level, part 2 (2.8, 4.5-4.9; 7.2: the call panel 16 + 56 + 12 + picture + 24, the win card 20 + 48 + 16 + 64 +\n   12 + 64 + 20; 7.3: the order's speaker 44 x 44, the cards' buttons 64 tall); reduced motion at the end (2.11's table). */\n.kd-call{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;flex-direction:column;align-items:center;gap:12px;\n  padding:16px 8px 24px;background:var(--k-panel);border-radius:20px 20px 0 0;box-shadow:0 -6px 18px rgba(0,0,0,.4);animation:kd-up 0.3s ease-out}\n.kd-call.kd-out{animation:kd-down 0.26s ease-in forwards;pointer-events:none}\n.kd-call-top{flex:0 0 56px;height:56px;width:100%;display:flex;align-items:center;justify-content:center;gap:12px;min-width:0}\n.kd-call-pics{flex:0 0 auto;display:flex;align-items:center;justify-content:center}\n.kd .kd-call-pics button.kd-picb{flex:0 0 auto;position:relative}\n.kd .kd-call-pics button.kd-picb:disabled{cursor:default}\n.kd .kd-call-pics button.kd-in{animation:kd-popin 0.28s ease-out}\n.kd .kd-call-pics button.kd-a-shake{animation:kd-shake 0.45s ease-in-out}\n.kd .kd-call-pics button.kd-miss{opacity:0.35}\n.kd .kd-call-pics button.kd-hint{animation:kd-glow 1.2s ease-in-out infinite}\n.kd .kd-call-pics button.kd-right{animation:kd-bounce 0.6s ease-out}\n.kd-qline{flex:0 1 auto;min-width:0;display:none;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}\n.kd-qline.on{display:flex}\n.kd .kd-qline .kd-word{font-size:24px;line-height:28px;margin:0}\n.kd .kd-qline .kd-tr{font-size:15px;line-height:18px}\n.kd-ordbar{display:none;flex:1 1 auto;min-width:0;align-items:center;justify-content:center;gap:8px}\n.kd-hud-ord .kd-ordbar{display:flex}\n.kd-hud-ord .kd-snacks,.kd-hud-ord .kd-waves,.kd-hud-ord .kd-energy{display:none}\n.kd-ordbar .kd-spk{flex:0 0 44px}\n/* the 44 px HUD (data-plays hud44): the no-sound line of an order is 26 + 18 px, so it stays inside the HUD (B-K7-C6) */\n.kd-scr[data-plays=\"hud44\"] .kd-ordbar .kd-qline .kd-word{font-size:22px;line-height:26px}\n/* a host too small to play (2.8): the level does not run, so an open call's panel is not shown (B-K7-C1) */\n.kd-lv-small .kd-call{display:none}\n.kd-fly.kd-plus{width:auto;height:28px;font-size:22px;line-height:28px;font-weight:700;white-space:nowrap}\n.kd .kd-lv-endcard{padding:20px;gap:0}\n.kd-lv-stars{flex:0 0 48px;height:48px;margin-bottom:16px;display:flex;gap:8px;align-items:center;justify-content:center;font-size:40px;line-height:48px;color:var(--k-soft)}\n.kd-lv-stars i{font-style:normal}\n.kd-lv-stars i.on{color:var(--k-yellow)}\n.kd button.kd-lv-next{min-height:64px;height:64px;min-width:180px;margin-bottom:12px;font-size:24px;border-radius:20px}\n.kd-lv-row{display:flex;gap:12px;width:100%}\n.kd .kd-lv-row button{flex:1 1 0;min-width:0;min-height:64px;height:64px;padding:0 8px;font-size:20px;border-radius:20px;background:#3a3585;color:var(--k-text)}\n.kd .kd-lv-lose button.kd-lv-again{margin-bottom:12px}\n@keyframes kd-down{from{transform:none;opacity:1}to{transform:translateY(100%);opacity:0}}\n@keyframes kd-fadeout{from{opacity:1}to{opacity:0}}\n@media (prefers-reduced-motion:reduce){\n  .kd-call{animation:kd-fade 0.3s ease-out}\n  .kd-call.kd-out{animation:kd-fadeout 0.26s ease-in forwards}\n  .kd .kd-call-pics button.kd-in,.kd .kd-call-pics button.kd-a-shake{animation:none}\n  .kd .kd-call-pics button.kd-right{animation:kd-ring6 0.6s linear}\n  .kd .kd-call-pics button.kd-hint{animation:none;box-shadow:0 0 0 4px rgba(255,209,102,1),0 0 16px 4px rgba(255,209,102,.6)}\n}\n/* B-KW: the word to read with every picture (2.12; 03-words.js). .kd-pw is the word: one line, never cut off; .kd-ic the picture\n   over it in a small button. Inside a white tile (.kd-picb) it sits in the strip drawPic keeps free at the bottom. */\n.kd .kd-pw{display:block;font-family:var(--k-latin);font-weight:600;line-height:1.2;white-space:nowrap;text-align:center;pointer-events:none}\n.kd .kd-ic{display:block;line-height:1}\n.kd .kd-picb{position:relative}\n.kd .kd-picb>.kd-pw{position:absolute;left:0;right:0;bottom:5px;color:var(--k-space)}\n.kd button.kd-back,.kd .kd-top button.kd-fx,.kd button.kd-pausebtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}\n.kd button.kd-back .kd-ic,.kd .kd-top button.kd-fx .kd-ic,.kd button.kd-pausebtn .kd-ic{font-size:19px}\n.kd .kd-top button.kd-fx{width:50px}\n.kd button.kd-spk{align-content:center}\n.kd-ordbar button.kd-spk{border-radius:14px}\n.kd-ordbar .kd-spk .kd-ring{border-radius:18px}\n.kd-planet .kd-pw{height:16px;line-height:16px;color:#c3c1de}\n.kd button.kd-wc{gap:2px}\n.kd-end-ws{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px;width:100%}\n.kd-end-ws[data-n=\"1\"]{grid-template-columns:1fr}\n.kd-end-ws[data-n=\"2\"],.kd-end-ws[data-n=\"4\"]{grid-template-columns:repeat(2,minmax(0,1fr))}\n.kd-end-w{gap:3px;min-width:0}\n.kd button.kd-stk-c,.kd .kd-stk-c{aspect-ratio:auto;align-content:center;gap:2px;padding:4px 0}\n.kd .kd-stk-card>.kd-pw{margin:-14px 0}\n.kd-hudc{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:1px}\n.kd-hud-ord .kd-hudc{display:none}\n.kd-hudc .kd-pw,.kd-waves .kd-pw{line-height:16px;color:var(--k-soft)}\n.kd-waves i.kd-bossdot{opacity:1}\n.kd-waves i.kd-bossdot .kd-ic{opacity:0.35;text-align:center}\n.kd-waves i.kd-bossdot.on .kd-ic{opacity:1}\n.kd button.kd-rb .kd-pw{line-height:17px}\n.kd button.kd-rb .kd-rb-c{line-height:17px}\n.kd .kd-lv-tap{position:absolute;z-index:3;display:none;transform:translateX(-50%);padding:0 6px;border-radius:8px;line-height:16px;background:var(--k-space);color:var(--k-text)}\n.kd .kd-lv-stars{position:relative}\n.kd .kd-lv-stars .kd-pw{position:absolute;left:0;right:0;top:46px;line-height:16px;color:var(--k-text)}\n/* the hand at a robot's button touches its lower edge and bobs down, never up over the price; the new robot's button bounces\n   from that edge (kd-hop), so the fingertip stays on it */\n.kd button.kd-rb.kd-newbot{transform-origin:50% 100%}\n@keyframes kd-poke-under{from{transform:translateY(0)}to{transform:translateY(2px)}}\n@media (prefers-reduced-motion:no-preference){.kd-lv-hand.kd-under{animation-name:kd-poke-under}}\n\n/* The mini-games (40-games.js to 43-moon.js; notes/games/SPEC-GAMES.md 9 to 12): the Star Map's button, the Games screen, a game's\n   screen, the stickers. Reduced motion at the end. */\n.kd .kd-top button.kd-over{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0 6px;min-width:50px}\n.kd .kd-top button.kd-over .kd-ic{font-size:19px}\n.kd .kd-top button.kd-new{animation:kd-glow 1.6s ease-in-out infinite}\n.kd .kd-gm-body{padding:16px;gap:12px}\n.kd button.kd-gm{flex-shrink:0;width:100%;max-width:440px;display:flex;align-items:center;gap:16px;padding:12px;border-radius:24px;text-align:left}\n.kd-gm-pic{flex:0 0 auto;border-radius:18px}\n.kd-gm-r{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:center;gap:10px}\n.kd-gm-n{font-size:min(21px,5.1vw);line-height:24px;font-weight:700;white-space:nowrap}\n.kd-gm .kd-stars{font-size:22px}\n.kd-gm-p{padding:9px 18px;border-radius:16px;background:var(--k-yellow);color:var(--k-space);font-size:20px;font-weight:700;line-height:26px;white-space:nowrap}\n.kd-gm-t{font-size:22px;font-weight:600}\n/* a game's screen may be wider than the 540 px column of 7.5 where the host is tall (a tablet, a kiosk), so its pictures grow */\n.kd .kd-gm-scr{max-width:max(540px,min(900px,72vh));overflow:hidden}\n.kd-gm-call{flex:0 0 68px;height:68px;display:flex;align-items:center;gap:10px;padding:0 10px}\n.kd-gm-call .kd-cap,.kd-gm-call .kd-spk{flex:0 0 auto}\n.kd-gm-say{flex:1 1 auto;min-width:0;height:62px;border-radius:18px;background:rgba(36,32,94,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}\n.kd-gm-say.on{background:var(--k-panel)}\n.kd .kd-gm-say .kd-word{font-size:27px;line-height:34px;margin:0}\n.kd .kd-gm-say .kd-tr{font-size:16px;line-height:20px}\n.kd .kd-gm-say .kd-q{font-size:30px}\n.kd-gm-stage{touch-action:none;overflow:hidden}\n.kd-gm-layer{position:absolute;inset:0;z-index:1}\n.kd-gm-off .kd-gm-layer,.kd-gm-off .kd-jb-hand{visibility:hidden}\n.kd canvas.kd-gm-cv{position:absolute;left:0;top:0;z-index:2;pointer-events:none}\n.kd .kd-gm-pause,.kd .kd-gm-end{width:min(100%,300px)}\n.kd .kd-gm-pause{gap:16px}\n.kd .kd-gm-end .kd-lv-stars{margin-bottom:26px}\n@media (min-width:700px) and (min-height:900px){.kd button.kd-gm{max-width:none;gap:24px;padding:16px}.kd-gm-n{font-size:30px;line-height:36px}.kd-gm .kd-stars{font-size:32px}.kd-gm-p{font-size:26px;line-height:34px;padding:12px 26px}.kd-gm-call{flex-basis:84px;height:84px}.kd-gm-say{height:78px}.kd .kd-gm-say .kd-word{font-size:36px;line-height:44px}.kd .kd-gm-say .kd-tr{font-size:20px;line-height:26px}}\n.kd-jb-pics{position:absolute;inset:0}\n.kd .kd-jb-pics button.kd-picb{position:absolute;touch-action:none}\n.kd .kd-jb-pics button.kd-miss{opacity:0.35}\n.kd .kd-jb-pics button.kd-hint{animation:kd-glow 1.2s ease-in-out infinite;z-index:1}\n.kd .kd-jb-pics button.kd-jb-open{animation:kd-jb-open 0.35s ease-out forwards;pointer-events:none}\n.kd .kd-jb-pics button.kd-jb-out{opacity:0;transition:opacity 0.4s;pointer-events:none}\n.kd-jb-hand{position:absolute;z-index:3;width:44px;margin-left:-22px;pointer-events:none;text-align:center}\n.kd-jb-hand .kd-jb-pt{display:block;font-size:28px;line-height:30px;animation:kd-poke 0.7s ease-in-out infinite alternate}\n.kd .kd-jb-hand .kd-pw{border-radius:8px;background:var(--k-space);line-height:18px}\n.kd .kd-gstk{width:100%;margin-top:16px}\n.kd .kd-gstk-t{font-size:20px;line-height:28px;font-weight:600;text-align:center;margin-bottom:8px}\n@keyframes kd-jb-open{from{transform:none;opacity:1}40%{transform:scale(1.12)}to{transform:scale(0.2);opacity:0}}\n@media (prefers-reduced-motion:reduce){\n  .kd .kd-top button.kd-new,.kd .kd-jb-pics button.kd-hint{animation:none;box-shadow:0 0 0 4px rgba(255,209,102,1),0 0 16px 4px rgba(255,209,102,.6)}\n  .kd .kd-jb-pics button.kd-jb-open{animation:kd-fadeout 0.3s linear forwards}\n  .kd .kd-jb-pics button.kd-a-shake{animation:none}\n  .kd-jb-hand .kd-jb-pt{animation:none}\n}\n", KW = {"planets":[{"id":"snacks","label":"Snacks","icon":"\ud83c\udf6a"},{"id":"pets","label":"Pets","icon":"\ud83d\udc15"},{"id":"fruit","label":"Fruit","icon":"\ud83c\udf4c"},{"id":"colors","label":"Colors","icon":"\ud83d\udd34"},{"id":"toys","label":"Toys","icon":"\ud83e\ude86"},{"id":"farm","label":"Farm","icon":"\ud83d\udc0e"},{"id":"numbers","label":"Numbers","icon":"1\ufe0f\u20e3"},{"id":"body","label":"Body","icon":"\ud83d\udc40"},{"id":"wild","label":"Wild","icon":"\ud83e\udd81"},{"id":"sky","label":"Sky","icon":"\u2600\ufe0f"},{"id":"food","label":"Food","icon":"\ud83c\udf5e"},{"id":"clothes","label":"Clothes","icon":"\ud83d\udc55"},{"id":"ride","label":"Ride","icon":"\ud83d\ude97"},{"id":"veggies","label":"Veggies","icon":"\ud83c\udf45"},{"id":"sea","label":"Sea","icon":"\ud83d\udc1f"},{"id":"home","label":"Home","icon":"\ud83c\udfe0"},{"id":"music","label":"Music","icon":"\ud83e\udd41"},{"id":"winter","label":"Winter","icon":"\ud83c\udf27\ufe0f"},{"id":"outside","label":"Outside","icon":"\ud83c\udf33"},{"id":"school","label":"School","icon":"\ud83d\udcd5"},{"id":"kitchen","label":"Kitchen","icon":"\ud83c\udf7d\ufe0f"}],"words":[{"id":"n065","p":"snacks","he":"\u05e2\u05d5\u05bc\u05d2\u05b4\u05d9\u05b8\u05bc\u05d4","tr":"u-gi-YA","en":"cookie","emoji":"\ud83c\udf6a"},{"id":"n025","p":"snacks","he":"\u05e4\u05b4\u05bc\u05d9\u05e6\u05b8\u05d4","tr":"PI-tza","en":"pizza","emoji":"\ud83c\udf55"},{"id":"c071","p":"snacks","he":"\u05d2\u05b0\u05bc\u05dc\u05b4\u05d9\u05d3\u05b8\u05d4","tr":"GLI-da","en":"ice cream","emoji":"\ud83c\udf66"},{"id":"n064","p":"snacks","he":"\u05e9\u05c1\u05d5\u05b9\u05e7\u05d5\u05b9\u05dc\u05b8\u05d3","tr":"SHO-ko-lad","en":"chocolate","emoji":"\ud83c\udf6b"},{"id":"c070","p":"snacks","he":"\u05e2\u05d5\u05bc\u05d2\u05b8\u05d4","tr":"u-GA","en":"cake","emoji":"\ud83c\udf70"},{"id":"c049","p":"snacks","he":"\u05de\u05b4\u05d9\u05e5","tr":"mitz","en":"juice","emoji":"\ud83e\uddc3"},{"id":"n030","p":"snacks","he":"\u05d4\u05b7\u05de\u05b0\u05d1\u05bc\u05d5\u05bc\u05e8\u05b0\u05d2\u05b6\u05bc\u05e8","tr":"HAM-bur-ger","en":"hamburger","emoji":"\ud83c\udf54"},{"id":"n024","p":"snacks","he":"\u05e6\u05b4'\u05d9\u05e4\u05b0\u05bc\u05e1","tr":"CHIPS","en":"fries","emoji":"\ud83c\udf5f"},{"id":"d078","p":"pets","he":"\u05db\u05b6\u05bc\u05dc\u05b6\u05d1","tr":"KE-lev","en":"dog","emoji":"\ud83d\udc15"},{"id":"d079","p":"pets","he":"\u05d7\u05b8\u05ea\u05d5\u05bc\u05dc","tr":"kha-TUL","en":"cat","emoji":"\ud83d\udc08"},{"id":"v065","p":"pets","he":"\u05d0\u05b7\u05e8\u05b0\u05e0\u05b8\u05d1","tr":"ar-NAV","en":"rabbit","emoji":"\ud83d\udc07"},{"id":"zc080","p":"pets","he":"\u05ea\u05bc\u05d5\u05bc\u05db\u05b4\u05bc\u05d9","tr":"TU-ki","en":"parrot","emoji":"\ud83e\udd9c"},{"id":"zc081","p":"pets","he":"\u05d0\u05d5\u05b9\u05d2\u05b5\u05e8","tr":"o-GER","en":"hamster","emoji":"\ud83d\udc39"},{"id":"v074","p":"pets","he":"\u05e6\u05b8\u05d1","tr":"TZAV","en":"turtle","emoji":"\ud83d\udc22"},{"id":"n052","p":"fruit","he":"\u05d1\u05b8\u05bc\u05e0\u05b8\u05e0\u05b8\u05d4","tr":"ba-NA-na","en":"banana","emoji":"\ud83c\udf4c"},{"id":"c059","p":"fruit","he":"\u05ea\u05b7\u05bc\u05e4\u05bc\u05d5\u05bc\u05d7\u05b7","tr":"ta-PU-akh","en":"apple","emoji":"\ud83c\udf4e"},{"id":"n053","p":"fruit","he":"\u05e2\u05b2\u05e0\u05b8\u05d1\u05b4\u05d9\u05dd","tr":"a-na-VIM","en":"grapes","emoji":"\ud83c\udf47"},{"id":"n038","p":"fruit","he":"\u05dc\u05b4\u05d9\u05de\u05d5\u05b9\u05df","tr":"li-MON","en":"lemon","emoji":"\ud83c\udf4b"},{"id":"c060","p":"fruit","he":"\u05ea\u05b7\u05bc\u05e4\u05bc\u05d5\u05bc\u05d6","tr":"ta-PUZ","en":"orange","emoji":"\ud83c\udf4a"},{"id":"n055","p":"fruit","he":"\u05ea\u05bc\u05d5\u05bc\u05ea","tr":"TUT","en":"strawberry","emoji":"\ud83c\udf53"},{"id":"n054","p":"fruit","he":"\u05d0\u05b2\u05d1\u05b7\u05d8\u05b4\u05bc\u05d9\u05d7\u05b7","tr":"a-va-TI-akh","en":"watermelon","emoji":"\ud83c\udf49"},{"id":"n059","p":"fruit","he":"\u05d0\u05b7\u05d2\u05b8\u05bc\u05e1","tr":"a-GAS","en":"pear","emoji":"\ud83c\udf50"},{"id":"e083","p":"colors","he":"\u05d0\u05b8\u05d3\u05d5\u05b9\u05dd","tr":"a-DOM","en":"red","emoji":"\ud83d\udd34"},{"id":"e084","p":"colors","he":"\u05db\u05b8\u05bc\u05d7\u05d5\u05b9\u05dc","tr":"ka-KHOL","en":"blue","emoji":"\ud83d\udd35"},{"id":"e085","p":"colors","he":"\u05d9\u05b8\u05e8\u05d5\u05b9\u05e7","tr":"ya-ROK","en":"green","emoji":"\ud83d\udfe2"},{"id":"e086","p":"colors","he":"\u05e6\u05b8\u05d4\u05d5\u05b9\u05d1","tr":"tza-HOV","en":"yellow","emoji":"\ud83d\udfe1"},{"id":"e082","p":"colors","he":"\u05e9\u05b8\u05c1\u05d7\u05d5\u05b9\u05e8","tr":"sha-KHOR","en":"black","emoji":"\u26ab"},{"id":"e081","p":"colors","he":"\u05dc\u05b8\u05d1\u05b8\u05df","tr":"la-VAN","en":"white","emoji":"\u26aa"},{"id":"p054","p":"colors","he":"\u05db\u05b8\u05bc\u05ea\u05d5\u05b9\u05dd","tr":"ka-TOM","en":"orange (color)","emoji":"\ud83d\udfe0"},{"id":"p055","p":"colors","he":"\u05e1\u05b8\u05d2\u05d5\u05b9\u05dc","tr":"sa-GOL","en":"purple","emoji":"\ud83d\udfe3"},{"id":"e087","p":"colors","he":"\u05d7\u05d5\u05bc\u05dd","tr":"KHUM","en":"brown","emoji":"\ud83d\udfe4"},{"id":"zc063","p":"toys","he":"\u05d1\u05bc\u05d5\u05bc\u05d1\u05b8\u05bc\u05d4","tr":"bu-BA","en":"doll","emoji":"\ud83e\ude86"},{"id":"zc069","p":"toys","he":"\u05e7\u05d5\u05bc\u05d1\u05b4\u05bc\u05d9\u05bc\u05d5\u05b9\u05ea","tr":"ku-bi-YOT","en":"blocks","emoji":"\ud83c\udfb2"},{"id":"zc073","p":"toys","he":"\u05e2\u05b2\u05e4\u05b4\u05d9\u05e4\u05d5\u05b9\u05df","tr":"a-fi-FON","en":"kite","emoji":"\ud83e\ude81"},{"id":"zc070","p":"toys","he":"\u05e4\u05b8\u05bc\u05d0\u05d6\u05b6\u05dc","tr":"PA-zel","en":"puzzle","emoji":"\ud83e\udde9"},{"id":"zc064","p":"toys","he":"\u05d3\u05bc\u05d5\u05bc\u05d1\u05b4\u05bc\u05d9","tr":"DU-bi","en":"teddy bear","emoji":"\ud83e\uddf8"},{"id":"s080","p":"toys","he":"\u05e8\u05d5\u05b9\u05d1\u05bc\u05d5\u05b9\u05d8","tr":"RO-bot","en":"robot","emoji":"\ud83e\udd16"},{"id":"zc074","p":"toys","he":"\u05e7\u05d5\u05b9\u05e8\u05b0\u05e7\u05b4\u05d9\u05e0\u05b6\u05d8","tr":"kor-ki-NET","en":"scooter","emoji":"\ud83d\udef4"},{"id":"d081","p":"farm","he":"\u05e1\u05d5\u05bc\u05e1","tr":"SUS","en":"horse","emoji":"\ud83d\udc0e"},{"id":"d082","p":"farm","he":"\u05e4\u05b8\u05bc\u05e8\u05b8\u05d4","tr":"pa-RA","en":"cow","emoji":"\ud83d\udc04"},{"id":"v051","p":"farm","he":"\u05db\u05b6\u05bc\u05d1\u05b6\u05e9\u05c2","tr":"KE-ves","en":"sheep","emoji":"\ud83d\udc11"},{"id":"v063","p":"farm","he":"\u05e2\u05b5\u05d6","tr":"EZ","en":"goat","emoji":"\ud83d\udc10"},{"id":"v050","p":"farm","he":"\u05ea\u05b7\u05bc\u05e8\u05b0\u05e0\u05b0\u05d2\u05d5\u05b9\u05dc\u05b6\u05ea","tr":"tar-ne-GO-let","en":"hen","emoji":"\ud83d\udc14"},{"id":"v066","p":"farm","he":"\u05d1\u05b7\u05bc\u05e8\u05b0\u05d5\u05b8\u05d6","tr":"bar-VAZ","en":"duck","emoji":"\ud83e\udd86"},{"id":"a087","p":"numbers","he":"\u05d0\u05b7\u05d7\u05b7\u05ea","tr":"a-KHAT","en":"one","emoji":"1\ufe0f\u20e3"},{"id":"a088","p":"numbers","he":"\u05e9\u05b0\u05c1\u05ea\u05b7\u05bc\u05d9\u05b4\u05dd","tr":"SHTA-yim","en":"two","emoji":"2\ufe0f\u20e3"},{"id":"a089","p":"numbers","he":"\u05e9\u05b8\u05c1\u05dc\u05d5\u05b9\u05e9\u05c1","tr":"sha-LOSH","en":"three","emoji":"3\ufe0f\u20e3"},{"id":"a090","p":"numbers","he":"\u05d0\u05b7\u05e8\u05b0\u05d1\u05b7\u05bc\u05e2","tr":"AR-ba","en":"four","emoji":"4\ufe0f\u20e3"},{"id":"a091","p":"numbers","he":"\u05d7\u05b8\u05de\u05b5\u05e9\u05c1","tr":"kha-MESH","en":"five","emoji":"5\ufe0f\u20e3"},{"id":"a092","p":"numbers","he":"\u05e9\u05b5\u05c1\u05e9\u05c1","tr":"shesh","en":"six","emoji":"6\ufe0f\u20e3"},{"id":"a093","p":"numbers","he":"\u05e9\u05b6\u05c1\u05d1\u05b7\u05e2","tr":"SHE-va","en":"seven","emoji":"7\ufe0f\u20e3"},{"id":"a094","p":"numbers","he":"\u05e9\u05b0\u05c1\u05de\u05d5\u05b9\u05e0\u05b6\u05d4","tr":"SHMO-ne","en":"eight","emoji":"8\ufe0f\u20e3"},{"id":"a095","p":"numbers","he":"\u05ea\u05b5\u05bc\u05e9\u05b7\u05c1\u05e2","tr":"TE-sha","en":"nine","emoji":"9\ufe0f\u20e3"},{"id":"a096","p":"numbers","he":"\u05e2\u05b6\u05e9\u05b6\u05c2\u05e8","tr":"E-ser","en":"ten","emoji":"\ud83d\udd1f"},{"id":"c083","p":"body","he":"\u05e2\u05b7\u05d9\u05b4\u05df","tr":"A-yin","en":"eye","emoji":"\ud83d\udc40"},{"id":"c084","p":"body","he":"\u05d0\u05d5\u05b9\u05d6\u05b6\u05df","tr":"O-zen","en":"ear","emoji":"\ud83d\udc42"},{"id":"c085","p":"body","he":"\u05d0\u05b7\u05e3","tr":"af","en":"nose","emoji":"\ud83d\udc43"},{"id":"c086","p":"body","he":"\u05e4\u05b6\u05bc\u05d4","tr":"pe","en":"mouth","emoji":"\ud83d\udc44"},{"id":"c088","p":"body","he":"\u05d9\u05b8\u05d3","tr":"yad","en":"hand","emoji":"\u270b"},{"id":"c089","p":"body","he":"\u05e8\u05b6\u05d2\u05b6\u05dc","tr":"RE-gel","en":"leg / foot","emoji":"\ud83e\uddb5"},{"id":"c090","p":"body","he":"\u05dc\u05b5\u05d1","tr":"lev","en":"heart","emoji":"\u2764\ufe0f"},{"id":"v049","p":"wild","he":"\u05d0\u05b7\u05e8\u05b0\u05d9\u05b5\u05d4","tr":"ar-YE","en":"lion","emoji":"\ud83e\udd81"},{"id":"v068","p":"wild","he":"\u05e7\u05d5\u05b9\u05e3","tr":"KOF","en":"monkey","emoji":"\ud83d\udc12"},{"id":"v069","p":"wild","he":"\u05e4\u05b4\u05bc\u05d9\u05dc","tr":"PIL","en":"elephant","emoji":"\ud83d\udc18"},{"id":"v070","p":"wild","he":"\u05d3\u05bc\u05d5\u05b9\u05d1","tr":"DOV","en":"bear","emoji":"\ud83d\udc3b"},{"id":"v072","p":"wild","he":"\u05e9\u05c1\u05d5\u05bc\u05e2\u05b8\u05dc","tr":"shu-AL","en":"fox","emoji":"\ud83e\udd8a"},{"id":"v073","p":"wild","he":"\u05e0\u05b8\u05de\u05b5\u05e8","tr":"na-MER","en":"leopard / tiger","emoji":"\ud83d\udc06"},{"id":"v062","p":"wild","he":"\u05d2\u05b8\u05bc\u05de\u05b8\u05dc","tr":"ga-MAL","en":"camel","emoji":"\ud83d\udc2b"},{"id":"v075","p":"wild","he":"\u05e6\u05b0\u05e4\u05b7\u05e8\u05b0\u05d3\u05b5\u05bc\u05e2\u05b7","tr":"tzfar-DE-a","en":"frog","emoji":"\ud83d\udc38"},{"id":"d061","p":"sky","he":"\u05e9\u05b6\u05c1\u05de\u05b6\u05e9\u05c1","tr":"SHE-mesh","en":"sun","emoji":"\u2600\ufe0f"},{"id":"d062","p":"sky","he":"\u05d9\u05b8\u05e8\u05b5\u05d7\u05b7","tr":"ya-RE-akh","en":"moon","emoji":"\ud83c\udf15"},{"id":"d063","p":"sky","he":"\u05db\u05bc\u05d5\u05b9\u05db\u05b8\u05d1","tr":"ko-KHAV","en":"star","emoji":"\u2b50"},{"id":"v102","p":"sky","he":"\u05db\u05b7\u05bc\u05d3\u05bc\u05d5\u05bc\u05e8 \u05d4\u05b8\u05d0\u05b8\u05e8\u05b6\u05e5","tr":"ka-DUR ha-A-retz","en":"the Earth","emoji":"\ud83c\udf0d"},{"id":"d068","p":"sky","he":"\u05e2\u05b8\u05e0\u05b8\u05df","tr":"a-NAN","en":"cloud","emoji":"\u2601\ufe0f"},{"id":"v099","p":"sky","he":"\u05e7\u05b6\u05e9\u05b6\u05c1\u05ea","tr":"KE-shet","en":"rainbow","emoji":"\ud83c\udf08"},{"id":"c043","p":"food","he":"\u05dc\u05b6\u05d7\u05b6\u05dd","tr":"LE-khem","en":"bread","emoji":"\ud83c\udf5e"},{"id":"c051","p":"food","he":"\u05d2\u05b0\u05bc\u05d1\u05b4\u05d9\u05e0\u05b8\u05d4","tr":"gvi-NA","en":"cheese","emoji":"\ud83e\uddc0"},{"id":"c050","p":"food","he":"\u05d1\u05b5\u05bc\u05d9\u05e6\u05b8\u05d4","tr":"bei-TZA","en":"egg","emoji":"\ud83e\udd5a"},{"id":"c046","p":"food","he":"\u05d7\u05b8\u05dc\u05b8\u05d1","tr":"kha-LAV","en":"milk","emoji":"\ud83e\udd5b"},{"id":"c056","p":"food","he":"\u05e1\u05b8\u05dc\u05b8\u05d8","tr":"sa-LAT","en":"salad","emoji":"\ud83e\udd57"},{"id":"n028","p":"food","he":"\u05db\u05b8\u05bc\u05e8\u05b4\u05d9\u05da\u05b0","tr":"ka-RIKH","en":"sandwich","emoji":"\ud83e\udd6a"},{"id":"c069","p":"food","he":"\u05d3\u05b0\u05bc\u05d1\u05b7\u05e9\u05c1","tr":"dvash","en":"honey","emoji":"\ud83c\udf6f"},{"id":"n026","p":"food","he":"\u05e4\u05b7\u05bc\u05e1\u05b0\u05d8\u05b8\u05d4","tr":"PAS-ta","en":"pasta","emoji":"\ud83c\udf5d"},{"id":"c096","p":"clothes","he":"\u05d7\u05d5\u05bc\u05dc\u05b0\u05e6\u05b8\u05d4","tr":"khul-TZA","en":"shirt","emoji":"\ud83d\udc55"},{"id":"c097","p":"clothes","he":"\u05de\u05b4\u05db\u05b0\u05e0\u05b8\u05e1\u05b7\u05d9\u05b4\u05dd","tr":"mikh-na-SA-yim","en":"pants","emoji":"\ud83d\udc56"},{"id":"c098","p":"clothes","he":"\u05e0\u05b7\u05e2\u05b2\u05dc\u05b7\u05d9\u05b4\u05dd","tr":"na-a-LA-yim","en":"shoes","emoji":"\ud83d\udc5f"},{"id":"c099","p":"clothes","he":"\u05db\u05bc\u05d5\u05b9\u05d1\u05b7\u05e2","tr":"KO-va","en":"hat","emoji":"\ud83e\udde2"},{"id":"p012","p":"clothes","he":"\u05e9\u05b4\u05c2\u05de\u05b0\u05dc\u05b8\u05d4","tr":"sim-LA","en":"dress","emoji":"\ud83d\udc57"},{"id":"p013","p":"clothes","he":"\u05d2\u05b7\u05bc\u05e8\u05b0\u05d1\u05b7\u05bc\u05d9\u05b4\u05dd","tr":"gar-BA-yim","en":"socks","emoji":"\ud83e\udde6"},{"id":"p020","p":"clothes","he":"\u05de\u05b4\u05e9\u05b0\u05c1\u05e7\u05b8\u05e4\u05b7\u05d9\u05b4\u05dd","tr":"mish-ka-FA-yim","en":"glasses","emoji":"\ud83d\udc53"},{"id":"d031","p":"ride","he":"\u05de\u05b0\u05db\u05d5\u05b9\u05e0\u05b4\u05d9\u05ea","tr":"me-kho-NIT","en":"car","emoji":"\ud83d\ude97"},{"id":"d032","p":"ride","he":"\u05d0\u05d5\u05b9\u05d8\u05d5\u05b9\u05d1\u05bc\u05d5\u05bc\u05e1","tr":"O-to-bus","en":"bus","emoji":"\ud83d\ude8c"},{"id":"d033","p":"ride","he":"\u05e8\u05b7\u05db\u05b6\u05bc\u05d1\u05b6\u05ea","tr":"ra-KE-vet","en":"train","emoji":"\ud83d\ude86"},{"id":"d035","p":"ride","he":"\u05d0\u05d5\u05b9\u05e4\u05b7\u05e0\u05b7\u05bc\u05d9\u05b4\u05dd","tr":"o-fa-NA-yim","en":"bicycle","emoji":"\ud83d\udeb2"},{"id":"d034","p":"ride","he":"\u05de\u05b8\u05d8\u05d5\u05b9\u05e1","tr":"ma-TOS","en":"airplane","emoji":"\u2708\ufe0f"},{"id":"u103","p":"ride","he":"\u05de\u05b7\u05e9\u05b8\u05bc\u05c2\u05d0\u05b4\u05d9\u05ea","tr":"ma-sa-IT","en":"truck","emoji":"\ud83d\ude9a"},{"id":"u102","p":"ride","he":"\u05d0\u05d5\u05b9\u05e4\u05b7\u05e0\u05bc\u05d5\u05b9\u05e2\u05b7","tr":"o-fa-NO-a","en":"motorcycle","emoji":"\ud83c\udfcd\ufe0f"},{"id":"c061","p":"veggies","he":"\u05e2\u05b7\u05d2\u05b0\u05d1\u05b8\u05e0\u05b4\u05d9\u05b8\u05bc\u05d4","tr":"ag-va-ni-YA","en":"tomato","emoji":"\ud83c\udf45"},{"id":"c062","p":"veggies","he":"\u05de\u05b0\u05dc\u05b8\u05e4\u05b0\u05e4\u05d5\u05b9\u05df","tr":"me-la-fe-FON","en":"cucumber","emoji":"\ud83e\udd52"},{"id":"n039","p":"veggies","he":"\u05d2\u05b6\u05bc\u05d6\u05b6\u05e8","tr":"GE-zer","en":"carrot","emoji":"\ud83e\udd55"},{"id":"c063","p":"veggies","he":"\u05ea\u05b7\u05bc\u05e4\u05bc\u05d5\u05bc\u05d7\u05b7 \u05d0\u05b2\u05d3\u05b8\u05de\u05b8\u05d4","tr":"ta-PU-akh a-da-MA","en":"potato","emoji":"\ud83e\udd54"},{"id":"n042","p":"veggies","he":"\u05d0\u05b8\u05d1\u05d5\u05b9\u05e7\u05b8\u05d3\u05d5\u05b9","tr":"a-vo-KA-do","en":"avocado","emoji":"\ud83e\udd51"},{"id":"n046","p":"veggies","he":"\u05ea\u05b4\u05bc\u05d9\u05e8\u05b8\u05e1","tr":"TI-ras","en":"corn","emoji":"\ud83c\udf3d"},{"id":"n040","p":"veggies","he":"\u05d7\u05b7\u05e1\u05b8\u05bc\u05d4","tr":"KHA-sa","en":"lettuce","emoji":"\ud83e\udd6c"},{"id":"c067","p":"veggies","he":"\u05e4\u05b4\u05bc\u05dc\u05b0\u05e4\u05b5\u05bc\u05dc","tr":"pil-PEL","en":"pepper","emoji":"\ud83c\udf36\ufe0f"},{"id":"c054","p":"sea","he":"\u05d3\u05b8\u05bc\u05d2","tr":"dag","en":"fish","emoji":"\ud83d\udc1f"},{"id":"v076","p":"sea","he":"\u05d3\u05bc\u05d5\u05b9\u05dc\u05b0\u05e4\u05b4\u05d9\u05df","tr":"dol-FIN","en":"dolphin","emoji":"\ud83d\udc2c"},{"id":"d029","p":"sea","he":"\u05d9\u05b8\u05dd","tr":"YAM","en":"sea","emoji":"\ud83c\udf0a"},{"id":"d028","p":"sea","he":"\u05d7\u05d5\u05b9\u05e3","tr":"KHOF","en":"beach","emoji":"\ud83c\udfd6\ufe0f"},{"id":"o062","p":"sea","he":"\u05d3\u05b0\u05bc\u05dc\u05b4\u05d9","tr":"dli","en":"bucket","emoji":"\ud83e\udea3"},{"id":"u100","p":"sea","he":"\u05d0\u05d5\u05b9\u05e0\u05b4\u05d9\u05b8\u05bc\u05d4","tr":"o-ni-YA","en":"ship","emoji":"\ud83d\udea2"},{"id":"c021","p":"home","he":"\u05d1\u05b7\u05bc\u05d9\u05b4\u05ea","tr":"BA-yit","en":"house / home","emoji":"\ud83c\udfe0"},{"id":"c025","p":"home","he":"\u05d3\u05b6\u05bc\u05dc\u05b6\u05ea","tr":"DE-let","en":"door","emoji":"\ud83d\udeaa"},{"id":"c026","p":"home","he":"\u05d7\u05b7\u05dc\u05bc\u05d5\u05b9\u05df","tr":"kha-LON","en":"window","emoji":"\ud83e\ude9f"},{"id":"c028","p":"home","he":"\u05db\u05b4\u05bc\u05e1\u05b5\u05bc\u05d0","tr":"ki-SE","en":"chair","emoji":"\ud83e\ude91"},{"id":"c029","p":"home","he":"\u05de\u05b4\u05d8\u05b8\u05bc\u05d4","tr":"mi-TA","en":"bed","emoji":"\ud83d\udecf\ufe0f"},{"id":"c030","p":"home","he":"\u05de\u05b7\u05e4\u05b0\u05ea\u05b5\u05bc\u05d7\u05b7","tr":"maf-TE-akh","en":"key","emoji":"\ud83d\udd11"},{"id":"c039","p":"home","he":"\u05e1\u05b7\u05e4\u05b8\u05bc\u05d4","tr":"sa-PA","en":"sofa","emoji":"\ud83d\udecb\ufe0f"},{"id":"m027","p":"home","he":"\u05e9\u05b8\u05c1\u05e2\u05d5\u05b9\u05df","tr":"sha-ON","en":"clock","emoji":"\u23f0"},{"id":"t084","p":"music","he":"\u05ea\u05bc\u05d5\u05b9\u05e3","tr":"TOF","en":"drum","emoji":"\ud83e\udd41"},{"id":"t040","p":"music","he":"\u05d2\u05b4\u05bc\u05d9\u05d8\u05b8\u05e8\u05b8\u05d4","tr":"gi-TA-ra","en":"guitar","emoji":"\ud83c\udfb8"},{"id":"d057","p":"music","he":"\u05e9\u05b4\u05c1\u05d9\u05e8","tr":"SHIR","en":"song","emoji":"\ud83c\udfb5"},{"id":"t090","p":"music","he":"\u05e8\u05b4\u05e7\u05bc\u05d5\u05bc\u05d3","tr":"ri-KUD","en":"dance","emoji":"\ud83d\udc83"},{"id":"d060","p":"music","he":"\u05de\u05b0\u05e1\u05b4\u05d1\u05b8\u05bc\u05d4","tr":"me-si-BA","en":"party","emoji":"\ud83e\udd73"},{"id":"zc065","p":"music","he":"\u05d1\u05b8\u05bc\u05dc\u05d5\u05b9\u05df","tr":"ba-LON","en":"balloon","emoji":"\ud83c\udf88"},{"id":"d059","p":"music","he":"\u05de\u05b7\u05ea\u05b8\u05bc\u05e0\u05b8\u05d4","tr":"ma-ta-NA","en":"gift","emoji":"\ud83c\udf81"},{"id":"d065","p":"winter","he":"\u05d2\u05b6\u05bc\u05e9\u05b6\u05c1\u05dd","tr":"GE-shem","en":"rain","emoji":"\ud83c\udf27\ufe0f"},{"id":"d067","p":"winter","he":"\u05e9\u05b6\u05c1\u05dc\u05b6\u05d2","tr":"SHE-leg","en":"snow","emoji":"\u2744\ufe0f"},{"id":"p043","p":"winter","he":"\u05de\u05b4\u05d8\u05b0\u05e8\u05b4\u05d9\u05b8\u05bc\u05d4","tr":"mit-ri-YA","en":"umbrella","emoji":"\u2602\ufe0f"},{"id":"p041","p":"winter","he":"\u05e6\u05b8\u05e2\u05b4\u05d9\u05e3","tr":"tza-IF","en":"scarf","emoji":"\ud83e\udde3"},{"id":"p042","p":"winter","he":"\u05db\u05b0\u05bc\u05e4\u05b8\u05e4\u05d5\u05b9\u05ea","tr":"kfa-FOT","en":"gloves","emoji":"\ud83e\udde4"},{"id":"p037","p":"winter","he":"\u05de\u05b7\u05d2\u05b8\u05bc\u05e4\u05b7\u05d9\u05b4\u05dd","tr":"ma-ga-FA-yim","en":"boots","emoji":"\ud83e\udd7e"},{"id":"c100","p":"winter","he":"\u05de\u05b0\u05e2\u05b4\u05d9\u05dc","tr":"me-IL","en":"coat","emoji":"\ud83e\udde5"},{"id":"d069","p":"outside","he":"\u05e2\u05b5\u05e5","tr":"ETZ","en":"tree","emoji":"\ud83c\udf33"},{"id":"d070","p":"outside","he":"\u05e4\u05b6\u05bc\u05e8\u05b7\u05d7","tr":"PE-rakh","en":"flower","emoji":"\ud83c\udf38"},{"id":"v012","p":"outside","he":"\u05e2\u05b8\u05dc\u05b6\u05d4","tr":"a-LE","en":"leaf","emoji":"\ud83c\udf43"},{"id":"v054","p":"outside","he":"\u05d3\u05b0\u05bc\u05d1\u05d5\u05b9\u05e8\u05b8\u05d4","tr":"dvo-RA","en":"bee","emoji":"\ud83d\udc1d"},{"id":"v055","p":"outside","he":"\u05e0\u05b0\u05de\u05b8\u05dc\u05b8\u05d4","tr":"ne-ma-LA","en":"ant","emoji":"\ud83d\udc1c"},{"id":"v058","p":"outside","he":"\u05e4\u05b7\u05bc\u05e8\u05b0\u05e4\u05b7\u05bc\u05e8","tr":"par-PAR","en":"butterfly","emoji":"\ud83e\udd8b"},{"id":"v067","p":"outside","he":"\u05d9\u05d5\u05b9\u05e0\u05b8\u05d4","tr":"yo-NA","en":"pigeon / dove","emoji":"\ud83d\udd4a\ufe0f"},{"id":"d074","p":"outside","he":"\u05d0\u05b6\u05d1\u05b6\u05df","tr":"E-ven","en":"stone","emoji":"\ud83e\udea8"},{"id":"d071","p":"outside","he":"\u05d4\u05b7\u05e8","tr":"HAR","en":"mountain","emoji":"\u26f0\ufe0f"},{"id":"d050","p":"school","he":"\u05e1\u05b5\u05e4\u05b6\u05e8","tr":"SE-fer","en":"book","emoji":"\ud83d\udcd5"},{"id":"t026","p":"school","he":"\u05e2\u05b4\u05e4\u05b8\u05bc\u05e8\u05d5\u05b9\u05df","tr":"i-pa-RON","en":"pencil","emoji":"\u270f\ufe0f"},{"id":"d053","p":"school","he":"\u05e2\u05b5\u05d8","tr":"ET","en":"pen","emoji":"\ud83d\udd8a\ufe0f"},{"id":"t025","p":"school","he":"\u05de\u05b7\u05d7\u05b0\u05d1\u05b6\u05bc\u05e8\u05b6\u05ea","tr":"makh-BE-ret","en":"notebook","emoji":"\ud83d\udcd3"},{"id":"o104","p":"school","he":"\u05de\u05b4\u05e1\u05b0\u05e4\u05b8\u05bc\u05e8\u05b7\u05d9\u05b4\u05dd","tr":"mis-pa-RA-yim","en":"scissors","emoji":"\u2702\ufe0f"},{"id":"p074","p":"school","he":"\u05ea\u05b4\u05bc\u05d9\u05e7 \u05d2\u05b7\u05bc\u05d1","tr":"TIK GAV","en":"backpack","emoji":"\ud83c\udf92"},{"id":"d022","p":"school","he":"\u05d1\u05b5\u05bc\u05d9\u05ea \u05e1\u05b5\u05e4\u05b6\u05e8","tr":"BEIT SE-fer","en":"school","emoji":"\ud83c\udfeb"},{"id":"d048","p":"school","he":"\u05de\u05b7\u05d7\u05b0\u05e9\u05b5\u05c1\u05d1","tr":"makh-SHEV","en":"computer","emoji":"\ud83d\udcbb"},{"id":"c075","p":"kitchen","he":"\u05e6\u05b7\u05dc\u05b7\u05bc\u05d7\u05b7\u05ea","tr":"tza-LA-khat","en":"plate","emoji":"\ud83c\udf7d\ufe0f"},{"id":"c076","p":"kitchen","he":"\u05db\u05bc\u05d5\u05b9\u05e1","tr":"kos","en":"cup / glass","emoji":"\ud83e\udd64"},{"id":"c078","p":"kitchen","he":"\u05db\u05b7\u05bc\u05e3","tr":"kaf","en":"spoon","emoji":"\ud83e\udd44"},{"id":"c080","p":"kitchen","he":"\u05d1\u05b7\u05bc\u05e7\u05b0\u05d1\u05bc\u05d5\u05bc\u05e7","tr":"bak-BUK","en":"bottle","emoji":"\ud83c\udf7c"},{"id":"n086","p":"kitchen","he":"\u05e7\u05b0\u05e2\u05b8\u05e8\u05b8\u05d4","tr":"ke-a-RA","en":"bowl","emoji":"\ud83e\udd63"},{"id":"c042","p":"kitchen","he":"\u05de\u05b7\u05d9\u05b4\u05dd","tr":"MA-yim","en":"water","emoji":"\ud83d\udca7"}],"voice":{"where":"\u05d0\u05b5\u05d9\u05e4\u05b9\u05d4?","here":"\u05d4\u05b4\u05e0\u05b5\u05bc\u05d4!","well":"\u05db\u05b8\u05bc\u05dc \u05d4\u05b7\u05db\u05b8\u05bc\u05d1\u05d5\u05b9\u05d3!","great":"\u05d9\u05d5\u05b9\u05e4\u05b4\u05d9!","excellent":"\u05de\u05b0\u05e6\u05d5\u05bc\u05d9\u05b8\u05bc\u05df!","right":"\u05e0\u05b8\u05db\u05d5\u05b9\u05df!","wow":"\u05d5\u05b7\u05d5\u05d0\u05d5!","almost":"\u05db\u05b4\u05bc\u05de\u05b0\u05e2\u05b7\u05d8!","again":"\u05e2\u05d5\u05b9\u05d3 \u05e4\u05b7\u05bc\u05e2\u05b7\u05dd!","go":"\u05d9\u05b7\u05d0\u05dc\u05b0\u05dc\u05b8\u05d4!","safe":"\u05d4\u05b7\u05d7\u05b2\u05d8\u05b4\u05d9\u05e4\u05b4\u05d9\u05dd \u05d1\u05b0\u05bc\u05d8\u05d5\u05bc\u05d7\u05b4\u05d9\u05dd!","big":"\u05d7\u05b7\u05d9\u05b0\u05d6\u05b8\u05e8 \u05d2\u05b8\u05bc\u05d3\u05d5\u05b9\u05dc!","bye":"\u05dc\u05b0\u05d4\u05b4\u05ea\u05b0\u05e8\u05b8\u05d0\u05d5\u05b9\u05ea!","sticker":"\u05de\u05b7\u05d3\u05b0\u05d1\u05b5\u05bc\u05e7\u05b8\u05d4 \u05d7\u05b2\u05d3\u05b8\u05e9\u05b8\u05c1\u05d4!","hello":"\u05e9\u05b8\u05c1\u05dc\u05d5\u05b9\u05dd!"},"pantry":["\ud83c\udf69","\ud83e\uddc1","\ud83c\udf6d","\ud83c\udf6c","\ud83e\udd68","\ud83c\udf7f","\ud83e\udd50","\ud83e\uddc7","\ud83e\udd5e","\ud83c\udf6e"],"stickers":["\ud83d\ude80","\ud83d\udef8","\ud83e\ude90","\ud83c\udf1f","\u2604\ufe0f","\ud83d\udef0\ufe0f","\ud83d\udd2d","\ud83c\udf20","\ud83c\udf0c","\ud83d\udc7d","\ud83e\uddd1\u200d\ud83d\ude80","\ud83d\udce1","\ud83c\udf1e","\ud83c\udf1d","\ud83c\udf1b","\ud83e\uddea","\ud83e\uddf2","\ud83d\udd0b","\ud83d\udd79\ufe0f","\ud83c\udf9b\ufe0f","\ud83d\udcab"],"rare":["\ud83e\udd84","\ud83d\udc8e","\ud83d\udc51"],"never":[["c021","c025"],["c021","c026"],["d069","v012"],["d074","d071"],["d029","d028"],["c054","v076"],["c043","n028"],["c078","n086"],["c078","c075"],["d050","t025"],["e083","e085"],["e083","e087"],["e083","p054"],["e085","p054"],["e085","e087"],["e084","p055"],["e086","p054"]],"alike":[["n065","c070"],["n025","c049"],["c059","c060"],["c059","n054"],["e083","p054"],["e084","e082"],["e084","p054"],["e084","p055"],["zc063","zc064"],["d082","v066"],["a089","a091"],["a089","a092"],["a091","a092"],["a092","a093"],["c046","c056"],["c097","p020"],["c098","p013"],["d035","u102"],["v076","o062"],["c026","m027"],["t040","d059"],["d050","d022"],["t025","d048"]]};
+const KD_CSS = ":host{all:initial;display:block;height:100%}\n/* Kids styles (notes/kids/SPEC-KIDS.md 2.11, 7.1, 7.3, 8.6), inside the shadow root. The build puts\n   :host{all:initial;display:block;height:100%} first, so no app property is inherited; Kids uses only its own --k-\n   custom properties. First cut (B-K1): the root column, the screen box, buttons, Hebrew text. Each screen step adds\n   its own rules. */\n.kd{--k-space:#14123a;--k-panel:#24205e;--k-text:#ffffff;--k-soft:#cfd3ff;--k-teal:#2ec4b6;--k-pink:#ff6fb5;\n  --k-yellow:#ffd166;--k-green:#7bd389;--k-purple:#9b5de5;--k-tile:#ffffff;\n  --k-latin:Fredoka,\"Rubik\",system-ui,sans-serif;--k-he:\"Frank Ruhl Libre\",\"Times New Roman\",serif;\n  position:relative;box-sizing:border-box;height:100%;display:flex;flex-direction:column;overflow:hidden;\n  background:var(--k-space);color:var(--k-text);font-family:var(--k-latin);font-size:18px;line-height:1.3;\n  -webkit-text-size-adjust:100%;text-size-adjust:100%}\n.kd *,.kd *::before,.kd *::after{box-sizing:border-box}\n.kd-scr{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column}\n.kd p,.kd h2{margin:0}\n.kd canvas{display:block}\n.kd button{font:inherit;color:var(--k-text);background:var(--k-panel);border:0;margin:0;min-width:44px;min-height:44px;\n  padding:8px 14px;border-radius:16px;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;\n  -webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}\n.kd button.kd-main{background:var(--k-yellow);color:var(--k-space);font-weight:700}\n.kd button:disabled{cursor:default}\n.kd button:focus-visible{outline:3px solid var(--k-yellow);outline-offset:2px}\n.kd .kd-he{font-family:var(--k-he);font-weight:700;direction:rtl;unicode-bidi:isolate}\n/* B-K2: the shared pieces (20-ui.js UI.*). Tap targets 7.3: every button >= 44 x 44, main actions 64 tall, pictures\n   >= 96; reduced motion (2.11's table) at the end. */\n.kd-top{flex:0 0 64px;height:64px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 10px}\n.kd-top-l,.kd-top-r{flex:1 1 0;display:flex;align-items:center;gap:8px;min-width:0}\n.kd-top-r{justify-content:flex-end}\n.kd-top-m{flex:0 1 auto;display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;font-weight:600}\n.kd-body{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;padding:0 16px}\n.kd-bar{flex:0 0 88px;height:88px;display:flex;align-items:center;justify-content:center;gap:12px;padding:0 16px}\n.kd button.kd-next{min-height:64px;min-width:160px;font-size:22px}\n.kd button.kd-back{width:44px;height:44px;padding:0;font-size:22px;line-height:1}\n.kd .kd-word{font-size:48px;line-height:1.25;text-align:center;margin:8px 0 0;white-space:nowrap}\n.kd .kd-tr{font-family:var(--k-latin);font-size:24px;font-weight:600;line-height:1.3;text-align:center;white-space:nowrap}\n.kd .kd-tr .kd-st{font-weight:700}\n.kd canvas.kd-pic{display:block;pointer-events:none}\n.kd button.kd-picb{padding:0;border-radius:16px;background:transparent;display:grid;place-items:center;min-width:96px;min-height:96px}\n.kd-wcard{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0}\n.kd-wcard>.kd-spk{margin-top:8px}\n.kd button.kd-spk{position:relative;padding:0;border-radius:50%;display:grid;place-items:center;line-height:1;background:var(--k-panel)}\n.kd .kd-spk-i{display:block}\n.kd .kd-ring{position:absolute;inset:-4px;border-radius:50%;border:4px solid transparent;pointer-events:none;opacity:0}\n.kd .kd-spk.kd-load .kd-ring{opacity:1;border-color:var(--k-teal) transparent transparent transparent;animation:kd-spin 0.9s linear infinite}\n.kd-cap{position:relative;flex:0 0 auto}\n.kd-cap canvas{display:block}\n.kd-cap .kd-cap-m{position:absolute;left:39%;width:22%;top:71%;height:5%;border-radius:999px;background:var(--k-space);transform-origin:50% 0}\n.kd-cap.kd-talk .kd-cap-m{animation:kd-talk 0.22s ease-in-out infinite alternate}\n.kd-card{background:var(--k-panel);border-radius:20px;padding:20px;display:flex;flex-direction:column;align-items:center;gap:12px;animation:kd-up 0.3s ease-out}\n.kd-stars{display:inline-flex;gap:2px;color:var(--k-soft);font-size:16px;line-height:1}\n.kd-stars i{font-style:normal}\n.kd-stars i.on{color:var(--k-yellow)}\n.kd-dots{display:flex;gap:8px;align-items:center}\n.kd-dots i{width:12px;height:12px;border-radius:50%;background:var(--k-panel);box-shadow:inset 0 0 0 2px var(--k-soft)}\n.kd-dots i.on{background:var(--k-yellow);box-shadow:none}\n.kd-dots i.cur{box-shadow:inset 0 0 0 3px var(--k-yellow)}\n.kd-a-bounce{animation:kd-bounce 0.6s ease-out}\n.kd-a-wiggle{animation:kd-wiggle 0.5s ease-in-out}\n.kd-a-shake{animation:kd-shake 0.45s ease-in-out}\n.kd-a-pop{animation:kd-pop 0.3s ease-out}\n@keyframes kd-spin{to{transform:rotate(360deg)}}\n@keyframes kd-talk{from{transform:scaleY(1)}to{transform:scaleY(3.2)}}\n@keyframes kd-up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}\n@keyframes kd-bounce{0%,100%{transform:none}30%{transform:translateY(-14px) scale(1.06)}60%{transform:translateY(0) scale(0.97)}}\n@keyframes kd-wiggle{0%,100%{transform:none}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}\n@keyframes kd-shake{0%,100%{transform:none}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}\n@keyframes kd-pop{0%{transform:scale(1)}50%{transform:scale(1.1)}100%{transform:scale(1)}}\n@keyframes kd-flash{0%,100%{box-shadow:none}50%{box-shadow:0 0 0 6px var(--k-yellow)}}\n@keyframes kd-fade{from{opacity:0}to{opacity:1}}\n@keyframes kd-throb{0%,100%{opacity:1}50%{opacity:0.35}}\n@media (prefers-reduced-motion:reduce){\n  .kd-card{animation:kd-fade 0.3s ease-out}\n  .kd-a-bounce,.kd-a-wiggle,.kd-a-pop{animation:kd-flash 0.3s ease-out}\n  .kd-a-shake{animation:none}\n  .kd .kd-spk.kd-load .kd-ring{animation:kd-throb 1s ease-in-out infinite;border-color:var(--k-teal)}\n}\n/* B-K3: the Star Map (2.4), the Planet (2.5) and Meet (2.6); reduced motion at the end (2.11's table). */\n/* 7.5: above 540 px wide every screen is a column centred at 540 px max; #kd keeps the space background full width. */\n.kd-scr{width:100%;max-width:540px;margin:0 auto}\n.kd-scr[data-screen=\"map\"]{background:var(--k-space)}\n.kd-scr[data-screen=\"map\"]::before,.kd-scr[data-screen=\"map\"]::after{content:\"\";position:absolute;inset:0;pointer-events:none;z-index:0;\n  background-image:radial-gradient(1.5px 1.5px at 12% 18%,#fff 60%,transparent 61%),radial-gradient(1px 1px at 33% 72%,#fff 60%,transparent 61%),\n  radial-gradient(1.5px 1.5px at 58% 35%,#fff 60%,transparent 61%),radial-gradient(1px 1px at 81% 12%,#fff 60%,transparent 61%),\n  radial-gradient(2px 2px at 90% 64%,#ffd166 60%,transparent 61%),radial-gradient(1px 1px at 6% 88%,#fff 60%,transparent 61%);\n  background-size:220px 260px;opacity:0.8;animation:kd-twinkle 3s ease-in-out infinite alternate}\n.kd-scr[data-screen=\"map\"]::after{background-position:110px 130px;background-size:180px 210px;animation-delay:1.5s}\n.kd-scr[data-screen=\"map\"]>*:not(.kd-hello){position:relative;z-index:1}\n.kd .kd-top button{font-size:16px;padding:0 10px;min-height:44px;height:44px;white-space:nowrap}\n.kd-scr[data-screen=\"map\"] .kd-top-l{flex:1 1 auto}\n.kd-scr[data-screen=\"map\"] .kd-top-r{flex:0 0 auto}\n.kd .kd-top button.kd-fx{width:44px;padding:0;font-size:22px;line-height:1}\n.kd .kd-top button.kd-grown{font-size:15px;color:var(--k-soft)}\n.kd-map-body{padding:24px 16px}\n.kd .kd-who{flex:none;max-width:100%;margin:-14px 0 12px;font-size:18px;line-height:24px;font-weight:600;color:#cfd3ff;overflow-wrap:anywhere}\n.kd-planets{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}\n.kd button.kd-planet{position:relative;background:transparent;padding:14px 0 0;border-radius:16px;min-width:0;\n  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;line-height:1}\n.kd-pl-c{display:grid;place-items:center;border-radius:50%;background:var(--k-teal);box-shadow:inset 0 -6px 0 rgba(20,18,58,.25)}\n.kd-locked .kd-pl-c{background:#4a4870}\n.kd-pl-n{display:block;font-size:16px;font-weight:600;line-height:20px;height:20px;white-space:nowrap;color:var(--k-text)}\n.kd-locked .kd-pl-n{color:#a9a7c6}\n.kd-planet .kd-stars{height:16px}\n.kd-hand{position:absolute;left:50%;top:-14px;margin-left:-14px;width:28px;font-size:28px;line-height:28px;pointer-events:none;\n  z-index:2;animation:kd-hand 0.8s ease-in-out infinite alternate}\n.kd-planet .kd-hand{top:0}   /* clear of the stars of the planet above, also at the top of its bounce */\n.kd-next-pl .kd-pl-c{animation:kd-glow 1.6s ease-in-out infinite}\n.kd-review .kd-pl-c{animation:kd-ring 2.4s ease-in-out infinite}\n.kd-hello{position:absolute;left:12px;bottom:16px;z-index:3;padding:8px;border-radius:50%;background:var(--k-panel);\n  animation:kd-popup 0.45s ease-out;transition:opacity 0.5s}\n.kd-hello.kd-hello-out{opacity:0}\n.kd-hello,.kd-hello *{pointer-events:none}\n.kd .kd-top button.kd-tomap{font-size:17px}\n.kd-pl-title{display:flex;align-items:center;gap:6px;font-size:22px;line-height:28px;font-weight:600;white-space:nowrap}\n.kd-pl-icon{font-size:26px}\n.kd-pl-body{padding:8px 16px 16px}\n.kd-cards{width:100%;max-width:508px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}\n.kd button.kd-wc{aspect-ratio:1/1;width:100%;min-width:0;padding:0;border-radius:18px;display:flex;flex-direction:column;\n  align-items:center;justify-content:center;gap:6px;background:var(--k-panel)}\n.kd button.kd-wc-new{background:rgba(36,32,94,.55);box-shadow:inset 0 0 0 2px rgba(207,211,255,.25)}\n.kd-q{font-size:40px;font-weight:700;line-height:1;color:var(--k-soft);opacity:0.8}\n.kd-pl-bar{gap:12px}\n.kd button.kd-step{position:relative;font-size:20px;border-radius:20px;white-space:nowrap}\n.kd button.kd-big{min-height:64px;height:64px;min-width:160px}\n.kd button.kd-small{min-height:44px;height:44px;font-size:17px;padding:0 12px}\n.kd button.kd-even{flex:1 1 0;min-height:64px;height:64px;max-width:220px;padding:0 10px}\n.kd button.kd-glow{animation:kd-glow 1.6s ease-in-out infinite}\n.kd-step .kd-hand{top:-34px}\n.kd-meet-body{padding:8px 16px 0}\n.kd-meet-bar{justify-content:space-between;max-width:540px;width:100%;margin:0 auto}\n.kd button.kd-next:disabled{opacity:0.45}\n@keyframes kd-twinkle{from{opacity:0.35}to{opacity:0.9}}\n@keyframes kd-hand{from{transform:translateY(0)}to{transform:translateY(-8px)}}\n@keyframes kd-glow{0%,100%{box-shadow:0 0 0 3px rgba(255,209,102,.9),0 0 10px 2px rgba(255,209,102,.5)}50%{box-shadow:0 0 0 5px rgba(255,209,102,1),0 0 22px 8px rgba(255,209,102,.7)}}\n@keyframes kd-ring{0%,100%{box-shadow:0 0 0 3px rgba(255,111,181,.35)}50%{box-shadow:0 0 0 6px rgba(255,111,181,.8)}}\n@keyframes kd-popup{from{transform:translateY(40px) scale(0.6);opacity:0}to{transform:none;opacity:1}}\n@media (prefers-reduced-motion:reduce){\n  .kd-scr[data-screen=\"map\"]::before,.kd-scr[data-screen=\"map\"]::after{animation:none}\n  .kd-hand{animation:kd-throb 1s ease-in-out infinite}\n  .kd-next-pl .kd-pl-c,.kd button.kd-glow{animation:none;box-shadow:0 0 0 4px rgba(255,209,102,1),0 0 16px 4px rgba(255,209,102,.6)}\n  .kd-review .kd-pl-c{animation:none;box-shadow:0 0 0 4px rgba(255,111,181,.6)}\n  .kd-hello{animation:kd-fade 0.45s ease-out}\n}\n/* B-K4: Play (2.7; 7.2's stack: top bar 64, the captain row 96, 8, the line 64, 12, the pictures, 16), the sticker\n   book and the new-sticker card (2.9); reduced motion at the end (2.11's table). */\n.kd-top-m .kd-play-dots{gap:7px;flex-wrap:nowrap}\n.kd-play-dots i{width:14px;height:14px}\n.kd-play-dots i.star{background:var(--k-yellow);box-shadow:0 0 0 3px rgba(255,209,102,.45)}\n.kd .kd-play-body{padding:0 0 16px}\n.kd-play-cap{flex:0 0 96px;height:96px;display:flex;align-items:center;justify-content:center;gap:20px}\n.kd-line{flex:0 0 64px;height:64px;margin-top:8px;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;\n  overflow:hidden;visibility:hidden}\n.kd-line.on{visibility:visible}\n.kd .kd-line .kd-word{font-size:30px;line-height:36px;margin:0}\n.kd .kd-line .kd-tr{font-size:20px;line-height:26px}\n.kd-pics{flex:0 0 auto;margin-top:12px;width:100%;display:flex;align-items:center;justify-content:center}\n.kd .kd-pics button.kd-picb{flex:0 0 auto;border-radius:16px;position:relative}\n.kd .kd-pics button.kd-picb:disabled{cursor:default}\n.kd .kd-pics button.kd-in{animation:kd-popin 0.28s ease-out}\n.kd .kd-pics button.kd-a-shake{animation:kd-shake 0.45s ease-in-out}\n.kd .kd-pics button.kd-miss{opacity:0.35}\n.kd .kd-pics button.kd-hint{animation:kd-glow 1.2s ease-in-out infinite}\n.kd .kd-pics button.kd-right{animation:kd-bounce 0.6s ease-out}\n.kd .kd-pics button.kd-right::after{content:\"\";position:absolute;inset:-10px;border-radius:22px;pointer-events:none;\n  background:radial-gradient(3px 3px at 10% 20%,#ffd166 60%,transparent 61%),radial-gradient(3px 3px at 88% 14%,#fff 60%,transparent 61%),\n  radial-gradient(4px 4px at 92% 80%,#ffd166 60%,transparent 61%),radial-gradient(3px 3px at 6% 86%,#ff6fb5 60%,transparent 61%),\n  radial-gradient(3px 3px at 50% 2%,#fff 60%,transparent 61%);animation:kd-sparkle 0.7s ease-out forwards}\n.kd-fly{position:absolute;z-index:5;width:28px;height:28px;font-size:28px;line-height:28px;text-align:center;color:var(--k-yellow);\n  pointer-events:none;animation:kd-flyto 0.6s ease-in forwards}\n.kd .kd-end{margin:16px auto 0;width:min(100%,360px)}\n.kd-end-ws{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}\n.kd-end-w{display:flex;flex-direction:column;align-items:center;gap:6px}\n.kd-stk-body{padding:16px}\n.kd-stk-grid{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}\n.kd .kd-stk-c{aspect-ratio:1/1;width:100%;min-width:0;padding:0;border-radius:16px;display:grid;place-items:center;background:var(--k-panel)}\n.kd-stk-none{background:rgba(36,32,94,.55)}\n.kd-stk-q{display:grid;place-items:center;border-radius:50%;background:rgba(207,211,255,.12);color:var(--k-soft);opacity:0.6;\n  font-size:28px;font-weight:700;line-height:1}\n.kd .kd-stk-cardbox{justify-content:center;padding:16px}\n.kd .kd-stk-card{width:min(100%,320px);gap:24px;padding:28px 20px}\n.kd-stk-new{width:120px;height:120px}\n.kd-spin-in{animation:kd-spinin 0.8s ease-out}\n@keyframes kd-popin{from{transform:scale(0.4);opacity:0}70%{transform:scale(1.06);opacity:1}to{transform:none}}\n@keyframes kd-sparkle{from{opacity:1;transform:scale(0.8)}to{opacity:0;transform:scale(1.25)}}\n@keyframes kd-flyto{from{transform:none}to{transform:translate(var(--dx),var(--dy)) scale(0.5);opacity:0.9}}\n@keyframes kd-spinin{from{transform:rotate(-540deg) scale(0.1);opacity:0}to{transform:none;opacity:1}}\n@keyframes kd-ring6{0%,100%{box-shadow:0 0 0 4px var(--k-yellow)}}\n@media (prefers-reduced-motion:reduce){\n  .kd .kd-pics button.kd-in,.kd .kd-pics button.kd-a-shake{animation:none}\n  .kd .kd-pics button.kd-right{animation:kd-ring6 0.6s linear}\n  .kd .kd-pics button.kd-right::after{display:none}\n  .kd .kd-pics button.kd-hint{animation:none;box-shadow:0 0 0 4px rgba(255,209,102,1),0 0 16px 4px rgba(255,209,102,.6)}\n  .kd-fly{animation:kd-fade 0.4s ease-out}\n  .kd-spin-in{animation:kd-fade 0.5s ease-out}\n}\n/* B-K6: the level (2.8; 7.2: the HUD 56 or 44 px, the canvas under it; 7.3: \"\u23f8\" 44 x 44, menu buttons 64, the 64 px\n   \"\u2b05 Map\" when the level cannot run); reduced motion at the end (2.11's table). */\n.kd-scr[data-screen=\"level\"]{background:var(--k-space);overflow:hidden}\n.kd-hud{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:0 6px 0 12px;font-size:20px;font-weight:600;line-height:1;white-space:nowrap}\n.kd-hud-n{flex:0 0 auto;display:inline-flex;align-items:center;font-variant-numeric:tabular-nums}\n.kd-waves{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;overflow:hidden}\n.kd-waves i{flex:0 0 auto;width:10px;height:10px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--k-soft)}\n.kd-waves i.on{background:var(--k-green);box-shadow:none}\n.kd-waves i.kd-bossdot{width:auto;height:auto;border-radius:0;box-shadow:none;background:none;font-style:normal;font-size:16px;line-height:1;opacity:0.35}\n.kd-waves i.kd-bossdot.on{opacity:1;background:none}\n/* a column under 380 px (kd-lv-narrow, set by 31-level.js layout()): 8 px dots, 4 px gaps, a 14 px boss face, so 7 waves and\n   the boss still fit beside \"\ud83c\udf69 10\", a 3-digit \"\u26a1\" and \"\u23f8\" at 320 px (B-K6-C1) */\n.kd-lv-narrow .kd-hud{gap:6px;padding:0 4px 0 8px}\n.kd-lv-narrow .kd-waves{gap:4px}\n.kd-lv-narrow .kd-waves i{width:8px;height:8px}\n.kd-lv-narrow .kd-waves i.kd-bossdot{width:auto;height:auto;font-size:14px}\n.kd button.kd-pausebtn{flex:0 0 44px;width:44px;height:44px;min-height:44px;padding:0;font-size:20px;line-height:1}\n.kd-stage{position:relative;flex:1 1 auto;min-height:0}\n.kd canvas.kd-lv-cv{display:block;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}\n.kd-lv-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden}\n.kd-menu{position:absolute;z-index:2;display:flex;justify-content:center;gap:8px;padding:8px;border-radius:20px;background:var(--k-panel);\n  box-shadow:0 4px 14px rgba(0,0,0,.45),0 0 0 2px rgba(207,211,255,.25);pointer-events:auto;animation:kd-fade 0.2s ease-out}\n.kd button.kd-rb{flex:0 0 64px;width:64px;height:64px;min-height:64px;padding:2px 0 0;border-radius:14px;background:#3a3585;display:flex;\n  flex-direction:column;align-items:center;justify-content:center;font-size:15px;font-weight:700;line-height:1.1}\n.kd button.kd-rb canvas{display:block}\n.kd button.kd-rb.kd-off{opacity:0.4;filter:grayscale(1)}\n.kd button.kd-upb{flex:0 0 96px;width:96px;font-size:20px}\n.kd button.kd-rb.kd-newbot{animation:kd-hop 0.7s ease-in-out infinite}\n.kd-lv-hand{position:absolute;z-index:3;display:none;width:28px;height:28px;font-size:28px;line-height:28px;text-align:center;pointer-events:none;\n  animation:kd-poke 0.7s ease-in-out infinite alternate}\n.kd button.kd-lv-map{position:absolute;left:8px;top:8px;z-index:5;display:none;height:64px;min-height:64px;padding:0 16px;font-size:20px;border-radius:18px}\n.kd-lv-small .kd-hud{display:none}\n.kd-lv-small button.kd-lv-map{display:block}\n.kd-lv-over{position:absolute;inset:0;z-index:6;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(20,18,58,.55)}\n.kd-lv-over.on{display:flex}\n.kd .kd-pause,.kd .kd-lv-endcard{position:relative;width:min(100%,300px);padding:64px 20px 24px;gap:16px}\n.kd .kd-lv-endcard{padding:24px 20px}\n.kd-lv-ptitle{font-size:28px;line-height:36px;font-weight:700}\n.kd button.kd-lv-pmap{position:absolute;left:10px;top:10px;height:44px;min-height:44px;padding:0 12px;font-size:16px;background:#3a3585}\n.kd button.kd-lv-play,.kd button.kd-lv-again{min-height:64px;height:64px;min-width:180px;font-size:24px;border-radius:20px}\n.kd button.kd-lv-emap{min-height:64px;height:64px;min-width:180px;font-size:20px;border-radius:20px;background:#3a3585}\n@keyframes kd-poke{from{transform:translateY(0)}to{transform:translateY(-9px)}}\n@keyframes kd-hop{0%,100%{transform:none}40%{transform:scale(1.04,1.12)}70%{transform:scale(1.02,0.95)}}\n@media (prefers-reduced-motion:reduce){\n  .kd-lv-hand{animation:kd-throb 1s ease-in-out infinite}\n  .kd button.kd-rb.kd-newbot{animation:none;box-shadow:0 0 0 4px rgba(255,209,102,1),0 0 14px 4px rgba(255,209,102,.6)}\n  .kd-menu{animation:kd-fade 0.2s ease-out}\n}\n/* B-K7: the level, part 2 (2.8, 4.5-4.9; 7.2: the call panel 16 + 56 + 12 + picture + 24, the win card 20 + 48 + 16 + 64 +\n   12 + 64 + 20; 7.3: the order's speaker 44 x 44, the cards' buttons 64 tall); reduced motion at the end (2.11's table). */\n.kd-call{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;flex-direction:column;align-items:center;gap:12px;\n  padding:16px 8px 24px;background:var(--k-panel);border-radius:20px 20px 0 0;box-shadow:0 -6px 18px rgba(0,0,0,.4);animation:kd-up 0.3s ease-out}\n.kd-call.kd-out{animation:kd-down 0.26s ease-in forwards;pointer-events:none}\n.kd-call-top{flex:0 0 56px;height:56px;width:100%;display:flex;align-items:center;justify-content:center;gap:12px;min-width:0}\n.kd-call-pics{flex:0 0 auto;display:flex;align-items:center;justify-content:center}\n.kd .kd-call-pics button.kd-picb{flex:0 0 auto;position:relative}\n.kd .kd-call-pics button.kd-picb:disabled{cursor:default}\n.kd .kd-call-pics button.kd-in{animation:kd-popin 0.28s ease-out}\n.kd .kd-call-pics button.kd-a-shake{animation:kd-shake 0.45s ease-in-out}\n.kd .kd-call-pics button.kd-miss{opacity:0.35}\n.kd .kd-call-pics button.kd-hint{animation:kd-glow 1.2s ease-in-out infinite}\n.kd .kd-call-pics button.kd-right{animation:kd-bounce 0.6s ease-out}\n.kd-qline{flex:0 1 auto;min-width:0;display:none;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}\n.kd-qline.on{display:flex}\n.kd .kd-qline .kd-word{font-size:24px;line-height:28px;margin:0}\n.kd .kd-qline .kd-tr{font-size:15px;line-height:18px}\n.kd-ordbar{display:none;flex:1 1 auto;min-width:0;align-items:center;justify-content:center;gap:8px}\n.kd-hud-ord .kd-ordbar{display:flex}\n.kd-hud-ord .kd-snacks,.kd-hud-ord .kd-waves,.kd-hud-ord .kd-energy{display:none}\n.kd-ordbar .kd-spk{flex:0 0 44px}\n/* the 44 px HUD (data-plays hud44): the no-sound line of an order is 26 + 18 px, so it stays inside the HUD (B-K7-C6) */\n.kd-scr[data-plays=\"hud44\"] .kd-ordbar .kd-qline .kd-word{font-size:22px;line-height:26px}\n/* a host too small to play (2.8): the level does not run, so an open call's panel is not shown (B-K7-C1) */\n.kd-lv-small .kd-call{display:none}\n.kd-fly.kd-plus{width:auto;height:28px;font-size:22px;line-height:28px;font-weight:700;white-space:nowrap}\n.kd .kd-lv-endcard{padding:20px;gap:0}\n.kd-lv-stars{flex:0 0 48px;height:48px;margin-bottom:16px;display:flex;gap:8px;align-items:center;justify-content:center;font-size:40px;line-height:48px;color:var(--k-soft)}\n.kd-lv-stars i{font-style:normal}\n.kd-lv-stars i.on{color:var(--k-yellow)}\n.kd button.kd-lv-next{min-height:64px;height:64px;min-width:180px;margin-bottom:12px;font-size:24px;border-radius:20px}\n.kd-lv-row{display:flex;gap:12px;width:100%}\n.kd .kd-lv-row button{flex:1 1 0;min-width:0;min-height:64px;height:64px;padding:0 8px;font-size:20px;border-radius:20px;background:#3a3585;color:var(--k-text)}\n.kd .kd-lv-lose button.kd-lv-again{margin-bottom:12px}\n@keyframes kd-down{from{transform:none;opacity:1}to{transform:translateY(100%);opacity:0}}\n@keyframes kd-fadeout{from{opacity:1}to{opacity:0}}\n@media (prefers-reduced-motion:reduce){\n  .kd-call{animation:kd-fade 0.3s ease-out}\n  .kd-call.kd-out{animation:kd-fadeout 0.26s ease-in forwards}\n  .kd .kd-call-pics button.kd-in,.kd .kd-call-pics button.kd-a-shake{animation:none}\n  .kd .kd-call-pics button.kd-right{animation:kd-ring6 0.6s linear}\n  .kd .kd-call-pics button.kd-hint{animation:none;box-shadow:0 0 0 4px rgba(255,209,102,1),0 0 16px 4px rgba(255,209,102,.6)}\n}\n/* B-KW: the word to read with every picture (2.12; 03-words.js). .kd-pw is the word: one line, never cut off; .kd-ic the picture\n   over it in a small button. Inside a white tile (.kd-picb) it sits in the strip drawPic keeps free at the bottom. */\n.kd .kd-pw{display:block;font-family:var(--k-latin);font-weight:600;line-height:1.2;white-space:nowrap;text-align:center;pointer-events:none}\n.kd .kd-ic{display:block;line-height:1}\n.kd .kd-picb{position:relative}\n.kd .kd-picb>.kd-pw{position:absolute;left:0;right:0;bottom:5px;color:var(--k-space)}\n.kd button.kd-back,.kd .kd-top button.kd-fx,.kd button.kd-pausebtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}\n.kd button.kd-back .kd-ic,.kd .kd-top button.kd-fx .kd-ic,.kd button.kd-pausebtn .kd-ic{font-size:19px}\n.kd .kd-top button.kd-fx{width:50px}\n.kd button.kd-spk{align-content:center}\n.kd-ordbar button.kd-spk{border-radius:14px}\n.kd-ordbar .kd-spk .kd-ring{border-radius:18px}\n.kd-planet .kd-pw{height:16px;line-height:16px;color:#c3c1de}\n.kd button.kd-wc{gap:2px}\n.kd-end-ws{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px;width:100%}\n.kd-end-ws[data-n=\"1\"]{grid-template-columns:1fr}\n.kd-end-ws[data-n=\"2\"],.kd-end-ws[data-n=\"4\"]{grid-template-columns:repeat(2,minmax(0,1fr))}\n.kd-end-w{gap:3px;min-width:0}\n.kd button.kd-stk-c,.kd .kd-stk-c{aspect-ratio:auto;align-content:center;gap:2px;padding:4px 0}\n.kd .kd-stk-card>.kd-pw{margin:-14px 0}\n.kd-hudc{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:1px}\n.kd-hud-ord .kd-hudc{display:none}\n.kd-hudc .kd-pw,.kd-waves .kd-pw{line-height:16px;color:var(--k-soft)}\n.kd-waves i.kd-bossdot{opacity:1}\n.kd-waves i.kd-bossdot .kd-ic{opacity:0.35;text-align:center}\n.kd-waves i.kd-bossdot.on .kd-ic{opacity:1}\n.kd button.kd-rb .kd-pw{line-height:17px}\n.kd button.kd-rb .kd-rb-c{line-height:17px}\n.kd .kd-lv-tap{position:absolute;z-index:3;display:none;transform:translateX(-50%);padding:0 6px;border-radius:8px;line-height:16px;background:var(--k-space);color:var(--k-text)}\n.kd .kd-lv-stars{position:relative}\n.kd .kd-lv-stars .kd-pw{position:absolute;left:0;right:0;top:46px;line-height:16px;color:var(--k-text)}\n/* the hand at a robot's button touches its lower edge and bobs down, never up over the price; the new robot's button bounces\n   from that edge (kd-hop), so the fingertip stays on it */\n.kd button.kd-rb.kd-newbot{transform-origin:50% 100%}\n@keyframes kd-poke-under{from{transform:translateY(0)}to{transform:translateY(2px)}}\n@media (prefers-reduced-motion:no-preference){.kd-lv-hand.kd-under{animation-name:kd-poke-under}}\n\n/* The mini-games (40-games.js to 43-moon.js; notes/games/SPEC-GAMES.md 9 to 12): the Star Map's button, the Games screen, a game's\n   screen, the stickers. Reduced motion at the end. */\n.kd .kd-top button.kd-over{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0 6px;min-width:50px}\n.kd .kd-top button.kd-over .kd-ic{font-size:19px}\n.kd .kd-top button.kd-new{animation:kd-glow 1.6s ease-in-out infinite}\n.kd .kd-gm-body{padding:16px;gap:12px}\n.kd button.kd-gm{flex-shrink:0;width:100%;max-width:440px;display:flex;align-items:center;gap:16px;padding:12px;border-radius:24px;text-align:left}\n.kd-gm-pic{flex:0 0 auto;border-radius:18px}\n.kd-gm-r{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:center;gap:10px}\n.kd-gm-n{font-size:min(21px,5.1vw);line-height:24px;font-weight:700;white-space:nowrap}\n.kd-gm .kd-stars{font-size:22px}\n.kd-gm-p{padding:9px 18px;border-radius:16px;background:var(--k-yellow);color:var(--k-space);font-size:20px;font-weight:700;line-height:26px;white-space:nowrap}\n.kd-gm-t{font-size:22px;font-weight:600}\n/* a game's screen may be wider than the 540 px column of 7.5 where the host is tall (a tablet, a kiosk), so its pictures grow */\n.kd .kd-gm-scr{max-width:max(540px,min(900px,72vh));overflow:hidden}\n.kd-gm-call{flex:0 0 68px;height:68px;display:flex;align-items:center;gap:10px;padding:0 10px}\n.kd-gm-call .kd-cap,.kd-gm-call .kd-spk{flex:0 0 auto}\n.kd-gm-say{flex:1 1 auto;min-width:0;height:62px;border-radius:18px;background:rgba(36,32,94,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}\n.kd-gm-say.on{background:var(--k-panel)}\n.kd .kd-gm-say .kd-word{font-size:27px;line-height:34px;margin:0}\n.kd .kd-gm-say .kd-tr{font-size:16px;line-height:20px}\n.kd .kd-gm-say .kd-q{font-size:30px}\n/* the last words of a round stand there with their English: three lines in the same height */\n.kd .kd-gm-say.kd-three .kd-word{font-size:22px;line-height:27px}\n.kd .kd-gm-say.kd-three .kd-tr{font-size:13px;line-height:16px}\n.kd .kd-gm-say.kd-three .kd-pw{font-size:13px;line-height:16px;color:var(--k-soft)}\n.kd-gm-stage{touch-action:none;overflow:hidden}\n.kd .kd-gm-soon button{pointer-events:none}\n.kd-gm-layer{position:absolute;inset:0;z-index:1}\n.kd-gm-off .kd-gm-layer,.kd-gm-off .kd-jb-hand{visibility:hidden}\n.kd canvas.kd-gm-cv{position:absolute;left:0;top:0;z-index:2;pointer-events:none}\n.kd .kd-gm-pause,.kd .kd-gm-end{width:min(100%,300px)}\n.kd .kd-gm-pause{gap:16px}\n.kd .kd-gm-end .kd-lv-stars{margin-bottom:26px}\n@media (min-width:700px) and (min-height:900px){.kd button.kd-gm{max-width:none;gap:24px;padding:16px}.kd-gm-n{font-size:30px;line-height:36px}.kd-gm .kd-stars{font-size:32px}.kd-gm-p{font-size:26px;line-height:34px;padding:12px 26px}.kd-gm-call{flex-basis:84px;height:84px}.kd-gm-say{height:78px}.kd .kd-gm-say .kd-word{font-size:36px;line-height:44px}.kd .kd-gm-say .kd-tr{font-size:20px;line-height:26px}\n  .kd .kd-gm-say.kd-three .kd-word{font-size:28px;line-height:34px}.kd .kd-gm-say.kd-three .kd-tr,.kd .kd-gm-say.kd-three .kd-pw{font-size:16px;line-height:20px}}\n.kd-jb-pics{position:absolute;inset:0}\n.kd .kd-jb-pics button.kd-picb{position:absolute;touch-action:none}\n.kd .kd-jb-pics button.kd-miss{opacity:0.35}\n.kd .kd-jb-pics button.kd-hint{animation:kd-glow 1.2s ease-in-out infinite;z-index:1}\n.kd .kd-jb-pics button.kd-jb-open{animation:kd-jb-open 0.35s ease-out forwards;pointer-events:none}\n.kd .kd-jb-pics button.kd-jb-out{opacity:0;transition:opacity 0.4s;pointer-events:none}\n.kd-jb-hand{position:absolute;z-index:3;width:44px;margin-left:-22px;pointer-events:none;text-align:center}\n.kd-jb-hand .kd-jb-pt{display:block;font-size:28px;line-height:30px;animation:kd-poke 0.7s ease-in-out infinite alternate}\n.kd-jb-hand.kd-down .kd-jb-pt{animation-name:kd-poke-down}   /* its word stands above it: it pokes away from the word */\n@keyframes kd-poke-down{from{transform:translateY(0)}to{transform:translateY(6px)}}\n.kd .kd-jb-hand .kd-pw{border-radius:8px;background:var(--k-space);line-height:18px}\n.kd .kd-gstk{width:100%;margin-top:16px}\n.kd .kd-gstk-t{font-size:20px;line-height:28px;font-weight:600;text-align:center;margin-bottom:8px}\n@keyframes kd-jb-open{from{transform:none;opacity:1}40%{transform:scale(1.12)}to{transform:scale(0.2);opacity:0}}\n@media (prefers-reduced-motion:reduce){\n  .kd .kd-top button.kd-new,.kd .kd-jb-pics button.kd-hint{animation:none;box-shadow:0 0 0 4px rgba(255,209,102,1),0 0 16px 4px rgba(255,209,102,.6)}\n  .kd .kd-jb-pics button.kd-jb-open{animation:kd-fadeout 0.3s linear forwards}\n  .kd .kd-jb-pics button.kd-a-shake{animation:none}\n  .kd-jb-hand .kd-jb-pt{animation:none}\n}\n\n/* The Dress-up game (44-dress.js): the Star Map's button, the closet, the parcel. The round itself is a mini-game's screen\n   (10-games.css). Reduced motion at the end. */\n.kd button.kd-dr-map{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:8px;width:calc(100% - 20px);max-width:508px;min-height:48px;margin:4px auto 6px;padding:0 12px;\n  border-radius:24px;background:#ff9ccb linear-gradient(90deg,#ff9ccb,#ffd166);color:var(--k-space);font-size:20px}\n.kd button.kd-dr-map .kd-ic{font-size:26px;line-height:32px}\n.kd button.kd-dr-map.kd-new{animation:kd-glow 1.6s ease-in-out infinite}\n.kd-dr-wait{justify-content:center;gap:16px;text-align:center}\n.kd canvas.kd-dr-room{position:absolute;left:0;top:0;z-index:0;pointer-events:none}\n.kd-dr-stage{overflow:hidden;touch-action:manipulation}\n.kd .kd-dr .kd-top button.kd-dr-who{display:flex;align-items:center;gap:6px;padding:0 10px 0 6px}\n.kd-dr-say{position:absolute;z-index:3;right:8px;top:8px;width:max(124px,min(39%,230px));padding:8px 4px 10px;border-radius:18px;background:var(--k-panel);text-align:center;opacity:0;transform:translateY(-6px);\n  transition:opacity .18s,transform .18s;pointer-events:none}\n.kd-dr-say.on{opacity:1;transform:none}\n.kd .kd-dr-say .kd-word{font-size:27px;line-height:36px;margin:0;white-space:normal}\n.kd .kd-dr-say .kd-tr{display:inline-block;margin:0 3px;font-size:15px;line-height:20px}\n.kd .kd-dr-say .kd-pw{font-size:15px;line-height:20px;color:var(--k-soft);white-space:normal}\n@media (max-width:359px){.kd .kd-dr-say .kd-pw{font-size:13px;line-height:18px}}\n.kd button.kd-dr-go{position:absolute;z-index:3;right:10px;bottom:12px;min-height:60px;padding:0 16px;border-radius:30px;font-size:21px;box-shadow:0 5px 0 rgba(20,18,58,.35)}\n.kd-dr-tabs{flex:0 0 58px;height:58px;display:flex;gap:4px;padding:6px 6px 2px}\n.kd .kd-dr-tabs button{flex:1 1 0;min-width:0;height:50px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:14px}\n.kd .kd-dr-tabs button .kd-ic{font-size:20px;line-height:25px}\n.kd .kd-dr-tabs button.on{background:var(--k-yellow);color:var(--k-space)}\n.kd-dr-tray{flex:0 0 auto;display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;padding:8px 10px 12px;-webkit-overflow-scrolling:touch}\n.kd-dr-tray::before,.kd-dr-tray::after{content:\"\";margin:auto}\n.kd .kd-dr-tray button{flex:0 0 auto;touch-action:pan-x}\n.kd .kd-dr-tray button.on{box-shadow:0 0 0 4px var(--k-yellow)}\n.kd .kd-dr-parcel{width:min(100%,360px);max-height:100%;gap:14px}\n.kd .kd-dr-parcel .kd-lv-ptitle{text-align:center}\n.kd .kd-dr-parcel .kd-ic{display:inline}\n.kd-dr-new{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;min-height:84px;overflow-y:auto}\n.kd-dr-nt{position:relative}\n.kd .kd-dr-and{flex:1 0 100%;text-align:center}\n.kd .kd-dr-nt canvas{display:block}\n.kd .kd-dr-nt>.kd-pw{position:absolute;left:0;right:0;bottom:4px;color:var(--k-space)}\n@media (min-width:700px) and (min-height:900px){.kd button.kd-dr-map{min-height:60px;font-size:24px}.kd-dr-tabs{flex-basis:72px;height:72px}.kd .kd-dr-tabs button{height:62px}.kd .kd-dr-say .kd-word{font-size:38px;line-height:48px}\n  .kd .kd-dr-say .kd-tr,.kd .kd-dr-say .kd-pw{font-size:20px;line-height:26px}.kd button.kd-dr-go{min-height:72px;font-size:28px;padding:0 26px;border-radius:36px}}\n/* a phone held sideways: the girl beside her things */\n@media (max-height:500px) and (min-width:540px){.kd .kd-dr{max-width:900px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-rows:64px 58px minmax(0,1fr)}\n  .kd .kd-dr>.kd-top{grid-column:1/3}.kd .kd-dr>.kd-dr-stage{grid-column:1;grid-row:2/4}.kd .kd-dr>.kd-dr-tabs{grid-column:2;grid-row:2}\n  .kd .kd-dr>.kd-dr-tray{grid-column:2;grid-row:3;flex-wrap:wrap;align-content:flex-start;justify-content:center;overflow-x:hidden;overflow-y:auto}.kd .kd-dr-tray button{touch-action:pan-y}.kd-dr-tray::before,.kd-dr-tray::after{content:none}\n  .kd button.kd-dr-go{min-height:48px;font-size:18px;padding:0 12px}}\n@media (prefers-reduced-motion:reduce){\n  .kd button.kd-dr-map.kd-new{animation:none;box-shadow:0 0 0 4px rgba(255,209,102,1),0 0 16px 4px rgba(255,209,102,.6)}\n  .kd-dr-say{transition:none;transform:none}\n}\n", KW = {"planets":[{"id":"snacks","label":"Snacks","icon":"\ud83c\udf6a"},{"id":"pets","label":"Pets","icon":"\ud83d\udc15"},{"id":"fruit","label":"Fruit","icon":"\ud83c\udf4c"},{"id":"colors","label":"Colors","icon":"\ud83d\udd34"},{"id":"toys","label":"Toys","icon":"\ud83e\ude86"},{"id":"farm","label":"Farm","icon":"\ud83d\udc0e"},{"id":"numbers","label":"Numbers","icon":"1\ufe0f\u20e3"},{"id":"body","label":"Body","icon":"\ud83d\udc40"},{"id":"wild","label":"Wild","icon":"\ud83e\udd81"},{"id":"sky","label":"Sky","icon":"\u2600\ufe0f"},{"id":"food","label":"Food","icon":"\ud83c\udf5e"},{"id":"clothes","label":"Clothes","icon":"\ud83d\udc55"},{"id":"ride","label":"Ride","icon":"\ud83d\ude97"},{"id":"veggies","label":"Veggies","icon":"\ud83c\udf45"},{"id":"sea","label":"Sea","icon":"\ud83d\udc1f"},{"id":"home","label":"Home","icon":"\ud83c\udfe0"},{"id":"music","label":"Music","icon":"\ud83e\udd41"},{"id":"winter","label":"Winter","icon":"\ud83c\udf27\ufe0f"},{"id":"outside","label":"Outside","icon":"\ud83c\udf33"},{"id":"school","label":"School","icon":"\ud83d\udcd5"},{"id":"kitchen","label":"Kitchen","icon":"\ud83c\udf7d\ufe0f"}],"words":[{"id":"n065","p":"snacks","he":"\u05e2\u05d5\u05bc\u05d2\u05b4\u05d9\u05b8\u05bc\u05d4","tr":"u-gi-YA","en":"cookie","emoji":"\ud83c\udf6a"},{"id":"n025","p":"snacks","he":"\u05e4\u05b4\u05bc\u05d9\u05e6\u05b8\u05d4","tr":"PI-tza","en":"pizza","emoji":"\ud83c\udf55"},{"id":"c071","p":"snacks","he":"\u05d2\u05b0\u05bc\u05dc\u05b4\u05d9\u05d3\u05b8\u05d4","tr":"GLI-da","en":"ice cream","emoji":"\ud83c\udf66"},{"id":"n064","p":"snacks","he":"\u05e9\u05c1\u05d5\u05b9\u05e7\u05d5\u05b9\u05dc\u05b8\u05d3","tr":"SHO-ko-lad","en":"chocolate","emoji":"\ud83c\udf6b"},{"id":"c070","p":"snacks","he":"\u05e2\u05d5\u05bc\u05d2\u05b8\u05d4","tr":"u-GA","en":"cake","emoji":"\ud83c\udf70"},{"id":"c049","p":"snacks","he":"\u05de\u05b4\u05d9\u05e5","tr":"mitz","en":"juice","emoji":"\ud83e\uddc3"},{"id":"n030","p":"snacks","he":"\u05d4\u05b7\u05de\u05b0\u05d1\u05bc\u05d5\u05bc\u05e8\u05b0\u05d2\u05b6\u05bc\u05e8","tr":"HAM-bur-ger","en":"hamburger","emoji":"\ud83c\udf54"},{"id":"n024","p":"snacks","he":"\u05e6\u05b4'\u05d9\u05e4\u05b0\u05bc\u05e1","tr":"CHIPS","en":"fries","emoji":"\ud83c\udf5f"},{"id":"d078","p":"pets","he":"\u05db\u05b6\u05bc\u05dc\u05b6\u05d1","tr":"KE-lev","en":"dog","emoji":"\ud83d\udc15"},{"id":"d079","p":"pets","he":"\u05d7\u05b8\u05ea\u05d5\u05bc\u05dc","tr":"kha-TUL","en":"cat","emoji":"\ud83d\udc08"},{"id":"v065","p":"pets","he":"\u05d0\u05b7\u05e8\u05b0\u05e0\u05b8\u05d1","tr":"ar-NAV","en":"rabbit","emoji":"\ud83d\udc07"},{"id":"zc080","p":"pets","he":"\u05ea\u05bc\u05d5\u05bc\u05db\u05b4\u05bc\u05d9","tr":"TU-ki","en":"parrot","emoji":"\ud83e\udd9c"},{"id":"zc081","p":"pets","he":"\u05d0\u05d5\u05b9\u05d2\u05b5\u05e8","tr":"o-GER","en":"hamster","emoji":"\ud83d\udc39"},{"id":"v074","p":"pets","he":"\u05e6\u05b8\u05d1","tr":"TZAV","en":"turtle","emoji":"\ud83d\udc22"},{"id":"n052","p":"fruit","he":"\u05d1\u05b8\u05bc\u05e0\u05b8\u05e0\u05b8\u05d4","tr":"ba-NA-na","en":"banana","emoji":"\ud83c\udf4c"},{"id":"c059","p":"fruit","he":"\u05ea\u05b7\u05bc\u05e4\u05bc\u05d5\u05bc\u05d7\u05b7","tr":"ta-PU-akh","en":"apple","emoji":"\ud83c\udf4e"},{"id":"n053","p":"fruit","he":"\u05e2\u05b2\u05e0\u05b8\u05d1\u05b4\u05d9\u05dd","tr":"a-na-VIM","en":"grapes","emoji":"\ud83c\udf47"},{"id":"n038","p":"fruit","he":"\u05dc\u05b4\u05d9\u05de\u05d5\u05b9\u05df","tr":"li-MON","en":"lemon","emoji":"\ud83c\udf4b"},{"id":"c060","p":"fruit","he":"\u05ea\u05b7\u05bc\u05e4\u05bc\u05d5\u05bc\u05d6","tr":"ta-PUZ","en":"orange","emoji":"\ud83c\udf4a"},{"id":"n055","p":"fruit","he":"\u05ea\u05bc\u05d5\u05bc\u05ea","tr":"TUT","en":"strawberry","emoji":"\ud83c\udf53"},{"id":"n054","p":"fruit","he":"\u05d0\u05b2\u05d1\u05b7\u05d8\u05b4\u05bc\u05d9\u05d7\u05b7","tr":"a-va-TI-akh","en":"watermelon","emoji":"\ud83c\udf49"},{"id":"n059","p":"fruit","he":"\u05d0\u05b7\u05d2\u05b8\u05bc\u05e1","tr":"a-GAS","en":"pear","emoji":"\ud83c\udf50"},{"id":"e083","p":"colors","he":"\u05d0\u05b8\u05d3\u05d5\u05b9\u05dd","tr":"a-DOM","en":"red","emoji":"\ud83d\udd34"},{"id":"e084","p":"colors","he":"\u05db\u05b8\u05bc\u05d7\u05d5\u05b9\u05dc","tr":"ka-KHOL","en":"blue","emoji":"\ud83d\udd35"},{"id":"e085","p":"colors","he":"\u05d9\u05b8\u05e8\u05d5\u05b9\u05e7","tr":"ya-ROK","en":"green","emoji":"\ud83d\udfe2"},{"id":"e086","p":"colors","he":"\u05e6\u05b8\u05d4\u05d5\u05b9\u05d1","tr":"tza-HOV","en":"yellow","emoji":"\ud83d\udfe1"},{"id":"e082","p":"colors","he":"\u05e9\u05b8\u05c1\u05d7\u05d5\u05b9\u05e8","tr":"sha-KHOR","en":"black","emoji":"\u26ab"},{"id":"e081","p":"colors","he":"\u05dc\u05b8\u05d1\u05b8\u05df","tr":"la-VAN","en":"white","emoji":"\u26aa"},{"id":"p054","p":"colors","he":"\u05db\u05b8\u05bc\u05ea\u05d5\u05b9\u05dd","tr":"ka-TOM","en":"orange (color)","emoji":"\ud83d\udfe0"},{"id":"p055","p":"colors","he":"\u05e1\u05b8\u05d2\u05d5\u05b9\u05dc","tr":"sa-GOL","en":"purple","emoji":"\ud83d\udfe3"},{"id":"e087","p":"colors","he":"\u05d7\u05d5\u05bc\u05dd","tr":"KHUM","en":"brown","emoji":"\ud83d\udfe4"},{"id":"zc063","p":"toys","he":"\u05d1\u05bc\u05d5\u05bc\u05d1\u05b8\u05bc\u05d4","tr":"bu-BA","en":"doll","emoji":"\ud83e\ude86"},{"id":"zc069","p":"toys","he":"\u05e7\u05d5\u05bc\u05d1\u05b4\u05bc\u05d9\u05bc\u05d5\u05b9\u05ea","tr":"ku-bi-YOT","en":"blocks","emoji":"\ud83c\udfb2"},{"id":"zc073","p":"toys","he":"\u05e2\u05b2\u05e4\u05b4\u05d9\u05e4\u05d5\u05b9\u05df","tr":"a-fi-FON","en":"kite","emoji":"\ud83e\ude81"},{"id":"zc070","p":"toys","he":"\u05e4\u05b8\u05bc\u05d0\u05d6\u05b6\u05dc","tr":"PA-zel","en":"puzzle","emoji":"\ud83e\udde9"},{"id":"zc064","p":"toys","he":"\u05d3\u05bc\u05d5\u05bc\u05d1\u05b4\u05bc\u05d9","tr":"DU-bi","en":"teddy bear","emoji":"\ud83e\uddf8"},{"id":"s080","p":"toys","he":"\u05e8\u05d5\u05b9\u05d1\u05bc\u05d5\u05b9\u05d8","tr":"RO-bot","en":"robot","emoji":"\ud83e\udd16"},{"id":"zc074","p":"toys","he":"\u05e7\u05d5\u05b9\u05e8\u05b0\u05e7\u05b4\u05d9\u05e0\u05b6\u05d8","tr":"kor-ki-NET","en":"scooter","emoji":"\ud83d\udef4"},{"id":"d081","p":"farm","he":"\u05e1\u05d5\u05bc\u05e1","tr":"SUS","en":"horse","emoji":"\ud83d\udc0e"},{"id":"d082","p":"farm","he":"\u05e4\u05b8\u05bc\u05e8\u05b8\u05d4","tr":"pa-RA","en":"cow","emoji":"\ud83d\udc04"},{"id":"v051","p":"farm","he":"\u05db\u05b6\u05bc\u05d1\u05b6\u05e9\u05c2","tr":"KE-ves","en":"sheep","emoji":"\ud83d\udc11"},{"id":"v063","p":"farm","he":"\u05e2\u05b5\u05d6","tr":"EZ","en":"goat","emoji":"\ud83d\udc10"},{"id":"v050","p":"farm","he":"\u05ea\u05b7\u05bc\u05e8\u05b0\u05e0\u05b0\u05d2\u05d5\u05b9\u05dc\u05b6\u05ea","tr":"tar-ne-GO-let","en":"hen","emoji":"\ud83d\udc14"},{"id":"v066","p":"farm","he":"\u05d1\u05b7\u05bc\u05e8\u05b0\u05d5\u05b8\u05d6","tr":"bar-VAZ","en":"duck","emoji":"\ud83e\udd86"},{"id":"a087","p":"numbers","he":"\u05d0\u05b7\u05d7\u05b7\u05ea","tr":"a-KHAT","en":"one","emoji":"1\ufe0f\u20e3"},{"id":"a088","p":"numbers","he":"\u05e9\u05b0\u05c1\u05ea\u05b7\u05bc\u05d9\u05b4\u05dd","tr":"SHTA-yim","en":"two","emoji":"2\ufe0f\u20e3"},{"id":"a089","p":"numbers","he":"\u05e9\u05b8\u05c1\u05dc\u05d5\u05b9\u05e9\u05c1","tr":"sha-LOSH","en":"three","emoji":"3\ufe0f\u20e3"},{"id":"a090","p":"numbers","he":"\u05d0\u05b7\u05e8\u05b0\u05d1\u05b7\u05bc\u05e2","tr":"AR-ba","en":"four","emoji":"4\ufe0f\u20e3"},{"id":"a091","p":"numbers","he":"\u05d7\u05b8\u05de\u05b5\u05e9\u05c1","tr":"kha-MESH","en":"five","emoji":"5\ufe0f\u20e3"},{"id":"a092","p":"numbers","he":"\u05e9\u05b5\u05c1\u05e9\u05c1","tr":"shesh","en":"six","emoji":"6\ufe0f\u20e3"},{"id":"a093","p":"numbers","he":"\u05e9\u05b6\u05c1\u05d1\u05b7\u05e2","tr":"SHE-va","en":"seven","emoji":"7\ufe0f\u20e3"},{"id":"a094","p":"numbers","he":"\u05e9\u05b0\u05c1\u05de\u05d5\u05b9\u05e0\u05b6\u05d4","tr":"SHMO-ne","en":"eight","emoji":"8\ufe0f\u20e3"},{"id":"a095","p":"numbers","he":"\u05ea\u05b5\u05bc\u05e9\u05b7\u05c1\u05e2","tr":"TE-sha","en":"nine","emoji":"9\ufe0f\u20e3"},{"id":"a096","p":"numbers","he":"\u05e2\u05b6\u05e9\u05b6\u05c2\u05e8","tr":"E-ser","en":"ten","emoji":"\ud83d\udd1f"},{"id":"c083","p":"body","he":"\u05e2\u05b7\u05d9\u05b4\u05df","tr":"A-yin","en":"eye","emoji":"\ud83d\udc40"},{"id":"c084","p":"body","he":"\u05d0\u05d5\u05b9\u05d6\u05b6\u05df","tr":"O-zen","en":"ear","emoji":"\ud83d\udc42"},{"id":"c085","p":"body","he":"\u05d0\u05b7\u05e3","tr":"af","en":"nose","emoji":"\ud83d\udc43"},{"id":"c086","p":"body","he":"\u05e4\u05b6\u05bc\u05d4","tr":"pe","en":"mouth","emoji":"\ud83d\udc44"},{"id":"c088","p":"body","he":"\u05d9\u05b8\u05d3","tr":"yad","en":"hand","emoji":"\u270b"},{"id":"c089","p":"body","he":"\u05e8\u05b6\u05d2\u05b6\u05dc","tr":"RE-gel","en":"leg / foot","emoji":"\ud83e\uddb5"},{"id":"c090","p":"body","he":"\u05dc\u05b5\u05d1","tr":"lev","en":"heart","emoji":"\u2764\ufe0f"},{"id":"v049","p":"wild","he":"\u05d0\u05b7\u05e8\u05b0\u05d9\u05b5\u05d4","tr":"ar-YE","en":"lion","emoji":"\ud83e\udd81"},{"id":"v068","p":"wild","he":"\u05e7\u05d5\u05b9\u05e3","tr":"KOF","en":"monkey","emoji":"\ud83d\udc12"},{"id":"v069","p":"wild","he":"\u05e4\u05b4\u05bc\u05d9\u05dc","tr":"PIL","en":"elephant","emoji":"\ud83d\udc18"},{"id":"v070","p":"wild","he":"\u05d3\u05bc\u05d5\u05b9\u05d1","tr":"DOV","en":"bear","emoji":"\ud83d\udc3b"},{"id":"v072","p":"wild","he":"\u05e9\u05c1\u05d5\u05bc\u05e2\u05b8\u05dc","tr":"shu-AL","en":"fox","emoji":"\ud83e\udd8a"},{"id":"v073","p":"wild","he":"\u05e0\u05b8\u05de\u05b5\u05e8","tr":"na-MER","en":"leopard / tiger","emoji":"\ud83d\udc06"},{"id":"v062","p":"wild","he":"\u05d2\u05b8\u05bc\u05de\u05b8\u05dc","tr":"ga-MAL","en":"camel","emoji":"\ud83d\udc2b"},{"id":"v075","p":"wild","he":"\u05e6\u05b0\u05e4\u05b7\u05e8\u05b0\u05d3\u05b5\u05bc\u05e2\u05b7","tr":"tzfar-DE-a","en":"frog","emoji":"\ud83d\udc38"},{"id":"d061","p":"sky","he":"\u05e9\u05b6\u05c1\u05de\u05b6\u05e9\u05c1","tr":"SHE-mesh","en":"sun","emoji":"\u2600\ufe0f"},{"id":"d062","p":"sky","he":"\u05d9\u05b8\u05e8\u05b5\u05d7\u05b7","tr":"ya-RE-akh","en":"moon","emoji":"\ud83c\udf15"},{"id":"d063","p":"sky","he":"\u05db\u05bc\u05d5\u05b9\u05db\u05b8\u05d1","tr":"ko-KHAV","en":"star","emoji":"\u2b50"},{"id":"v102","p":"sky","he":"\u05db\u05b7\u05bc\u05d3\u05bc\u05d5\u05bc\u05e8 \u05d4\u05b8\u05d0\u05b8\u05e8\u05b6\u05e5","tr":"ka-DUR ha-A-retz","en":"the Earth","emoji":"\ud83c\udf0d"},{"id":"d068","p":"sky","he":"\u05e2\u05b8\u05e0\u05b8\u05df","tr":"a-NAN","en":"cloud","emoji":"\u2601\ufe0f"},{"id":"v099","p":"sky","he":"\u05e7\u05b6\u05e9\u05b6\u05c1\u05ea","tr":"KE-shet","en":"rainbow","emoji":"\ud83c\udf08"},{"id":"c043","p":"food","he":"\u05dc\u05b6\u05d7\u05b6\u05dd","tr":"LE-khem","en":"bread","emoji":"\ud83c\udf5e"},{"id":"c051","p":"food","he":"\u05d2\u05b0\u05bc\u05d1\u05b4\u05d9\u05e0\u05b8\u05d4","tr":"gvi-NA","en":"cheese","emoji":"\ud83e\uddc0"},{"id":"c050","p":"food","he":"\u05d1\u05b5\u05bc\u05d9\u05e6\u05b8\u05d4","tr":"bei-TZA","en":"egg","emoji":"\ud83e\udd5a"},{"id":"c046","p":"food","he":"\u05d7\u05b8\u05dc\u05b8\u05d1","tr":"kha-LAV","en":"milk","emoji":"\ud83e\udd5b"},{"id":"c056","p":"food","he":"\u05e1\u05b8\u05dc\u05b8\u05d8","tr":"sa-LAT","en":"salad","emoji":"\ud83e\udd57"},{"id":"n028","p":"food","he":"\u05db\u05b8\u05bc\u05e8\u05b4\u05d9\u05da\u05b0","tr":"ka-RIKH","en":"sandwich","emoji":"\ud83e\udd6a"},{"id":"c069","p":"food","he":"\u05d3\u05b0\u05bc\u05d1\u05b7\u05e9\u05c1","tr":"dvash","en":"honey","emoji":"\ud83c\udf6f"},{"id":"n026","p":"food","he":"\u05e4\u05b7\u05bc\u05e1\u05b0\u05d8\u05b8\u05d4","tr":"PAS-ta","en":"pasta","emoji":"\ud83c\udf5d"},{"id":"c096","p":"clothes","he":"\u05d7\u05d5\u05bc\u05dc\u05b0\u05e6\u05b8\u05d4","tr":"khul-TZA","en":"shirt","emoji":"\ud83d\udc55"},{"id":"c097","p":"clothes","he":"\u05de\u05b4\u05db\u05b0\u05e0\u05b8\u05e1\u05b7\u05d9\u05b4\u05dd","tr":"mikh-na-SA-yim","en":"pants","emoji":"\ud83d\udc56"},{"id":"c098","p":"clothes","he":"\u05e0\u05b7\u05e2\u05b2\u05dc\u05b7\u05d9\u05b4\u05dd","tr":"na-a-LA-yim","en":"shoes","emoji":"\ud83d\udc5f"},{"id":"c099","p":"clothes","he":"\u05db\u05bc\u05d5\u05b9\u05d1\u05b7\u05e2","tr":"KO-va","en":"hat","emoji":"\ud83e\udde2"},{"id":"p012","p":"clothes","he":"\u05e9\u05b4\u05c2\u05de\u05b0\u05dc\u05b8\u05d4","tr":"sim-LA","en":"dress","emoji":"\ud83d\udc57"},{"id":"p013","p":"clothes","he":"\u05d2\u05b7\u05bc\u05e8\u05b0\u05d1\u05b7\u05bc\u05d9\u05b4\u05dd","tr":"gar-BA-yim","en":"socks","emoji":"\ud83e\udde6"},{"id":"p020","p":"clothes","he":"\u05de\u05b4\u05e9\u05b0\u05c1\u05e7\u05b8\u05e4\u05b7\u05d9\u05b4\u05dd","tr":"mish-ka-FA-yim","en":"glasses","emoji":"\ud83d\udc53"},{"id":"d031","p":"ride","he":"\u05de\u05b0\u05db\u05d5\u05b9\u05e0\u05b4\u05d9\u05ea","tr":"me-kho-NIT","en":"car","emoji":"\ud83d\ude97"},{"id":"d032","p":"ride","he":"\u05d0\u05d5\u05b9\u05d8\u05d5\u05b9\u05d1\u05bc\u05d5\u05bc\u05e1","tr":"O-to-bus","en":"bus","emoji":"\ud83d\ude8c"},{"id":"d033","p":"ride","he":"\u05e8\u05b7\u05db\u05b6\u05bc\u05d1\u05b6\u05ea","tr":"ra-KE-vet","en":"train","emoji":"\ud83d\ude86"},{"id":"d035","p":"ride","he":"\u05d0\u05d5\u05b9\u05e4\u05b7\u05e0\u05b7\u05bc\u05d9\u05b4\u05dd","tr":"o-fa-NA-yim","en":"bicycle","emoji":"\ud83d\udeb2"},{"id":"d034","p":"ride","he":"\u05de\u05b8\u05d8\u05d5\u05b9\u05e1","tr":"ma-TOS","en":"airplane","emoji":"\u2708\ufe0f"},{"id":"u103","p":"ride","he":"\u05de\u05b7\u05e9\u05b8\u05bc\u05c2\u05d0\u05b4\u05d9\u05ea","tr":"ma-sa-IT","en":"truck","emoji":"\ud83d\ude9a"},{"id":"u102","p":"ride","he":"\u05d0\u05d5\u05b9\u05e4\u05b7\u05e0\u05bc\u05d5\u05b9\u05e2\u05b7","tr":"o-fa-NO-a","en":"motorcycle","emoji":"\ud83c\udfcd\ufe0f"},{"id":"c061","p":"veggies","he":"\u05e2\u05b7\u05d2\u05b0\u05d1\u05b8\u05e0\u05b4\u05d9\u05b8\u05bc\u05d4","tr":"ag-va-ni-YA","en":"tomato","emoji":"\ud83c\udf45"},{"id":"c062","p":"veggies","he":"\u05de\u05b0\u05dc\u05b8\u05e4\u05b0\u05e4\u05d5\u05b9\u05df","tr":"me-la-fe-FON","en":"cucumber","emoji":"\ud83e\udd52"},{"id":"n039","p":"veggies","he":"\u05d2\u05b6\u05bc\u05d6\u05b6\u05e8","tr":"GE-zer","en":"carrot","emoji":"\ud83e\udd55"},{"id":"c063","p":"veggies","he":"\u05ea\u05b7\u05bc\u05e4\u05bc\u05d5\u05bc\u05d7\u05b7 \u05d0\u05b2\u05d3\u05b8\u05de\u05b8\u05d4","tr":"ta-PU-akh a-da-MA","en":"potato","emoji":"\ud83e\udd54"},{"id":"n042","p":"veggies","he":"\u05d0\u05b8\u05d1\u05d5\u05b9\u05e7\u05b8\u05d3\u05d5\u05b9","tr":"a-vo-KA-do","en":"avocado","emoji":"\ud83e\udd51"},{"id":"n046","p":"veggies","he":"\u05ea\u05b4\u05bc\u05d9\u05e8\u05b8\u05e1","tr":"TI-ras","en":"corn","emoji":"\ud83c\udf3d"},{"id":"n040","p":"veggies","he":"\u05d7\u05b7\u05e1\u05b8\u05bc\u05d4","tr":"KHA-sa","en":"lettuce","emoji":"\ud83e\udd6c"},{"id":"c067","p":"veggies","he":"\u05e4\u05b4\u05bc\u05dc\u05b0\u05e4\u05b5\u05bc\u05dc","tr":"pil-PEL","en":"pepper","emoji":"\ud83c\udf36\ufe0f"},{"id":"c054","p":"sea","he":"\u05d3\u05b8\u05bc\u05d2","tr":"dag","en":"fish","emoji":"\ud83d\udc1f"},{"id":"v076","p":"sea","he":"\u05d3\u05bc\u05d5\u05b9\u05dc\u05b0\u05e4\u05b4\u05d9\u05df","tr":"dol-FIN","en":"dolphin","emoji":"\ud83d\udc2c"},{"id":"d029","p":"sea","he":"\u05d9\u05b8\u05dd","tr":"YAM","en":"sea","emoji":"\ud83c\udf0a"},{"id":"d028","p":"sea","he":"\u05d7\u05d5\u05b9\u05e3","tr":"KHOF","en":"beach","emoji":"\ud83c\udfd6\ufe0f"},{"id":"o062","p":"sea","he":"\u05d3\u05b0\u05bc\u05dc\u05b4\u05d9","tr":"dli","en":"bucket","emoji":"\ud83e\udea3"},{"id":"u100","p":"sea","he":"\u05d0\u05d5\u05b9\u05e0\u05b4\u05d9\u05b8\u05bc\u05d4","tr":"o-ni-YA","en":"ship","emoji":"\ud83d\udea2"},{"id":"c021","p":"home","he":"\u05d1\u05b7\u05bc\u05d9\u05b4\u05ea","tr":"BA-yit","en":"house / home","emoji":"\ud83c\udfe0"},{"id":"c025","p":"home","he":"\u05d3\u05b6\u05bc\u05dc\u05b6\u05ea","tr":"DE-let","en":"door","emoji":"\ud83d\udeaa"},{"id":"c026","p":"home","he":"\u05d7\u05b7\u05dc\u05bc\u05d5\u05b9\u05df","tr":"kha-LON","en":"window","emoji":"\ud83e\ude9f"},{"id":"c028","p":"home","he":"\u05db\u05b4\u05bc\u05e1\u05b5\u05bc\u05d0","tr":"ki-SE","en":"chair","emoji":"\ud83e\ude91"},{"id":"c029","p":"home","he":"\u05de\u05b4\u05d8\u05b8\u05bc\u05d4","tr":"mi-TA","en":"bed","emoji":"\ud83d\udecf\ufe0f"},{"id":"c030","p":"home","he":"\u05de\u05b7\u05e4\u05b0\u05ea\u05b5\u05bc\u05d7\u05b7","tr":"maf-TE-akh","en":"key","emoji":"\ud83d\udd11"},{"id":"c039","p":"home","he":"\u05e1\u05b7\u05e4\u05b8\u05bc\u05d4","tr":"sa-PA","en":"sofa","emoji":"\ud83d\udecb\ufe0f"},{"id":"m027","p":"home","he":"\u05e9\u05b8\u05c1\u05e2\u05d5\u05b9\u05df","tr":"sha-ON","en":"clock","emoji":"\u23f0"},{"id":"t084","p":"music","he":"\u05ea\u05bc\u05d5\u05b9\u05e3","tr":"TOF","en":"drum","emoji":"\ud83e\udd41"},{"id":"t040","p":"music","he":"\u05d2\u05b4\u05bc\u05d9\u05d8\u05b8\u05e8\u05b8\u05d4","tr":"gi-TA-ra","en":"guitar","emoji":"\ud83c\udfb8"},{"id":"d057","p":"music","he":"\u05e9\u05b4\u05c1\u05d9\u05e8","tr":"SHIR","en":"song","emoji":"\ud83c\udfb5"},{"id":"t090","p":"music","he":"\u05e8\u05b4\u05e7\u05bc\u05d5\u05bc\u05d3","tr":"ri-KUD","en":"dance","emoji":"\ud83d\udc83"},{"id":"d060","p":"music","he":"\u05de\u05b0\u05e1\u05b4\u05d1\u05b8\u05bc\u05d4","tr":"me-si-BA","en":"party","emoji":"\ud83e\udd73"},{"id":"zc065","p":"music","he":"\u05d1\u05b8\u05bc\u05dc\u05d5\u05b9\u05df","tr":"ba-LON","en":"balloon","emoji":"\ud83c\udf88"},{"id":"d059","p":"music","he":"\u05de\u05b7\u05ea\u05b8\u05bc\u05e0\u05b8\u05d4","tr":"ma-ta-NA","en":"gift","emoji":"\ud83c\udf81"},{"id":"d065","p":"winter","he":"\u05d2\u05b6\u05bc\u05e9\u05b6\u05c1\u05dd","tr":"GE-shem","en":"rain","emoji":"\ud83c\udf27\ufe0f"},{"id":"d067","p":"winter","he":"\u05e9\u05b6\u05c1\u05dc\u05b6\u05d2","tr":"SHE-leg","en":"snow","emoji":"\u2744\ufe0f"},{"id":"p043","p":"winter","he":"\u05de\u05b4\u05d8\u05b0\u05e8\u05b4\u05d9\u05b8\u05bc\u05d4","tr":"mit-ri-YA","en":"umbrella","emoji":"\u2602\ufe0f"},{"id":"p041","p":"winter","he":"\u05e6\u05b8\u05e2\u05b4\u05d9\u05e3","tr":"tza-IF","en":"scarf","emoji":"\ud83e\udde3"},{"id":"p042","p":"winter","he":"\u05db\u05b0\u05bc\u05e4\u05b8\u05e4\u05d5\u05b9\u05ea","tr":"kfa-FOT","en":"gloves","emoji":"\ud83e\udde4"},{"id":"p037","p":"winter","he":"\u05de\u05b7\u05d2\u05b8\u05bc\u05e4\u05b7\u05d9\u05b4\u05dd","tr":"ma-ga-FA-yim","en":"boots","emoji":"\ud83e\udd7e"},{"id":"c100","p":"winter","he":"\u05de\u05b0\u05e2\u05b4\u05d9\u05dc","tr":"me-IL","en":"coat","emoji":"\ud83e\udde5"},{"id":"d069","p":"outside","he":"\u05e2\u05b5\u05e5","tr":"ETZ","en":"tree","emoji":"\ud83c\udf33"},{"id":"d070","p":"outside","he":"\u05e4\u05b6\u05bc\u05e8\u05b7\u05d7","tr":"PE-rakh","en":"flower","emoji":"\ud83c\udf38"},{"id":"v012","p":"outside","he":"\u05e2\u05b8\u05dc\u05b6\u05d4","tr":"a-LE","en":"leaf","emoji":"\ud83c\udf43"},{"id":"v054","p":"outside","he":"\u05d3\u05b0\u05bc\u05d1\u05d5\u05b9\u05e8\u05b8\u05d4","tr":"dvo-RA","en":"bee","emoji":"\ud83d\udc1d"},{"id":"v055","p":"outside","he":"\u05e0\u05b0\u05de\u05b8\u05dc\u05b8\u05d4","tr":"ne-ma-LA","en":"ant","emoji":"\ud83d\udc1c"},{"id":"v058","p":"outside","he":"\u05e4\u05b7\u05bc\u05e8\u05b0\u05e4\u05b7\u05bc\u05e8","tr":"par-PAR","en":"butterfly","emoji":"\ud83e\udd8b"},{"id":"v067","p":"outside","he":"\u05d9\u05d5\u05b9\u05e0\u05b8\u05d4","tr":"yo-NA","en":"pigeon / dove","emoji":"\ud83d\udd4a\ufe0f"},{"id":"d074","p":"outside","he":"\u05d0\u05b6\u05d1\u05b6\u05df","tr":"E-ven","en":"stone","emoji":"\ud83e\udea8"},{"id":"d071","p":"outside","he":"\u05d4\u05b7\u05e8","tr":"HAR","en":"mountain","emoji":"\u26f0\ufe0f"},{"id":"d050","p":"school","he":"\u05e1\u05b5\u05e4\u05b6\u05e8","tr":"SE-fer","en":"book","emoji":"\ud83d\udcd5"},{"id":"t026","p":"school","he":"\u05e2\u05b4\u05e4\u05b8\u05bc\u05e8\u05d5\u05b9\u05df","tr":"i-pa-RON","en":"pencil","emoji":"\u270f\ufe0f"},{"id":"d053","p":"school","he":"\u05e2\u05b5\u05d8","tr":"ET","en":"pen","emoji":"\ud83d\udd8a\ufe0f"},{"id":"t025","p":"school","he":"\u05de\u05b7\u05d7\u05b0\u05d1\u05b6\u05bc\u05e8\u05b6\u05ea","tr":"makh-BE-ret","en":"notebook","emoji":"\ud83d\udcd3"},{"id":"o104","p":"school","he":"\u05de\u05b4\u05e1\u05b0\u05e4\u05b8\u05bc\u05e8\u05b7\u05d9\u05b4\u05dd","tr":"mis-pa-RA-yim","en":"scissors","emoji":"\u2702\ufe0f"},{"id":"p074","p":"school","he":"\u05ea\u05b4\u05bc\u05d9\u05e7 \u05d2\u05b7\u05bc\u05d1","tr":"TIK GAV","en":"backpack","emoji":"\ud83c\udf92"},{"id":"d022","p":"school","he":"\u05d1\u05b5\u05bc\u05d9\u05ea \u05e1\u05b5\u05e4\u05b6\u05e8","tr":"BEIT SE-fer","en":"school","emoji":"\ud83c\udfeb"},{"id":"d048","p":"school","he":"\u05de\u05b7\u05d7\u05b0\u05e9\u05b5\u05c1\u05d1","tr":"makh-SHEV","en":"computer","emoji":"\ud83d\udcbb"},{"id":"c075","p":"kitchen","he":"\u05e6\u05b7\u05dc\u05b7\u05bc\u05d7\u05b7\u05ea","tr":"tza-LA-khat","en":"plate","emoji":"\ud83c\udf7d\ufe0f"},{"id":"c076","p":"kitchen","he":"\u05db\u05bc\u05d5\u05b9\u05e1","tr":"kos","en":"cup / glass","emoji":"\ud83e\udd64"},{"id":"c078","p":"kitchen","he":"\u05db\u05b7\u05bc\u05e3","tr":"kaf","en":"spoon","emoji":"\ud83e\udd44"},{"id":"c080","p":"kitchen","he":"\u05d1\u05b7\u05bc\u05e7\u05b0\u05d1\u05bc\u05d5\u05bc\u05e7","tr":"bak-BUK","en":"bottle","emoji":"\ud83c\udf7c"},{"id":"n086","p":"kitchen","he":"\u05e7\u05b0\u05e2\u05b8\u05e8\u05b8\u05d4","tr":"ke-a-RA","en":"bowl","emoji":"\ud83e\udd63"},{"id":"c042","p":"kitchen","he":"\u05de\u05b7\u05d9\u05b4\u05dd","tr":"MA-yim","en":"water","emoji":"\ud83d\udca7"}],"voice":{"where":"\u05d0\u05b5\u05d9\u05e4\u05b9\u05d4?","here":"\u05d4\u05b4\u05e0\u05b5\u05bc\u05d4!","well":"\u05db\u05b8\u05bc\u05dc \u05d4\u05b7\u05db\u05b8\u05bc\u05d1\u05d5\u05b9\u05d3!","great":"\u05d9\u05d5\u05b9\u05e4\u05b4\u05d9!","excellent":"\u05de\u05b0\u05e6\u05d5\u05bc\u05d9\u05b8\u05bc\u05df!","right":"\u05e0\u05b8\u05db\u05d5\u05b9\u05df!","wow":"\u05d5\u05b7\u05d5\u05d0\u05d5!","almost":"\u05db\u05b4\u05bc\u05de\u05b0\u05e2\u05b7\u05d8!","again":"\u05e2\u05d5\u05b9\u05d3 \u05e4\u05b7\u05bc\u05e2\u05b7\u05dd!","go":"\u05d9\u05b7\u05d0\u05dc\u05b0\u05dc\u05b8\u05d4!","safe":"\u05d4\u05b7\u05d7\u05b2\u05d8\u05b4\u05d9\u05e4\u05b4\u05d9\u05dd \u05d1\u05b0\u05bc\u05d8\u05d5\u05bc\u05d7\u05b4\u05d9\u05dd!","big":"\u05d7\u05b7\u05d9\u05b0\u05d6\u05b8\u05e8 \u05d2\u05b8\u05bc\u05d3\u05d5\u05b9\u05dc!","bye":"\u05dc\u05b0\u05d4\u05b4\u05ea\u05b0\u05e8\u05b8\u05d0\u05d5\u05b9\u05ea!","sticker":"\u05de\u05b7\u05d3\u05b0\u05d1\u05b5\u05bc\u05e7\u05b8\u05d4 \u05d7\u05b2\u05d3\u05b8\u05e9\u05b8\u05c1\u05d4!","hello":"\u05e9\u05b8\u05c1\u05dc\u05d5\u05b9\u05dd!","wear":"\u05de\u05b8\u05d4 \u05dc\u05d5\u05b9\u05d1\u05b0\u05e9\u05b4\u05c1\u05d9\u05dd?","beautiful":"\u05d0\u05b5\u05d9\u05d6\u05b6\u05d4 \u05d9\u05b9\u05e4\u05b4\u05d9!"},"pantry":["\ud83c\udf69","\ud83e\uddc1","\ud83c\udf6d","\ud83c\udf6c","\ud83e\udd68","\ud83c\udf7f","\ud83e\udd50","\ud83e\uddc7","\ud83e\udd5e","\ud83c\udf6e"],"stickers":["\ud83d\ude80","\ud83d\udef8","\ud83e\ude90","\ud83c\udf1f","\u2604\ufe0f","\ud83d\udef0\ufe0f","\ud83d\udd2d","\ud83c\udf20","\ud83c\udf0c","\ud83d\udc7d","\ud83e\uddd1\u200d\ud83d\ude80","\ud83d\udce1","\ud83c\udf1e","\ud83c\udf1d","\ud83c\udf1b","\ud83e\uddea","\ud83e\uddf2","\ud83d\udd0b","\ud83d\udd79\ufe0f","\ud83c\udf9b\ufe0f","\ud83d\udcab"],"rare":["\ud83e\udd84","\ud83d\udc8e","\ud83d\udc51"],"never":[["c021","c025"],["c021","c026"],["d069","v012"],["d074","d071"],["d029","d028"],["c054","v076"],["c043","n028"],["c078","n086"],["c078","c075"],["d050","t025"],["e083","e085"],["e083","e087"],["e083","p054"],["e085","p054"],["e085","e087"],["e084","p055"],["e086","p054"]],"alike":[["n065","c070"],["n025","c049"],["c059","c060"],["c059","n054"],["e083","p054"],["e084","e082"],["e084","p054"],["e084","p055"],["zc063","zc064"],["d082","v066"],["a089","a091"],["a089","a092"],["a091","a092"],["a092","a093"],["c046","c056"],["c097","p020"],["c098","p013"],["d035","u102"],["v076","o062"],["c026","m027"],["t040","d059"],["d050","d022"],["t025","d048"]],"dress":[{"id":"dress","he":"\u05e9\u05b4\u05c2\u05de\u05b0\u05dc\u05b8\u05d4","tr":"sim-LA","en":"dress"},{"id":"pajamas","he":"\u05e4\u05b4\u05bc\u05d9\u05d2\u05b8'\u05de\u05b8\u05d4","tr":"pi-JA-ma","en":"pajamas"},{"id":"overalls","he":"\u05e1\u05b7\u05e8\u05b0\u05d1\u05b8\u05bc\u05dc","tr":"sar-BAL","en":"overalls"},{"id":"rainbow","he":"\u05e7\u05b6\u05e9\u05b6\u05c1\u05ea","tr":"KE-shet","en":"rainbow"},{"id":"pink","he":"\u05d5\u05b8\u05e8\u05d5\u05b9\u05d3","tr":"va-ROD","en":"pink"},{"id":"red","he":"\u05d0\u05b8\u05d3\u05d5\u05b9\u05dd","tr":"a-DOM","en":"red"},{"id":"blue","he":"\u05db\u05b8\u05bc\u05d7\u05d5\u05b9\u05dc","tr":"ka-KHOL","en":"blue"},{"id":"yellow","he":"\u05e6\u05b8\u05d4\u05d5\u05b9\u05d1","tr":"tza-HOV","en":"yellow"},{"id":"green","he":"\u05d9\u05b8\u05e8\u05d5\u05b9\u05e7","tr":"ya-ROK","en":"green"},{"id":"purple","he":"\u05e1\u05b8\u05d2\u05d5\u05b9\u05dc","tr":"sa-GOL","en":"purple"},{"id":"orange","he":"\u05db\u05b8\u05bc\u05ea\u05d5\u05b9\u05dd","tr":"ka-TOM","en":"orange"},{"id":"white","he":"\u05dc\u05b8\u05d1\u05b8\u05df","tr":"la-VAN","en":"white"},{"id":"black","he":"\u05e9\u05b8\u05c1\u05d7\u05d5\u05b9\u05e8","tr":"sha-KHOR","en":"black"},{"id":"shoes","he":"\u05e0\u05b7\u05e2\u05b2\u05dc\u05b7\u05d9\u05b4\u05dd","tr":"na-a-LA-yim","en":"shoes"},{"id":"sneakers","he":"\u05e0\u05b7\u05e2\u05b2\u05dc\u05b5\u05d9 \u05e1\u05b0\u05e4\u05bc\u05d5\u05b9\u05e8\u05b0\u05d8","tr":"na-a-LEY SPORT","en":"sneakers"},{"id":"boots","he":"\u05de\u05b7\u05d2\u05b8\u05bc\u05e4\u05b7\u05d9\u05b4\u05dd","tr":"ma-ga-FA-yim","en":"boots"},{"id":"slippers","he":"\u05e0\u05b7\u05e2\u05b2\u05dc\u05b5\u05d9 \u05d1\u05b7\u05bc\u05d9\u05b4\u05ea","tr":"na-a-LEY BA-yit","en":"slippers"},{"id":"skates","he":"\u05d2\u05b7\u05bc\u05dc\u05b0\u05d2\u05b4\u05bc\u05dc\u05b4\u05bc\u05d9\u05bc\u05d5\u05b9\u05ea","tr":"gal-gi-li-YOT","en":"skates"},{"id":"crown","he":"\u05db\u05b6\u05bc\u05ea\u05b6\u05e8","tr":"KE-ter","en":"crown"},{"id":"flowers","he":"\u05e4\u05b0\u05bc\u05e8\u05b8\u05d7\u05b4\u05d9\u05dd","tr":"pra-KHIM","en":"flowers"},{"id":"ears","he":"\u05d0\u05b8\u05d6\u05b0\u05e0\u05b5\u05d9 \u05d7\u05b8\u05ea\u05d5\u05bc\u05dc","tr":"oz-NEY kha-TUL","en":"cat ears"},{"id":"ribbon","he":"\u05e1\u05b6\u05e8\u05b6\u05d8","tr":"SE-ret","en":"ribbon"},{"id":"hat","he":"\u05db\u05bc\u05d5\u05b9\u05d1\u05b7\u05e2","tr":"KO-va","en":"hat"},{"id":"glasses","he":"\u05de\u05b4\u05e9\u05b0\u05c1\u05e7\u05b8\u05e4\u05b7\u05d9\u05b4\u05dd","tr":"mish-ka-FA-yim","en":"glasses"},{"id":"mask","he":"\u05de\u05b7\u05e1\u05b5\u05bc\u05db\u05b8\u05d4","tr":"ma-se-KHA","en":"mask"},{"id":"necklace","he":"\u05e9\u05b7\u05c1\u05e8\u05b0\u05e9\u05b6\u05c1\u05e8\u05b6\u05ea","tr":"shar-SHE-ret","en":"necklace"},{"id":"bag","he":"\u05ea\u05b4\u05bc\u05d9\u05e7","tr":"TIK","en":"bag"},{"id":"wand","he":"\u05e9\u05b7\u05c1\u05e8\u05b0\u05d1\u05b4\u05d9\u05d8","tr":"shar-VIT","en":"wand"},{"id":"wings","he":"\u05db\u05b0\u05bc\u05e0\u05b8\u05e4\u05b7\u05d9\u05b4\u05dd","tr":"kna-FA-yim","en":"wings"},{"id":"flower","he":"\u05e4\u05b6\u05bc\u05e8\u05b7\u05d7","tr":"PE-rakh","en":"flower"},{"id":"star","he":"\u05db\u05bc\u05d5\u05b9\u05db\u05b8\u05d1","tr":"ko-KHAV","en":"star"},{"id":"butterfly","he":"\u05e4\u05b7\u05bc\u05e8\u05b0\u05e4\u05b7\u05bc\u05e8","tr":"par-PAR","en":"butterfly"},{"id":"heart","he":"\u05dc\u05b5\u05d1","tr":"lev","en":"heart"},{"id":"ring","he":"\u05d8\u05b7\u05d1\u05b7\u05bc\u05e2\u05b7\u05ea","tr":"ta-BA-at","en":"ring"},{"id":"comb","he":"\u05de\u05b7\u05e1\u05b0\u05e8\u05b5\u05e7","tr":"mas-REK","en":"comb"},{"id":"brush","he":"\u05de\u05b4\u05d1\u05b0\u05e8\u05b6\u05e9\u05b6\u05c1\u05ea","tr":"miv-RE-shet","en":"brush"},{"id":"dryer","he":"\u05de\u05b0\u05d9\u05b7\u05d1\u05b5\u05bc\u05e9\u05c1 \u05e9\u05b5\u05c2\u05e2\u05b8\u05e8","tr":"me-ya-BESH se-AR","en":"hair dryer"},{"id":"polish","he":"\u05dc\u05b7\u05e7","tr":"LAK","en":"nail polish"},{"id":"gift","he":"\u05de\u05b7\u05ea\u05b8\u05bc\u05e0\u05b8\u05d4","tr":"ma-ta-NA","en":"gift"}],"art":{"v":"f78cd963","px":400,"t":{"maya_body":[1,1,150,663,-0.1875,0.7175],"noa_body":[153,1,150,663,-0.1875,0.7175],"lia_body":[305,1,150,663,-0.1875,0.7175],"gown":[457,1,442,600],"mermaid":[901,1,403,600],"rainbow":[1306,1,425,560],"overalls":[1733,1,264,560],"pajamas":[1,666,297,560],"lia_back":[300,666,290,527,-0.3625,1.3775],"bowdress":[592,666,383,520],"cape":[977,666,420,520],"tutu":[1399,666,437,440],"wings":[1,1228,420,378],"noa_head":[423,1228,429,372,-0.53,1.535],"lia_head":[854,1228,347,360,-0.435,1.37],"maya_head":[1203,1228,350,307,-0.4375,1.3725],"maya_tails":[1555,1228,488,303,-0.61,1.195],"maya_arm":[1838,666,52,260,-0.055,0.055],"noa_arm":[1892,666,52,260,-0.055,0.055],"lia_arm":[1946,666,52,260,-0.055,0.055],"boots":[1,1608,227,250],"skates":[230,1608,250,250],"partyhat":[482,1608,170,250],"bag":[654,1608,210,250],"necklace":[866,1608,214,250],"wand":[1082,1608,134,250],"polish":[1218,1608,123,250],"polishrainbow":[1343,1608,122,250],"comb":[1467,1608,99,250],"brush":[1568,1608,157,250],"dryer":[1727,1608,216,250],"bow":[1,1860,250,248],"ballet":[253,1860,250,240],"clipflower":[505,1860,250,240],"clipstar":[757,1860,250,237],"glitter":[1009,1860,250,236],"sneakers":[1261,1860,250,220],"ears":[1513,1860,250,220],"ringflower":[1765,1860,250,205],"clipbutterfly":[1,2110,250,192],"ringblue":[253,2110,250,189],"slippers":[505,2110,250,186],"ringstar":[757,2110,250,181],"ringheart":[1009,2110,250,164],"crown":[1261,2110,250,163],"noa_blink":[1523,2120,176,141,-0.22,1.0975],"noa_happy":[1721,2120,176,141,-0.22,1.0975],"noa_wow":[11,2314,176,141,-0.22,1.0975],"maya_blink":[209,2314,176,139,-0.22,1.0925],"maya_happy":[407,2314,176,139,-0.22,1.0925],"maya_wow":[605,2314,176,139,-0.22,1.0925],"lia_blink":[803,2314,176,139,-0.22,1.0925],"lia_happy":[1001,2314,176,139,-0.22,1.0925],"lia_wow":[1199,2314,176,139,-0.22,1.0925],"clipbow":[1387,2304,250,155],"tiara":[1639,2304,250,140],"mask":[1,2467,250,138],"flowers":[253,2467,250,123],"starglasses":[505,2467,250,116],"heartglasses":[757,2467,250,105],"roundglasses":[1009,2467,250,98]}}};
 /* === 00-core.js === */
 /* ---------- Kids core (notes/kids/SPEC-KIDS.md 8.4): K, the word data, DOM and timer helpers ----------
    Top-level code here only defines things: no DOM before mount, so the level simulation can run in a Node vm (T-K39).
@@ -127,10 +127,11 @@ const PIC_STICKERS = {
 };
 /* the mini-games' own stickers (40-games.js), four a game; not among the 24 of 5.2 */
 const PIC_GSTICKERS = { '\ud83c\udfaa': 'tent', '\ud83c\udfa1': 'big wheel', '\ud83c\udfa0': 'carousel', '\ud83c\udfb3': 'bowling', '\ud83d\ude81': 'helicopter', '\u26f5': 'sailboat', '\ud83d\ude82': 'engine', '\ud83d\udef6': 'canoe',
-  '\ud83e\udd89': 'owl', '\ud83e\udd94': 'hedgehog', '\ud83d\udc19': 'octopus', '\ud83e\udd80': 'crab' };
+  '\ud83e\udd89': 'owl', '\ud83e\udd94': 'hedgehog', '\ud83d\udc19': 'octopus', '\ud83e\udd80': 'crab', '\ud83d\udc57': 'dress', '\ud83c\udf80': 'ribbon', '\ud83d\udc5b': 'purse', '\ud83d\udc52': 'sun hat' };
 const PIC_NAMES = {
   ui: { back: 'Back', hear: 'Hear', sound: 'Sound', quiet: 'Quiet', locked: 'Locked', pause: 'Pause', tap: 'Tap', up: 'Upgrade', turn: 'Turn', games: 'Games', stickers: 'Stickers', slide: 'Slide', pop: 'Pop' },
-  hud: { snacks: 'Snacks', energy: 'Energy', boss: 'Boss', jelly: 'Jelly', riders: 'Riders', pops: 'Pops' },
+  hud: { snacks: 'Snacks', energy: 'Energy', boss: 'Boss', jelly: 'Jelly', riders: 'Riders', pops: 'Pops', things: 'Things' },
+  dress: { clothes: 'Clothes', colors: 'Colors', shoes: 'Shoes', hats: 'Hats', more: 'More' },
   robot: { bubble: 'Bubble', tickle: 'Tickle', lullaby: 'Lullaby' },
   reward: { star: 'star', stars: 'stars' },
   fx: { cloud: 'Giggles', puddle: 'Jelly', balloon: 'Balloon' },
@@ -724,6 +725,7 @@ const UI = {
    most due words, if any has one (ties the lower), pulses softly, with no hand and no count (3.5).
    The first Star Map of a day (ST.hello(), flag f.h): the captain pops up in the corner and says the hello line.
    Entering the map preloads the captain's lines, then the words of the planet that glows (api.preload loads in this order).
+   Over the planets, always in sight: "\ud83d\udc57 Dress-up" (44-dress.js), open from the start.
    With more than one player in the app, the name of the one who plays stands over the planets (XK14). */
 
 /* the planet the map points at, and the review planet (2.4, 3.5): indexes into KW.planets, or -1 */
@@ -754,7 +756,7 @@ SCREENS.map = box => {
   const grown = UI.btn('Grown-ups', () => { try { Promise.resolve(API.gate()).then(() => {}, () => {}); } catch (e) { /* the app's gate never throws */ } }, { cls: 'kd-grown' });
   const grid = el('div', { class: 'kd-planets' });
   const body = el('div', { class: 'kd-body kd-map-body' }, [NAME ? el('p', { class: 'kd-who', dir: 'auto' }, NAME) : null, grid]);   // whose stars these are: a phone goes from hand to hand
-  box.append(UI.top([stickers, gamesBtn, fxBtn], null, grown), body);
+  box.append(UI.top([stickers, gamesBtn, fxBtn], null, grown), drMapButton(), body);
 
   const draw = () => {
     for (const c of grid.querySelectorAll('canvas')) { c.width = 0; c.height = 0; }
@@ -1467,10 +1469,12 @@ SCREENS.sticker = (box, args) => {
   const i = list[0];
   const pic = el('div', { class: 'kd-stk-new kd-spin-in', 'data-sticker': String(i) }, UI.pic(REW.emoji(i), 120, 'tile'));   // reduced motion: a fade (CSS)
   const next = UI.btn('Next \u27a1', () => {
-    if (list.length > 1) go('sticker', { list: list.slice(1), to });
+    if (list.length > 1) go('sticker', { list: list.slice(1), to, soon: args.soon });
     else leave();
   }, { main: true, cls: 'kd-next' });
-  box.append(el('div', { class: 'kd-body kd-stk-cardbox' }, UI.card([pic, UI.word(picWord('sticker', REW.emoji(i)), 22), next], 'kd-stk-card')));
+  const card = UI.card([pic, UI.word(picWord('sticker', REW.emoji(i)), 22), next], 'kd-stk-card');
+  box.append(el('div', { class: 'kd-body kd-stk-cardbox' }, card));
+  if (args.soon) gameCalm(card);                           // after a game: not tapped away unseen (40-games.js)
   AU.sayLine('sticker');                                   // spoken only (2.10), inside the tap that opened the card (F6)
   return null;
 };
@@ -3117,6 +3121,9 @@ function noteAt(x, cx, cy, s, col) {
      screen    SCREENS[screen] = box => gameScreen(box, game, make)
      count     what its toy counts: a key of PIC_NAMES.hud (the word under the number in the bar)
      stickers  4 emoji of its own, earned at its rounds GSTK_AT (their words: 03-words.js)
+   A game may bring its own words and home (44-dress.js):  free (true: open from the start, no planet needed; it has its own
+     button on the Star Map and no card on the Games screen), home and homeName (where Back and the cards lead), end (the
+     captain's line at the end), endWord ({he, tr, en}: that line in the bubble), deck(n), options(id), word(id), tile(id, size), retile(button, id, size)
    The Games screen, the sticker book and the record show only what is registered: a game that does not exist yet has no button.
 
    The words (gamePool): met words only (so only planets the child has been on), each with at least one other met word of its
@@ -3138,7 +3145,9 @@ function noteAt(x, cx, cy, s, col) {
      kit.settled()    after a right pick: the captain has finished (GAME_WAIT s at most)
      kit.say(id)      a captain's line;  kit.talking() true while he speaks
      kit.count(n)     adds to the count in the bar (it only grows)
-     kit.finish()     the end: stars, record, card
+     kit.save()       the round is over and counts from now on (stars, record); called before a toy's last show, so that who leaves
+                      during the show keeps what was won. Only the first call counts
+     kit.finish()     the end: kit.save(), if the toy has not, and the card
    gamePics(kit, o) (below) makes the question's picture buttons, the hand and the finger; gameBits(kit) the little stars.
    Help that needs no asking: after GAME_AGAIN s with no choice the word is said again, after GAME_GLOW s the right picture
    glows and the word is said once more, after GAME_GO s the game does it itself (autoPick) with "Here is" and the word. So a
@@ -3157,7 +3166,7 @@ const gameAllowed = (a, b) => a !== b && QP.allowed(a, b) && !GAME_ALIKE.has(pai
 const gameMates = id => { const w = word(id); return w ? planetWords(w.p).map(x => x.id).filter(x => ST.met(x) && gameAllowed(id, x)) : []; };
 const gamePool = () => KW.words.map(w => w.id).filter(id => ST.met(id) && gameMates(id).length > 0);
 const gamesOpen = () => GAMES.length > 0 && ST.won(KW.planets[0].id) && gamePool().length >= GAME_MIN;
-const gamesNew = () => GAMES.every(g => ST.game(g.id)[0] === 0);      // none played yet: its button glows
+const gamesNew = () => GAMES.every(g => g.free || ST.game(g.id)[0] === 0);      // none played yet: its button glows
 const gameStars = right => (right >= 6 ? 3 : right >= 3 ? 2 : 1);      // of GAME_CALLS, right at the first pick; never 0
 
 /* the pictures of one question, shuffled; the asked word always in it, 2 or 3 of them */
@@ -3186,9 +3195,10 @@ function gameDeck(n) {
 const gameSticker = i => { const g = GAMES[Math.floor((i - 24) / 4)]; return i >= 24 && g ? g.stickers[(i - 24) % 4] || '' : ''; };
 function gameStickerRows(body, size, fs) {
   for (const e of body.querySelectorAll('.kd-gstk')) { for (const c of e.querySelectorAll('canvas')) freeCanvas(c); e.remove(); }
-  if (!gamesOpen()) return;
+  const rows = GAMES.filter(g => (g.free ? ST.game(g.id)[0] > 0 : gamesOpen()));       // a free game's: once it was played
+  if (!rows.length) return;
   const grid = el('div', { class: 'kd-stk-grid' });
-  GAMES.forEach(g => g.stickers.forEach((em, k) => {
+  rows.forEach(g => g.stickers.forEach((em, k) => {
     let c;
     if (ST.game(g.id)[0] >= GSTK_AT[k]) {
       c = UI.btn([UI.pic(em, size, 'tile'), UI.word(picWord('sticker', em), fs)], () => { FX.play('pop'); UI.anim(c, 'wiggle'); }, { cls: 'kd-stk-c kd-stk-own', sound: false });
@@ -3213,7 +3223,7 @@ SCREENS.games = box => {
     return null;
   }
   const S = Math.max(96, Math.min(box.clientHeight > 900 ? 190 : 132, Math.floor(((box.clientHeight || 568) - 64 - 32 - 24) / 3) - 24));   // three cards on a 568 px phone
-  for (const g of GAMES) {
+  for (const g of GAMES.filter(q => !q.free)) {
     const cv = el('canvas', { class: 'kd-gm-pic', 'aria-hidden': 'true' }), k = DPR();
     cv.width = cv.height = Math.round(S * k); cv.style.width = cv.style.height = S + 'px';
     const x = cv.getContext('2d');
@@ -3230,8 +3240,9 @@ SCREENS.games = box => {
 
 /* ---------- a game's screen ---------- */
 function gameScreen(box, g, make) {
-  if (!gamesOpen()) { after(() => go('games'), 0); return null; }
-  const gen = GEN, rm = UI.reduced(), deck = gameDeck(GAME_CALLS);
+  if (!g.free && !gamesOpen()) { after(() => go('games'), 0); return null; }
+  const gen = GEN, rm = UI.reduced(), deck = (g.deck || gameDeck)(GAME_CALLS), wordOf = g.word || word, optionsOf = g.options || gameOptions;
+  const home = g.home || 'games', homeName = '\u2b05 ' + (g.homeName || 'Games');
   const live = () => gen === GEN && !!ROOT;
   const dots = el('div', { class: 'kd-dots kd-play-dots', 'aria-hidden': 'true' });
   const cnt = el('span', { class: 'kd-hud-n' }, '0');
@@ -3243,11 +3254,12 @@ function gameScreen(box, g, make) {
   const stage = el('div', { class: 'kd-stage kd-gm-stage' }, [layer, cv, veil]);
   box.classList.add('kd-gm-scr');
   const fingers = gameFingers(box);
-  box.append(UI.top(UI.back(() => go('games')), dots, el('div', { class: 'kd-hudc' }, [cnt, UI.word(picWord('hud', g.count), 13)])),
+  const leave = to => { if (kept && kept.got.length) go('sticker', { list: kept.got.slice(), to, soon: true }); else go(to[0], to[1]); };       // past the new stickers, if there are any
+  box.append(UI.top(UI.back(() => leave([home, {}])), dots, el('div', { class: 'kd-hudc' }, [cnt, UI.word(picWord('hud', g.count), 13)])),
     el('div', { class: 'kd-gm-call' }, [cap, spk, bub]), stage);
 
   const x = cv.getContext('2d');
-  let q = null, qi = -1, right = 0, n = 0, talk = 0, said = 0, sayMax = 0, wait = 0, idle = 0, t = 0, last = 0, paused = false, over = null, W = 0, H = 0, danceIn = 0;
+  let q = null, qi = -1, right = 0, n = 0, talk = 0, said = 0, sayMax = 0, wait = 0, idle = 0, t = 0, last = 0, paused = false, over = null, kept = null, W = 0, H = 0, danceIn = 0;
 
   /* the voice: every say goes through track(), so the captain's mouth, the pause of the help and the no-sound line follow it */
   function track(p, texts, slow) {
@@ -3271,8 +3283,8 @@ function gameScreen(box, g, make) {
   const sayWord = slow => track(AU.sayWord(q.w, slow), [q.w.he], slow);
   function bubble(w) {                                 // the captain's speech bubble: "?" while he asks; the Hebrew after a
     bub.textContent = '';                              // right pick, or when there is no sound (never on or by a picture)
-    if (w) bub.append(UI.he(w.he), UI.tr(w.tr)); else bub.append(el('span', { class: 'kd-q', 'aria-hidden': 'true' }, '?'));
-    bub.classList.toggle('on', !!w);
+    if (w) bub.append(UI.he(w.he), UI.tr(w.tr), ...(w.show ? [el('span', { class: 'kd-pw' }, w.show)] : [])); else bub.append(el('span', { class: 'kd-q', 'aria-hidden': 'true' }, '?'));
+    bub.classList.toggle('on', !!w); bub.classList.toggle('kd-three', !!(w && w.show));
   }
   const drawDots = () => { dots.textContent = ''; for (let i = 0; i < GAME_CALLS; i++) dots.append(el('i', { class: i < qi || over ? 'on' : i === qi ? (q && q.done ? 'on' : 'cur') : '' })); };
 
@@ -3288,7 +3300,7 @@ function gameScreen(box, g, make) {
     count(k) { n += Math.max(0, k | 0); cnt.textContent = String(n); },
     ask() {
       qi++; idle = 0; wait = 0;
-      const id = deck[qi % deck.length], me = { id, w: word(id), opts: gameOptions(id), open: false, done: false, first: true, hint: false, missed: [], age: 0 };
+      const id = deck[qi % deck.length], me = { id, w: wordOf(id), opts: optionsOf(id), open: false, done: false, first: true, hint: false, missed: [], age: 0 };
       q = me;
       let audio = true;
       try { audio = !!API.audio(); } catch (e) { audio = false; }
@@ -3316,22 +3328,28 @@ function gameScreen(box, g, make) {
       return 'wrong';
     },
     settled: () => !!q && q.done && (wait > GAME_WAIT || (wait > 1.2 && !speaks())),
-    finish() {
-      if (over) return;
+    save() {
+      if (kept) return;
       const stars = gameStars(right), was = ST.game(g.id)[0], at = GAMES.indexOf(g);
       ST.gameDone(g.id, stars);
       const now = ST.game(g.id)[0], got = [];
       GSTK_AT.forEach((r, k) => { if (was < r && now >= r) got.push(24 + 4 * at + k); });
-      over = { stars, got };
+      kept = { stars, got };
+    },
+    finish() {
+      if (over) return;
+      kit.save();
+      const stars = kept.stars;
+      over = { stars, got: kept.got };
       drawDots();
-      FX.play('win'); say('safe');
+      FX.play('win'); say(g.end || 'safe');
+      if (g.endWord) bubble(Object.assign({ show: g.endWord.en }, g.endWord));
       if (REW.dance()) danceIn = 1.8;                   // 5.3's alien dance, at the same odds as after a level
-      const then = to => { if (got.length) go('sticker', { list: got.slice(), to }); else go(to[0], to[1]); };
       const st = el('div', { class: 'kd-lv-stars', 'aria-hidden': 'true' }, [0, 1, 2].map(i => el('i', { class: i < stars ? 'on' : '' }, i < stars ? '\u2605' : '\u2606')));
       st.append(UI.word(stars + ' ' + picWord('reward', stars === 1 ? 'star' : 'stars'), 14));
-      const c = UI.card([st, UI.btn('\u21bb Again', () => then([g.screen, {}]), { main: true, unlock: true, cls: 'kd-lv-next' }), UI.btn('\u2b05 Games', () => then(['games', {}]), { cls: 'kd-lv-emap' })], 'kd-lv-endcard kd-gm-end');
+      const c = UI.card([st, UI.btn('\u21bb Again', () => leave([g.screen, {}]), { main: true, unlock: true, cls: 'kd-lv-next' }), UI.btn(homeName, () => leave([home, {}]), { cls: 'kd-lv-emap' })], 'kd-lv-endcard kd-gm-end');
       c.setAttribute('data-stars', String(stars));
-      show(c);
+      show(c); gameCalm(c);
     },
     get over() { return !!over; },
     dancing: () => !!over && over.dance === true,
@@ -3342,7 +3360,7 @@ function gameScreen(box, g, make) {
     if (paused || over) return;
     paused = true; last = 0;
     AU.stop(); cap.hush();
-    show(UI.card([el('h2', { class: 'kd-lv-ptitle' }, 'Paused'), UI.btn('\u25b6 Play', resume, { main: true, unlock: true, cls: 'kd-lv-play' }), UI.btn('\u2b05 Games', () => go('games'), { cls: 'kd-lv-emap' })], 'kd-gm-pause'));
+    show(UI.card([el('h2', { class: 'kd-lv-ptitle' }, 'Paused'), UI.btn('\u25b6 Play', resume, { main: true, unlock: true, cls: 'kd-lv-play' }), UI.btn(homeName, () => leave([home, {}]), { cls: 'kd-lv-emap' })], 'kd-gm-pause'));
   }
   function resume() {
     if (!paused) return;
@@ -3401,9 +3419,10 @@ function gameScreen(box, g, make) {
       if (paused) { cancelAnimationFrame(RAF); RAF = 0; }          // behind "Paused" the picture stands: no more frames until Play
     } catch (e) { cancelAnimationFrame(RAF); RAF = 0; fail(e); }
   }
+  
   bubble(null); drawDots(); layout();
   say('go');                                            // "Let's go!", inside the tap that opened the game (F6)
-  try { UI.loading(spk, Promise.resolve(API.preload([...new Set(deck)].map(id => word(id).he)))); } catch (e) { /* the app's preload never throws */ }
+  try { UI.loading(spk, Promise.resolve(API.preload([...new Set(deck)].map(id => wordOf(id).he)))); } catch (e) { /* the app's preload never throws */ }
   RAF = requestAnimationFrame(loop);
   
   return {
@@ -3421,6 +3440,17 @@ function gameScreen(box, g, make) {
       return G.key ? !!G.key(k) : false;
     },
   };
+}
+
+/* a card that comes up while a child is tapping away (at a dancing girl, say): its buttons wait for a calm moment, 0.6 s without a
+   finger on the glass, 2.5 s at most. So nobody taps the stars or a new sticker away unseen */
+function gameCalm(card) {
+  const t0 = Date.now();
+  let last = t0;
+  card.classList.add('kd-gm-soon');
+  ON(ROOT, 'pointerdown', () => { last = Date.now(); }, true);
+  const look = () => { const n = Date.now(); if (n - last >= 600 || n - t0 >= 2500 || n < t0) card.classList.remove('kd-gm-soon'); else after(look, 100); };
+  after(look, 600);
 }
 
 /* ---------- the fingers on a game's whole screen, each by its pointerId ----------
@@ -3473,6 +3503,7 @@ function gameFingers(box) {
       asking()           true while a pick is possible
       finger(x, y, down, id) a finger off the pictures, in px of the stage: down true = just put down, false = sliding
       each               true: every finger on the field acts (else only the one that began to steer last)
+     above              true: the pointing hand stands over the picture (its place under it is off the stage)
    A slide never picks, also when it ends on a picture. The canvas lies over the pictures and lets every touch through.
      P.fresh(size)       buttons for kit.q's pictures;  P.place(i, cx, top, size) puts one there
      P.x[i], P.top[i], P.size     where they are;  P.dy[i] a small sway of its own (P.view applies it)
@@ -3481,16 +3512,17 @@ function gameFingers(box) {
      P.right(i), P.wrong(i), P.clear()     the picture opens and the others go; it dims; all gone */
 function gamePics(kit, o) {
   const box = el('div', { class: 'kd-jb-pics' });
-  const hand = el('div', { class: 'kd-jb-hand', 'aria-hidden': 'true' }, [el('span', { class: 'kd-jb-pt' }, '\ud83d\udc46'), UI.word(picWord('ui', 'tap'), 14)]);
+  const tap = UI.word(picWord('ui', 'tap'), 14), pt = el('span', { class: 'kd-jb-pt' }, o.above ? '\ud83d\udc47' : '\ud83d\udc46');
+  const hand = el('div', { class: 'kd-jb-hand' + (o.above ? ' kd-down' : ''), 'aria-hidden': 'true' }, o.above ? [tap, pt] : [pt, tap]), T = kit.game;
   let t0 = 0, y0 = 0;
   kit.layer.append(box);
   const at = e => { const r = kit.stage.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   const P = {
-    btns: [], x: [], top: [], dy: [], size: 0, slid: false,
+    btns: [], x: [], top: [], dy: [], size: 0, slid: false, at,
     fresh(size) {
       P.clear(); P.size = size;
       kit.q.opts.forEach((id, i) => {
-        const b = UI.btn(UI.tile(word(id).emoji, size, picWord('word', id)), () => { if (!kit.fingers.slidOn(b)) o.pick(i); }, { cls: 'kd-picb', aria: 'Picture ' + (i + 1), sound: false });
+        const b = UI.btn(T.tile ? T.tile(id, size) : UI.tile(word(id).emoji, size, picWord('word', id)), () => { if (!kit.fingers.slidOn(b)) o.pick(i); }, { cls: 'kd-picb', aria: 'Picture ' + (i + 1), sound: false });
         b.setAttribute('data-word', id);
         P.btns.push(b); P.dy.push(0); box.append(b);
       });
@@ -3499,7 +3531,7 @@ function gamePics(kit, o) {
     place(i, cx, top, size) {
       const b = P.btns[i];
       P.x[i] = cx; P.top[i] = top; P.size = size;
-      if (parseFloat(b.style.width) !== size) UI.retile(b, word(kit.q.opts[i]).emoji, size);
+      if (parseFloat(b.style.width) !== size) { if (T.retile) T.retile(b, kit.q.opts[i], size); else UI.retile(b, word(kit.q.opts[i]).emoji, size); }
       b.style.left = Math.round(cx - size / 2) + 'px'; b.style.top = Math.round(top) + 'px';
     },
     clear() { for (const c of box.querySelectorAll('canvas')) freeCanvas(c); box.textContent = ''; P.btns = []; P.dy = []; hand.remove(); },
@@ -3520,7 +3552,7 @@ function gamePics(kit, o) {
       if (hand.parentNode) {
         hand.style.display = q.open && !q.done && o.asking() ? '' : 'none';
         const i = h >= 0 ? h : [...P.x.keys()].slice(0, q.opts.length).sort((m, n) => P.x[m] - P.x[n])[Math.floor(t0 / 0.9) % q.opts.length];
-        hand.style.left = Math.round(P.x[i]) + 'px'; hand.style.top = Math.round(P.top[i] + P.size + 2) + 'px';
+        hand.style.left = Math.round(P.x[i]) + 'px'; hand.style.top = Math.round(o.above ? P.top[i] - 54 : P.top[i] + P.size + 2) + 'px';
       }
     },
     light(x, t) {
@@ -3790,7 +3822,7 @@ SCREENS.jelly = box => gameScreen(box, GAMES.find(g => g.id === 'jb'), kit => {
     else if (S.ph === 'slide') { if (S.t >= JB_SLIDE) S.ph = 'ask'; }
     else if (S.ph === 'open' && S.t > (kit.more() ? 1.5 : 1.1) && kit.settled()) {
       if (kit.more()) next();
-      else { S.ph = 'bye'; S.t = 0; P.clear(); for (const f of S.friends) f.wait = false; kit.say('bye'); FX.play('giggle'); }
+      else { S.ph = 'bye'; S.t = 0; kit.save(); P.clear(); for (const f of S.friends) f.wait = false; kit.say('bye'); FX.play('giggle'); }
     } else if (S.ph === 'bye' && S.t > JB_BYE) { S.ph = 'end'; S.layer = null; kit.finish(); }
     if (S.layer) P.view(dt, kit.rm ? 0 : -S.layer.y * (D.wall + 12), kit.rm ? 1 - S.layer.y : 1);
   }
@@ -4054,7 +4086,7 @@ SCREENS.shuttle = box => gameScreen(box, GAMES.find(g => g.id === 'ss'), kit => 
     else if (S.ph === 'slide') { if (S.t >= SS_SLIDE) S.ph = 'ask'; }
     else if (S.ph === 'open' && S.t > 1.1 && kit.settled()) {
       P.clear();
-      if (kit.more()) fly(); else { S.ph = 'bye'; S.t = 0; kit.say('bye'); FX.play('boss'); S.out = []; S.row = S.tail.splice(0).map(r => Object.assign(r, { x0: r.x, y0: r.y })); }
+      if (kit.more()) fly(); else { S.ph = 'bye'; S.t = 0; kit.save(); kit.say('bye'); FX.play('boss'); S.out = []; S.row = S.tail.splice(0).map(r => Object.assign(r, { x0: r.x, y0: r.y })); }
     } else if (S.ph === 'bye' && S.t > SS_BYE) { S.ph = 'end'; kit.finish(); }
     const y = S.ph === 'slide' ? Math.max(0, 1 - S.t / SS_SLIDE) : 0;
     S.dy = kit.rm ? 0 : -y * (D.p + D.y0 + 12);
@@ -4298,7 +4330,7 @@ SCREENS.moon = box => gameScreen(box, GAMES.find(g => g.id === 'mb'), kit => {
     else if (S.ph === 'slide') { if (S.t >= MB_SLIDE) S.ph = 'ask'; }
     else if (S.ph === 'open' && S.t > 1.1 && kit.settled()) {
       P.clear();
-      if (kit.more()) play(); else { S.ph = 'bye'; S.t = 0; kit.say('bye'); FX.play('boss'); }
+      if (kit.more()) play(); else { S.ph = 'bye'; S.t = 0; kit.save(); kit.say('bye'); FX.play('boss'); }
     } else if (S.ph === 'bye') {
       if (S.t > 1.3 && !S.heap) { S.heap = S.tower.map((f, i) => { const [x, y] = stand(i); return { f, x, y, vx: ((i % 2 ? 1 : -1) * (0.25 + 0.09 * i)) * D.W, vy: -D.H * 0.3, a: 0 }; }); FX.play('party'); achoo(12, false, 'giggle'); }
       if (S.t > MB_BYE) { S.ph = 'end'; kit.finish(); }
@@ -4365,6 +4397,683 @@ SCREENS.moon = box => gameScreen(box, GAMES.find(g => g.id === 'mb'), kit => {
   
   return { layout, step, draw, key, autoPick: i => opened(i) };
 });
+/* === 44-dress.js === */
+/* ---------- Kids: the Dress-up game (the owner's 41 pictures; kids/art/README.md) ----------
+   A party is coming. The child hears a Hebrew word and gives the girl that thing: she puts it on at once. After eight things
+   she dances on her stage. Two screens:
+     go('closet')  the closet, from the Star Map's own button: the girl, and everything she has, to put on and take off freely.
+                   Each tap says the Hebrew word and shows it. "Party" starts a round
+     go('dress')   a round: gameScreen (40-games.js) with this file's words, pictures and toy
+   It needs no planet and no met word (g.free): its words are its own (KW.dress, from kid-words.json), so nothing here meets or
+   grades a kid word. What a round writes is only g.dr = [rounds, best stars], like the other games. What is in the closet
+   follows from the rounds: DR_FIRST at the start, and with each round played the things of that round's party (DR_PARTY, in
+   turn). So nothing new is saved, and nothing is ever taken away.
+   What she wears (DR.look) is kept on this device for each player (api.prefs().look, drKeep): who comes back finds her as she was. A party that
+   is left before its end gives her back the look from before it. She is never undressed: a new dress takes the place of the old one.
+   A thing goes on her with a tap, or pulled onto her with the finger.
+
+   The pictures: one file, kids/dress.webp, asked for when the closet opens (drLoad) and let go at unmount (drFree); its table
+   is KW.art: {v, px, t: {name: [x, y, w, h, X, Y]}}. The girls' layers know their own place (X, Y). Units: her hip is 0, up is +,
+   her shoes stand near -1.05, the top of her hair is about 1.4. White clothes take any colour (drPiece multiplies them). */
+
+const DR_COL = { pink: '#ff8fc4', red: '#f0474d', blue: '#5b9df5', yellow: '#ffd93b', green: '#5fcf74', purple: '#a678f0', orange: '#ff9a3c', white: '', black: '#3b3945' };
+/* a thing: [its word (KW.dress), its place on her ('': it does something and is put away), the row it is asked in ('do': a tool, seen at work)] */
+const DR_THINGS = {
+  gown: ['dress', 'dress', 'dress'], tutu: ['dress', 'dress', 'dress'], bowdress: ['dress', 'dress', 'dress'], mermaid: ['dress', 'dress', 'dress'], cape: ['dress', 'dress', 'dress'],
+  rainbow: ['rainbow', 'dress', 'dress'], overalls: ['overalls', 'dress', 'dress'], pajamas: ['pajamas', 'dress', 'dress'],
+  ballet: ['shoes', 'shoes', 'shoes'], glitter: ['shoes', 'shoes', 'shoes'], sneakers: ['sneakers', 'shoes', 'shoes'], boots: ['boots', 'shoes', 'shoes'], slippers: ['slippers', 'shoes', 'shoes'], skates: ['skates', 'shoes', 'shoes'],
+  crown: ['crown', 'head', 'head'], tiara: ['crown', 'head', 'head'], flowers: ['flowers', 'head', 'head'], ears: ['ears', 'head', 'head'], bow: ['ribbon', 'head', 'head'], partyhat: ['hat', 'head', 'head'],
+  heartglasses: ['glasses', 'face', 'more'], starglasses: ['glasses', 'face', 'more'], roundglasses: ['glasses', 'face', 'more'], mask: ['mask', 'face', 'more'],
+  necklace: ['necklace', 'neck', 'more'], bag: ['bag', 'bag', 'more'], wand: ['wand', 'wand', 'more'], wings: ['wings', 'wings', 'more'],
+  clipbow: ['ribbon', 'clip', 'clip'], clipflower: ['flower', 'clip', 'clip'], clipstar: ['star', 'clip', 'clip'], clipbutterfly: ['butterfly', 'clip', 'clip'],
+  ringheart: ['heart', 'ring', 'ring'], ringstar: ['star', 'ring', 'ring'], ringflower: ['flower', 'ring', 'ring'], ringblue: ['ring', 'ring', 'more'],
+  comb: ['comb', '', 'do'], brush: ['brush', '', 'do'], dryer: ['dryer', '', 'do'], polish: ['polish', 'nails', 'do'], polishrainbow: ['polish', 'nails', 'do'],
+};
+for (const c of Object.keys(DR_COL)) DR_THINGS['c:' + c] = [c, 'tint', 'tint'];
+/* never beside each other in a question: one word fits both, or the two look alike */
+const DR_NOT = new Set([['dress', 'rainbow'], ['shoes', 'sneakers'], ['shoes', 'slippers'], ['sneakers', 'slippers'], ['star', 'wand'], ['heart', 'necklace'], ['red', 'pink'], ['red', 'orange'],
+  ['orange', 'yellow'], ['blue', 'purple'], ['pink', 'purple'], ['black', 'blue'], ['black', 'purple']].map(p => pairKey(p[0], p[1])));
+/* the parties, in turn; each is eight things, the first ones first. After the eighth party every round is a surprise (drSurprise) */
+const DR_PARTY = [
+  ['Princess Ball', ['comb', 'gown', 'c:pink', 'glitter', 'crown', 'necklace', 'ringheart', 'wand']],
+  ['Birthday Party', ['brush', 'bowdress', 'c:yellow', 'ballet', 'partyhat', 'clipflower', 'heartglasses', 'bag']],
+  ['Pajama Party', ['dryer', 'pajamas', 'c:blue', 'slippers', 'ears', 'clipstar', 'polish', 'roundglasses']],
+  ['Butterfly Party', ['brush', 'tutu', 'c:purple', 'ballet', 'wings', 'flowers', 'clipbutterfly', 'wand']],
+  ['Skate Party', ['comb', 'rainbow', 'c:black', 'skates', 'bow', 'polishrainbow', 'starglasses', 'ringflower']],
+  ['Hero Party', ['dryer', 'cape', 'c:red', 'boots', 'mask', 'ringstar', 'clipbow', 'bag']],
+  ['Garden Party', ['comb', 'overalls', 'c:green', 'sneakers', 'flowers', 'clipbutterfly', 'roundglasses', 'bag']],
+  ['Sea Party', ['brush', 'mermaid', 'c:orange', 'polish', 'tiara', 'clipstar', 'necklace', 'ringblue']],
+];
+const DR_FIRST = ['pajamas', 'bowdress', 'ballet', 'boots', 'bow', 'clipflower', 'roundglasses', 'bag', 'comb'];
+const DR_WHITE = '#d6ceff';                            // how a white dress looks on its white tile
+const DR_TABS = [['clothes', '\ud83d\udc57', ['dress']], ['colors', '\ud83c\udfa8', ['tint']], ['shoes', '\ud83d\udc5f', ['shoes']], ['hats', '\ud83d\udc52', ['head', 'clip']], ['more', '\ud83d\udc5c', ['face', 'neck', 'bag', 'wand', 'wings', 'ring', '', 'nails']]];
+const DR_GIRLS = [['maya', 'Maya'], ['noa', 'Noa'], ['lia', 'Lia']];
+const DR_LATE = 25000, DR_FLY = 0.55, DR_SHOW = 4.4, DR_DO = 1.5, DR_KEEP = 6, DR_NEWS = 9;
+
+const DR = { art: null, p: null, im: null, mid: -1, look: null, back: null, party: null, said: false, seen: null, tab: 0 };        // seen: what the closet held when it was last open
+const drWords = () => DR.words || (DR.words = new Map(KW.dress.map(w => [w.id, w])));
+/* the word of a thing, as a kid word looks: {id, he, tr, en} */
+const drWord = id => { const t = DR_THINGS[id]; return (t && drWords().get(t[0])) || null; };
+const drRounds = () => ST.game('dr')[0];
+const drLook = () => ({ girl: 0, dress: 'pajamas', tint: '#bfe0ff', shoes: 'ballet', head: '', face: '', neck: '', wand: '', bag: '', wings: '', clip: '', ring: '', nails: '' });
+/* her look on this device: the girl and what she wears, by their names. When it is read, only what lies in the closet counts */
+const DR_PARTS = ['dress', 'shoes', 'head', 'face', 'neck', 'wand', 'bag', 'wings', 'clip', 'ring', 'nails'];
+function drKeep() {
+  const L = DR.look, o = { girl: DR_GIRLS[L.girl][0], tint: Object.keys(DR_COL).find(c => DR_COL[c] === L.tint) || '' };
+  for (const p of DR_PARTS) o[p] = L[p];
+  try { API.setPrefs({ look: JSON.stringify(o) }); } catch (e) { /* the app's setPrefs never throws */ }
+}
+function drKept() {
+  const L = drLook(), has = drHas(drRounds()), mine = (id, p) => typeof id === 'string' && has.has(id) && DR_THINGS[id][1] === p;
+  let o = null;
+  try { o = JSON.parse(API.prefs().look || 'null'); } catch (e) { /* a broken text: as on the first day */ }
+  if (!o || typeof o !== 'object') return L;
+  L.girl = Math.max(0, DR_GIRLS.findIndex(g => g[0] === o.girl));
+  if (mine('c:' + o.tint, 'tint')) L.tint = DR_COL[o.tint];
+  for (const p of DR_PARTS) if (mine(o[p], p)) L[p] = o[p];
+  return L;
+}
+/* what is in the closet after n rounds */
+function drHas(n) {
+  const s = new Set(DR_FIRST);
+  for (const c of Object.keys(DR_COL)) s.add('c:' + c);
+  for (let i = 0; i < Math.min(n, DR_PARTY.length); i++) for (const id of DR_PARTY[i][1]) s.add(id);
+  return s;
+}
+/* put a thing on (a second time: take it off, where that leaves her dressed). true when she wears it now */
+function drWear(L, id, toggle) {
+  const p = DR_THINGS[id][1];
+  if (p === 'tint') { L.tint = DR_COL[id.slice(2)]; return true; }
+  if (!p) return true;                                 // comb, brush, dryer: they do something and are put away
+  if (toggle && L[p] === id && p !== 'dress') { L[p] = ''; return false; }
+  L[p] = id;
+  return true;
+}
+const drWears = (L, id) => { const p = DR_THINGS[id][1]; return p === 'tint' ? L.tint === DR_COL[id.slice(2)] : !!p && L[p] === id; };
+
+/* ---- the words of a round (gameScreen's hooks) ---- */
+const drMay = (a, b) => { const x = DR_THINGS[a][0], y = DR_THINGS[b][0]; return x !== y && !DR_NOT.has(pairKey(x, y)); };
+function drOptions(id) {                                // the thing and one or two others of its row, each with another word
+  const row = Object.keys(DR_THINGS).filter(o => DR_THINGS[o][2] === DR_THINGS[id][2] && drMay(id, o));
+  const out = [id];
+  for (const o of shuffle(row)) { if (out.length > (drRounds() ? 2 : 1)) break; if (out.every(q => drMay(q, o))) out.push(o); }
+  return shuffle(out);
+}
+function drSurprise() {                                 // a party made up on the spot: no word and no place on her twice
+  const out = [], word = o => DR_THINGS[o][0], at = o => DR_THINGS[o][1];
+  for (const row of ['do', 'dress', 'tint', 'shoes', 'head', Math.random() < 0.5 ? 'clip' : 'ring', 'more', 'more']) {
+    out.push(shuffle(Object.keys(DR_THINGS)).find(o => DR_THINGS[o][2] === row && out.every(q => word(q) !== word(o) && (!at(o) || at(q) !== at(o)))));
+  }
+  return ['Surprise Party', out];
+}
+function drDeck() {                                     // the next party; from here on she is ready for it
+  const n = drRounds();
+  DR.party = n < DR_PARTY.length ? DR_PARTY[n] : drSurprise();
+  if (!DR.seen) DR.seen = drHas(n);
+  const L = drLook(), q = DR.party[1].includes('pajamas') ? ['overalls', '#cfe8ff'] : ['pajamas', '#bfe0ff'];
+  DR.back = DR.look;                                    // hers again, if this party is left before its end
+  L.girl = DR.look ? DR.look.girl : 0; L.dress = q[0]; L.tint = q[1]; L.shoes = DR.party[1].includes('slippers') ? 'ballet' : 'slippers';
+  DR.look = L;
+  return DR.party[1].slice();
+}
+
+/* the captain's own lines of this game, as a word looks: they are shown while he says them */
+const DR_LINES = { wear: ['MA lov-SHIM?', 'What do we wear?'], beautiful: ['EI-ze YO-fi!', 'How beautiful!'] };
+const drLine = id => ({ id, he: voiceLine(id), tr: DR_LINES[id][0], en: DR_LINES[id][1] });
+
+GAMES.push({
+  id: 'dr', name: 'Dress-up', screen: 'dress', count: 'things', stickers: ['\ud83d\udc57', '\ud83c\udf80', '\ud83d\udc5b', '\ud83d\udc52'],
+  free: true, home: 'closet', homeName: 'Closet', end: 'beautiful', get endWord() { return drLine('beautiful'); },
+  deck: () => drDeck(), options: id => drOptions(id), word: id => drWord(id), tile: (id, box) => drTile(id, box, drWord(id).en), retile: (e, id, box) => drRetile(e, id, box),
+  icon(x, s) { x.fillStyle = KC.floor; roundRectAt(x, 0, 0, s, s, s * 0.14); x.fill(); drDressIcon(x, s / 2, s * 0.12, s * 0.76); },
+});
+
+/* ---- the pictures ---- */
+function drFree() {
+  if (DR.art) for (const c of DR.art.tints.values()) freeCanvas(c);
+  drDrop();
+  DR.art = null; DR.mid = -1; DR.look = null; DR.back = null; DR.party = null; DR.said = false; DR.seen = null; DR.tab = 0;
+}
+const drCanvas = (w, h) => { const c = el('canvas'); c.width = w; c.height = h; return c; };
+function drDrop() {                                     // stop asking for the picture
+  const im = DR.im;
+  DR.im = null; DR.p = null;
+  if (im) { im.onload = im.onerror = null; im.src = ''; }
+}
+function drLoad() {                                     // the one picture: true when it is here, false when it did not come
+  if (DR.mid !== MID) { drFree(); DR.mid = MID; DR.look = drKept(); }
+  if (DR.art) return Promise.resolve(true);
+  if (DR.p) return DR.p;
+  const mid = MID, im = DR.im = new Image();
+  return DR.p = new Promise(ok => {
+    const end = good => {
+      if (mid !== MID) { ok(false); return; }
+      if (DR.im === im) { DR.im = null; DR.p = null; }
+      if (good && !DR.art) DR.art = { img: im, t: KW.art.t, px: KW.art.px, tints: new Map() };
+      ok(!!DR.art);
+    };
+    im.onload = () => { if (im.decode) im.decode().then(() => end(true), () => end(im.naturalWidth > 0)); else end(true); };
+    im.onerror = () => end(false);
+    im.src = 'kids/dress.webp?v=' + KW.art.v;
+  });
+}
+/* while the picture comes, and when it does not: a card; then the screen that was asked for. On a slow line the picture goes on coming
+   behind the card, and the screen opens when it is here. "Again" asks anew, unless the picture has begun to come: then it waits once more */
+function drWait(box, then) {
+  const back = UI.btn('\u2b05 Map', () => go('map'), { cls: 'kd-tomap' }), gen = GEN;
+  const body = el('div', { class: 'kd-body kd-dr-wait' });
+  let n = 0, late = 0;
+  const here = me => me === n && gen === GEN && !!ROOT;
+  const sorry = () => {
+    if (body.querySelector('.kd-gm-few')) return;
+    body.textContent = '';
+    body.append(UI.card([UI.captain(72), el('p', { class: 'kd-gm-t' }, 'The closet did not open.'), UI.btn('\u21bb Again', again, { main: true, cls: 'kd-next' })], 'kd-gm-few'));
+  };
+  const wait = () => { body.textContent = ''; body.append(UI.captain(72), el('p', { class: 'kd-gm-t' }, 'Opening the closet\u2026')); };
+  const again = () => {
+    if (late < 2 && DR.im && DR.im.naturalWidth > 0) { ask(); return; }
+    n++; late = 0; drDrop(); wait(); after(ask, 100);       // a moment later: at once, the browser would join the new try to the old one
+  };
+  const ask = () => {
+    const me = ++n;
+    wait();
+    const end = good => { if (!here(me)) return; if (good) { n++; then(); } else sorry(); };
+    drLoad().then(end, () => end(false));
+    after(() => { if (here(me) && !body.querySelector('.kd-gm-few')) { late++; sorry(); } }, DR_LATE);
+  };
+  box.append(UI.top(back, el('h2', { class: 'kd-pl-title' }, 'Dress-up'), null), body);
+  ask();
+  return null;
+}
+
+/* a white tile with the thing and its English word in the strip under it, as UI.tile's */
+function drTile(id, box, text) {
+  const cv = el('canvas', { class: 'kd-pic', 'aria-hidden': 'true' });
+  drTilePic(cv, id, box, picStrip(box).h);
+  return [cv, UI.word(text, picStrip(box).fs)];
+}
+function drRetile(e, id, box) {
+  drTilePic(e.querySelector('canvas'), id, box, picStrip(box).h);
+  e.querySelector('.kd-pw').style.fontSize = picStrip(box).fs + 'px';
+  e.style.width = box + 'px'; e.style.height = box + 'px';
+}
+function drTilePic(cv, id, box, strip) {
+  drawPic(cv, '', box, 'tile', 0);
+  const x = cv.getContext('2d');
+  if (!x || !DR.art) return;
+  const k = cv.width / box, h = box - strip - 6, w = box - 12;
+  x.setTransform(k, 0, 0, k, 0, 0); x.imageSmoothingQuality = 'high';
+  if (id.startsWith('c:')) { drPot(x, box / 2, 6 + h / 2, Math.min(w, h), DR_COL[id.slice(2)] || '#ffffff'); return; }
+  const r = DR.art.t[id], s = Math.min(w / r[2], h / r[3]), white = DR_THINGS[id][1] === 'dress' && id !== 'rainbow';
+  if (white) { x.shadowColor = 'rgba(20,18,58,0.55)'; x.shadowBlur = 5 * k; }                                      // a white dress on the white tile
+  drPut(x, DR.art, id, box / 2 - r[2] * s / 2, -(5 + (h - r[3] * s) / 2), r[2] * s, r[3] * s, white ? DR_WHITE : '');
+  const own = id + DR_WHITE;                              // the tile has its picture now
+  if (DR.art.tints.has(own)) { freeCanvas(DR.art.tints.get(own)); DR.art.tints.delete(own); }
+  x.shadowBlur = 0; x.shadowColor = 'transparent';
+}
+function drPot(x, cx, cy, s, col) {                      // a pot of paint that runs over
+  const w = s * 0.66, t = cy - s * 0.30, b = cy + s * 0.44;
+  x.save(); x.lineJoin = 'round';
+  x.fillStyle = '#cfd3e6'; x.strokeStyle = OUTLINE; x.lineWidth = Math.max(1.5, s * 0.025);
+  x.beginPath(); x.moveTo(cx - w / 2, t); x.lineTo(cx - w * 0.44, b); x.quadraticCurveTo(cx, b + s * 0.09, cx + w * 0.44, b); x.lineTo(cx + w / 2, t); x.closePath(); x.fill(); x.stroke();
+  x.fillStyle = col;
+  x.beginPath(); x.ellipse(cx, t, w / 2, s * 0.11, 0, 0, 2 * Math.PI); x.fill(); x.stroke();
+  x.beginPath(); x.moveTo(cx - w * 0.47, t + s * 0.03); x.quadraticCurveTo(cx, t + s * 0.19, cx + w * 0.47, t + s * 0.03);
+  for (const [px, py] of [[0.44, 0.30], [0.27, 0.22], [0.12, 0.52], [-0.05, 0.30], [-0.22, 0.42], [-0.38, 0.20], [-0.47, 0.16]]) x.quadraticCurveTo(cx + w * (px + 0.07), t + s * (py + 0.04), cx + w * px, t + s * py);
+  x.closePath(); x.fill(); x.stroke();
+  x.restore();
+}
+function drDressIcon(x, cx, top, h) {                    // a little dress, drawn (the button before the picture is there)
+  x.save(); x.fillStyle = KC.pink; x.beginPath(); x.moveTo(cx - h * 0.16, top); x.lineTo(cx - h * 0.08, top + h * 0.10); x.lineTo(cx + h * 0.08, top + h * 0.10); x.lineTo(cx + h * 0.16, top);
+  x.lineTo(cx + h * 0.15, top + h * 0.40); x.lineTo(cx + h * 0.42, top + h); x.lineTo(cx - h * 0.42, top + h); x.lineTo(cx - h * 0.15, top + h * 0.40); x.closePath(); x.fill();
+  x.fillStyle = KC.yellow; x.fillRect(cx - h * 0.155, top + h * 0.37, h * 0.31, h * 0.07); x.restore();
+}
+
+/* ---- the girl ---- */
+const DR_HEAD = 0.955, DR_ARM = [0.142, 0.425], DR_HAND = 0.535;
+/* clothes: the arms' angle, their length, top, hem, width against height, the middle's shift, 1 = with sleeves: her shoulders stay inside */
+const DR_CLOTHES = {
+  gown: [0.60, 1, 0.480, -0.95, 1.10, 0, 0], tutu: [0.66, 1, 0.480, -0.486, 0.90, 0, 0], bowdress: [0.64, 1, 0.480, -0.70, 0.84, 0, 0], mermaid: [0.60, 1, 0.480, -0.95, 1.05, 0, 0],
+  cape: [0.62, 1, 0.500, -0.66, 0.94, 0.012, 1], rainbow: [0.62, 1, 0.480, -0.80, 0.84, 0, 0], overalls: [0.60, 1, 0.505, -0.89, 0.92, 0, 1], pajamas: [0.16, 1.17, 0.510, -0.91, 0.92, 0, 1],
+};
+/* shoes: the pair's width, its bottom, 1 = her foot stands in them (the shoe's front stays over it) */
+const DR_SHOES = { ballet: [0.345, -1.055, 1], glitter: [0.345, -1.055, 1], sneakers: [0.345, -1.035, 0], boots: [0.36, -1.03, 0], slippers: [0.38, -1.03, 0], skates: [0.40, -1.09, 0] };
+/* on her head: width, the middle's x, bottom, turn, how much of it shows (the ends of the ears' band go into her hair), how much lower on each girl;
+   Noa's hair is higher and wider */
+const DR_HEADS = { crown: [0.50, 0, 0.23, 0, 1], tiara: [0.46, 0, 0.225, 0, 1], flowers: [0.70, 0, 0.17, 0, 1], ears: [1.10, 0, -0.30, 0, 0.5, [0.075, 0.12, 0.06]], bow: [0.40, 0.05, 0.21, 0.06, 1], partyhat: [0.33, 0.03, 0.26, 0.10, 1] };
+const DR_UP = [0, 0.10, 0], DR_WIDE = [1, 1.12, 1];
+const drTop = (girl, id) => { const f = DR_HEADS[id]; return DR_HEAD + f[2] + DR_UP[girl] - (f[5] ? f[5][girl] : 0); };       // where its bottom is
+const DR_NAILS = { polish: ['#ff2f86'], polishrainbow: ['#f0474d', '#ffc928', '#35b85a', '#3f86f2', '#9b5cf0'] }, DR_TIPS = [[-0.024, -0.562], [-0.002, -0.574], [0.021, -0.574], [0.042, -0.560], [0.064, -0.522]];
+const DR_FACES = { heartglasses: [0.52, -0.02], starglasses: [0.54, -0.015], roundglasses: [0.52, -0.02], mask: [0.56, 0] };
+
+function drPiece(A, n, tint) {                          // a piece of the picture: [image, x, y, w, h]; a white one in a colour (the rainbow dress: only its white top)
+  const r = A.t[n];
+  if (!tint) return [A.img, r[0], r[1], r[2], r[3]];
+  const k = n + tint;
+  let c = A.tints.get(k);
+  if (c) { A.tints.delete(k); A.tints.set(k, c); } else {           // the last DR_KEEP stay, the oldest goes
+    c = drCanvas(r[2], r[3]);
+    A.tints.set(k, c);
+    if (A.tints.size > DR_KEEP) { const old = A.tints.keys().next().value; freeCanvas(A.tints.get(old)); A.tints.delete(old); }
+    const g = c.getContext('2d');
+    if (!g) return [A.img, r[0], r[1], r[2], r[3]];
+    g.drawImage(A.img, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]);
+    g.globalCompositeOperation = 'multiply'; g.fillStyle = tint; g.fillRect(0, 0, r[2], n === 'rainbow' ? Math.round(r[3] * 0.246) : r[3]);
+    g.globalCompositeOperation = 'destination-in'; g.drawImage(A.img, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]);
+  }
+  return [c, 0, 0, r[2], r[3]];
+}
+function drNails(x, id) {                                // polish on her finger tips, in the arm's own place
+  const c = DR_NAILS[id];
+  if (c) DR_TIPS.forEach(([X, Y], i) => { x.fillStyle = c[i % c.length]; x.beginPath(); x.ellipse(X, -Y, 0.0105, 0.0145, (0.02 - X) * 6, 0, 2 * Math.PI); x.fill(); });
+}
+function drPut(x, A, n, X, Y, w, h, tint) { const p = drPiece(A, n, tint); x.drawImage(p[0], p[1], p[2], p[3], p[4], X, -Y, w, h); }        // its left top at (X, Y), up is +
+function drOwn(x, A, n) { const r = A.t[n], k = 1 / A.px; drPut(x, A, n, r[4], r[5], r[2] * k, r[3] * k, ''); }              // a layer of a girl knows its place
+
+/* x: the canvas; her hip at (cx, hy), one unit = U px. o: {t: seconds, mood: open | blink | happy | wow, sway: her head's turn, arm: more angle for the arms, still: 1 = no breath} */
+function drGirl(x, A, L, cx, hy, U, o) {
+  const G = DR_GIRLS[L.girl][0], t = o.still ? 0 : o.t || 0, C = DR_CLOTHES[L.dress], breathe = Math.sin(t * 2) * 0.004;
+  const arm = C[0] + (o.arm || 0) + Math.sin(t * 1.7) * 0.02, P = C[6] ? [DR_ARM[0] - 0.022, DR_ARM[1] - 0.035] : DR_ARM;
+  x.save(); x.translate(cx, hy); x.scale(U, U); x.imageSmoothingQuality = 'high';
+  const hand = s => [s * (P[0] + Math.sin(arm) * DR_HAND * C[1]), P[1] - Math.cos(arm) * DR_HAND * C[1]];
+  const arms = s => { x.save(); x.translate(s * P[0], -P[1]); x.scale(s, 1); x.rotate(-arm); x.scale(1, C[1]); drOwn(x, A, G + '_arm'); drNails(x, L.nails); x.restore(); };
+  if (L.wings) { const r = A.t.wings, w = 1.22 * (0.95 - 0.05 * Math.sin(t * 3)), h = 1.22 * r[3] / r[2]; drPut(x, A, 'wings', -w / 2, 0.86, w, h, ''); }
+  if (A.t[G + '_back']) drOwn(x, A, G + '_back');
+  arms(1); arms(-1);
+  const S = DR_SHOES[L.shoes], r = S && A.t[L.shoes], sh = S ? S[0] * r[3] / r[2] : 0, trousers = L.dress === 'overalls' || L.dress === 'pajamas', front = trousers && L.shoes === 'slippers';   // the rabbits' ears stand before the trousers
+  const shoes = () => {
+    x.save();
+    if (trousers && !front) { x.beginPath(); x.rect(-1, -C[3] - 0.05, 2, 1); x.clip(); }                             // no boot beside a trouser leg
+    drPut(x, A, L.shoes, -S[0] / 2, S[1] + sh, S[0], sh, ''); x.restore();
+  };
+  const body = () => {
+    if (C[6]) { x.beginPath(); x.rect(-0.085, -1.6, 0.17, 1.3); x.rect(-1, -0.30, 2, 2); x.clip(); }
+    drOwn(x, A, G + '_body');
+  };
+  x.save();
+  if (S && S[2]) {                                       // flat shoes: the shoe, her foot in it, the shoe's front stays free
+    const top = -(S[1] + sh);
+    shoes(); x.beginPath(); x.rect(-1, -1.6, 2, 1.6 + top);
+    for (const d of [-1, 1]) { const m = d * S[0] * 0.262; x.moveTo(m - 0.055, top - 0.01); x.lineTo(m + 0.055, top - 0.01); x.lineTo(m + 0.050, top + sh * 0.40); x.quadraticCurveTo(m, top + sh * 0.66, m - 0.050, top + sh * 0.40); x.closePath(); }
+    x.clip(); body();
+  } else body();
+  x.restore();
+  if (S && !S[2] && !front) shoes();
+  const d = A.t[L.dress], H = C[2] - C[3], W = H * d[2] / d[3] * C[4];
+  drPut(x, A, L.dress, -W / 2 + C[5], C[2] + breathe, W, H + breathe, L.tint);
+  if (front) shoes();
+  if (L.neck) { const n = A.t.necklace, w = 0.27; drPut(x, A, 'necklace', -w / 2, 0.478, w, w * n[3] / n[2], ''); }
+  // her head and all that sits on it
+  x.save(); x.translate(0, -0.60); x.rotate(o.sway || 0); x.translate(0, 0.60 - breathe);
+  if (A.t[G + '_tails']) drOwn(x, A, G + '_tails');
+  drOwn(x, A, G + '_head');
+  if (o.mood && o.mood !== 'open') drOwn(x, A, G + '_' + o.mood);
+  if (L.face) { const f = DR_FACES[L.face], q = A.t[L.face], h = f[0] * q[3] / q[2]; drPut(x, A, L.face, -f[0] / 2, DR_HEAD + f[1] + h / 2, f[0], h, ''); }
+  if (L.head) {
+    const f = DR_HEADS[L.head], q = A.t[L.head], w = f[0] * DR_WIDE[L.girl], h = w * q[3] / q[2], n = Math.round(q[3] * f[4]), rows = (a, b) => x.drawImage(A.img, q[0], q[1] + a, q[2], b, -w / 2, h * (a / q[3] - 1), w, h * b / q[3]);
+    x.save(); x.translate(f[1], -drTop(L.girl, L.head)); x.rotate(f[3]); rows(0, n);
+    if (n < q[3]) for (let i = 0; i < 12; i++) { x.globalAlpha = 1 - (i + 1) / 13; rows(n + 2 * i, 2); }               // the band's ends run out softly
+    x.restore();
+  }
+  if (L.clip) { const q = A.t[L.clip], w = 0.20, h = w * q[3] / q[2]; x.save(); x.translate(-0.235, -(DR_HEAD + 0.20)); x.rotate(-0.35); drPut(x, A, L.clip, -w / 2, h / 2, w, h, ''); x.restore(); }       // over the flowers
+  x.restore();
+  // things in her hands, and the hand once more over them
+  const grip = s => { const [hx, hY] = hand(s); x.save(); x.beginPath(); x.arc(hx, -hY, 0.062, 0, 7); x.clip(); arms(s); x.restore(); };
+  if (L.wand) { const [hx, hY] = hand(1), q = A.t.wand, h = 0.62, w = h * q[2] / q[3]; x.save(); x.translate(hx, -hY); x.rotate(0.05); drPut(x, A, 'wand', -w * 0.22, h * 0.80, w, h, ''); x.restore(); grip(1); }
+  if (L.bag) { const [hx, hY] = hand(-1), q = A.t.bag, w = 0.34, h = w * q[3] / q[2]; x.save(); x.translate(hx, -hY); x.rotate(Math.sin(t * 1.7) * 0.03); drPut(x, A, 'bag', -w / 2, 0.02, w, h, ''); x.restore(); grip(-1); }
+  if (L.ring) { const [hx, hY] = hand(-1), q = A.t[L.ring], w = 0.15; drPut(x, A, L.ring, hx - w / 2, hY + w * 0.40, w, w * q[3] / q[2], ''); }
+  x.restore();
+}
+/* where a thing goes on her, in units from her hip: [the middle's x, its y, its width]: it flies there */
+const DR_AT = { tint: [0, -0.2, 0.5], neck: [0, 0.35, 0.27], bag: [-0.45, -0.15, 0.34], wand: [0.45, 0.2, 0.33], wings: [0, 0.35, 1.2], clip: [-0.235, 1.15, 0.2], ring: [-0.45, 0, 0.15] };
+function drAim(A, L, id) {
+  const p = DR_THINGS[id][1], r = A.t[id];
+  if (DR_AT[p]) return DR_AT[p];
+  if (p === 'dress') { const c = DR_CLOTHES[id], h = c[2] - c[3]; return [c[5], (c[2] + c[3]) / 2, h * r[2] / r[3] * c[4]]; }
+  if (p === 'shoes') { const s = DR_SHOES[id]; return [0, s[1] + s[0] * r[3] / r[2] / 2, s[0]]; }
+  if (p === 'head') { const f = DR_HEADS[id], w = f[0] * DR_WIDE[L.girl]; return [f[1], drTop(L.girl, id) + w * r[3] / r[2] / 2, w]; }
+  if (p === 'face') return [0, DR_HEAD + DR_FACES[id][1], DR_FACES[id][0]];
+  return DR_THINGS[id][0] === 'polish' ? [0.50, 0.06, DR_TOOL * r[2] / r[3]] : [0.44, 1.08, DR_TOOL * r[2] / r[3]];        // a tool
+}
+const DR_TOOL = 0.44;                                     // how long a comb is
+const DR_HIGH = 3.02;                                     // from under her stage to the tip of the party hat, in units
+
+/* the room: a wall, a light behind her, her round stage. It stands still, so it has a canvas of its own under the pictures
+   and is drawn when the size changes; drNight lays the lamps of the show over it, on the game's canvas */
+function drRoom(cv, W, H, cx, floor, U) {
+  const k = Math.min(DPR(), 2, Math.sqrt(3e6 / (W * H))), x = cv.getContext('2d');
+  cv.width = Math.round(W * k); cv.height = Math.round(H * k); cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  if (!x) return;
+  x.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  const g = x.createLinearGradient(0, 0, 0, floor);
+  g.addColorStop(0, '#6f5bd6'); g.addColorStop(1, '#c58be8');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.fillStyle = 'rgba(255,255,255,0.05)';
+  for (let i = 0; i < W / 44 + 1; i += 2) x.fillRect(i * 44, 0, 44, floor);
+  x.fillStyle = '#5a3fae'; x.fillRect(0, floor, W, H - floor);
+  drSpot(x, cx, floor, U, 0.42);
+  drStage(x, cx, floor, U);
+}
+function drSpot(x, cx, floor, U, a) {
+  const y = floor - 1.25 * U, r = 1.25 * U, l = x.createRadialGradient(cx, y, r * 0.1, cx, y, r);
+  l.addColorStop(0, 'rgba(255,255,255,' + a + ')'); l.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = l; x.beginPath(); x.arc(cx, y, r, 0, 2 * Math.PI); x.fill();
+}
+function drStage(x, cx, floor, U) {
+  for (const [col, dy] of [['#e9b949', 0.05], ['#ffe9a8', 0.03], ['#fff7fb', 0]]) { x.fillStyle = col; x.beginPath(); x.ellipse(cx, floor + dy * U, 0.80 * U, 0.13 * U, 0, 0, 2 * Math.PI); x.fill(); }
+}
+function drNight(x, W, H, cx, floor, U, t, night) {
+  x.fillStyle = 'rgba(20,12,60,' + (0.62 * night).toFixed(3) + ')'; x.fillRect(0, 0, W, H);
+  for (let i = 0; i < 5; i++) {
+    const a = (i - 2) * 0.30 + Math.sin(t * 1.6 + i * 1.7) * 0.22, sx = W * (0.1 + 0.2 * i), len = H * 1.2;
+    x.fillStyle = RAINBOW[i]; x.globalAlpha = 0.24 * night;
+    x.beginPath(); x.moveTo(sx - 4, 0); x.lineTo(sx + 4, 0); x.lineTo(sx + Math.sin(a) * len + 46, Math.cos(a) * len); x.lineTo(sx + Math.sin(a) * len - 46, Math.cos(a) * len); x.closePath(); x.fill();
+  }
+  x.globalAlpha = night; drSpot(x, cx, floor, U, 0.35); drStage(x, cx, floor, U); x.globalAlpha = 1;
+}
+const drRoomCanvas = stage => { const c = el('canvas', { class: 'kd-dr-room', 'aria-hidden': 'true' }); stage.prepend(c); return c; };
+
+/* her face: she blinks now and then; happy or astonished for a while when something happens */
+function drFace() {
+  const F = { mood: 'open', left: 0, next: 2.5, set(m, s) { F.mood = m; F.left = s; } };
+  F.step = dt => {
+    if (F.left > 0) { if ((F.left -= dt) <= 0) { F.mood = 'open'; F.next = 2 + Math.random() * 3; } return; }
+    if ((F.next -= dt) <= 0) F.set('blink', 0.14);
+  };
+  return F;
+}
+/* a comb, brush, dryer or polish at work, p 0-1; sparks fly from it */
+function drTool(x, A, id, cx, hy, U, p, t) {
+  const r = A.t[id], polish = DR_THINGS[id][0] === 'polish', h = DR_TOOL * U, w = h * r[2] / r[3], at = drAim(A, null, id);
+  const ax = at[0], ay = at[1] - (polish || id === 'dryer' ? 0 : 0.16 * Math.sin(p * 18.8));
+  const a = Math.min(1, p * 6, (1 - p) * 6);
+  x.save(); x.globalAlpha = Math.max(0, a); x.translate(cx + ax * U, hy - ay * U);
+  if (id === 'dryer') { x.strokeStyle = 'rgba(255,255,255,0.85)'; x.lineWidth = Math.max(2, U * 0.018); x.lineCap = 'round'; for (let i = -1; i < 2; i++) { const q = (t * 2.4 + i * 0.3 + 1) % 1; x.beginPath(); x.moveTo(-w * 0.55 - q * U * 0.2, i * h * 0.13 - h * 0.18); x.lineTo(-w * 0.55 - q * U * 0.2 - U * 0.09, i * h * 0.13 - h * 0.18); x.stroke(); } }
+  else x.rotate(polish ? 0.5 + Math.sin(p * 25) * 0.1 : 0.25);
+  drPut(x, A, id, -w / 2, h / 2, w, h, ''); x.restore();
+}
+
+/* ---- the round's toy ---- */
+SCREENS.dress = box => {
+  if (!DR.art || DR.mid !== MID) return drWait(box, () => go('dress'));
+  return gameScreen(box, GAMES.find(g => g.id === 'dr'), kit => {
+    const S = { ph: 'go', t: 0, fly: null, drag: null, home: null, tool: null, wipe: null, conf: [], night: 0, put: [], hop: 0 };
+    const D = { W: 0, H: 0 }, room = drRoomCanvas(kit.stage), F = drFace(), bits = gameBits(kit), A = DR.art, L = DR.look, title = DR.party[0];
+    const P = gamePics(kit, { pick, asking: () => S.ph === 'ask', above: true, finger: (px, py, down, id) => { if (!down) pull(px, py, id); else if (Math.abs(px - D.cx) < D.U * 0.6 && py < D.floor && S.ph === 'ask') { F.set('happy', 0.9); S.hop = 1; FX.play('giggle'); } } });
+
+    function layout(W, H) {
+      D.W = W; D.H = H;
+      const side = H < 340 && W > H * 1.6;                // a phone held sideways: she stands beside the pictures
+      D.p = Math.max(96, Math.floor(side ? Math.min((W * 0.64 - 28) / 3, H - 74, 150) : Math.min((W - 8) / 3 - 8, 230, H * 0.30)));
+      D.w = side ? W * 0.64 : W; D.tx = W - D.w / 2; D.cx = side ? W * 0.18 : W / 2;
+      D.top = side ? Math.max(58, (H - D.p) / 2 + 14) : H - D.p - 8;
+      const bottom = side ? H : D.top;
+      D.U = Math.min((bottom - 12) / DR_HIGH, side ? W * 0.28 : W / 2.2); D.floor = bottom - 0.16 * D.U - 4; D.hy = D.floor - D.U;
+      drRoom(room, W, H, D.cx, D.floor, D.U);
+      if (kit.q && P.btns.length) place();
+    }
+    function place() {
+      const n = kit.q.opts.length, gap = Math.min(22, (D.w - n * D.p) / (n + 1)), x0 = D.tx - (n * D.p + (n - 1) * gap) / 2 + D.p / 2;
+      for (let i = 0; i < n; i++) P.place(i, x0 + i * (D.p + gap), D.top, D.p);
+    }
+    function next() { kit.ask(); S.ph = 'ask'; S.t = 0; drop(); S.home = null; P.fresh(D.p); place(); }
+
+    /* a thing pulled off its tile goes with the finger; let go over her it is given to her, as with a tap. A finger that only
+       slipped, and lets go on the same tile, was a tap, too */
+    const onHer = (px, py) => (D.w < D.W ? px < D.W - D.w + 8 : py < D.top - 6);
+    const tilt = (i, a) => { if (P.btns[i]) P.btns[i].style.opacity = a; };
+    const drop = () => { const g = S.drag; if (g) { tilt(g.i, ''); S.drag = null; } return g; };
+    function pull(px, py, id) {
+      const f = kit.fingers.get(id), i = f ? P.btns.indexOf(f.b) : -1;
+      if (i < 0 || S.ph !== 'ask' || P.btns[i].disabled) return;
+      if (!S.drag || S.drag.i !== i) { drop(); P.hush(); FX.play('pop'); tilt(i, '0.45'); }
+      S.drag = { i, id, px, py, what: kit.q.opts[i] }; S.home = null;
+      if (onHer(px, py)) F.set('wow', 0.25);
+    }
+    ON(kit.stage, 'pointerup', e => {
+      if (!S.drag || S.drag.id !== e.pointerId) return;
+      const g = drop(), [px, py] = P.at(e);
+      if (S.ph !== 'ask' || kit.over) return;
+      if (onHer(px, py)) pick(g.i, [px, py]);
+      else if (Math.abs(px - P.x[g.i]) < D.p / 2 && py > P.top[g.i] && py < P.top[g.i] + D.p) pick(g.i);
+      else S.home = { i: g.i, what: g.what, px, py, p: 0 };                    // it goes back to its tile
+    });
+    ON(kit.stage, 'pointercancel', e => { if (S.drag && S.drag.id === e.pointerId) drop(); });
+
+    function pick(i, from) {
+      if (S.ph !== 'ask') return;
+      const res = kit.pick(i);                            // the voice starts here, inside the tap (F6)
+      if (res === 'right') give(i, from); else if (res === 'wrong') { P.wrong(i); S.hop = 0; F.set('blink', 0.5); } else P.early(i);
+    }
+    function give(i, from) {                              // the thing leaves its tile, or the finger, and flies to her
+      const id = kit.q.opts[i];
+      S.ph = 'fly'; S.t = 0; S.fly = { id, x: from ? from[0] : P.x[i], y: from ? from[1] : P.top[i] + D.p * 0.42 }; drop(); S.home = null;
+      P.right(i); P.hush(); FX.play('place'); F.set('wow', DR_FLY + 0.1);
+    }
+    function on() {                                       // she has it
+      const id = S.fly.id, spot = DR_THINGS[id][1], [ax, ay] = drAim(A, L, id), old = Object.assign({}, L);
+      S.fly = null; S.ph = 'on'; S.t = 0;
+      if (spot === 'tint') S.wipe = { old, p: 0 };
+      drWear(L, id, false);
+      if (DR_THINGS[id][2] === 'do') S.tool = { id, p: 0 };
+      if (!S.put.includes(id)) S.put.push(id);
+      kit.count(1); F.set('happy', 1.8); S.hop = 1; FX.play(spot === 'dress' ? 'up' : 'pop');
+      bits.add(D.cx + ax * D.U, D.hy - ay * D.U, spot === 'dress' ? 26 : 14, D.U * (spot === 'dress' ? 1.7 : 1.1));
+    }
+
+    function step(dt) {
+      S.t += dt; F.step(dt); bits.step(dt);
+      S.hop = Math.max(0, S.hop - dt * 2.2);
+      if (S.home && (S.home.p += dt / 0.25) >= 1) S.home = null;
+      if (S.drag && !kit.fingers.get(S.drag.id)) drop();                        // a mouse let go outside the page
+      if (S.wipe && (S.wipe.p += dt / (kit.rm ? 0.3 : 0.8)) >= 1) S.wipe = null;
+      if (S.tool) {
+        const w = S.tool; w.p += dt / DR_DO;
+        const polish = DR_THINGS[w.id][0] === 'polish';
+        if (Math.floor(w.p * 7) !== w.n) { w.n = Math.floor(w.p * 7); if (w.n < 6) bits.add(D.cx + (polish ? (w.n % 2 ? 0.45 : -0.45) : -0.30 + 0.11 * w.n) * D.U, D.hy - (polish ? 0 : 1.12 + 0.05 * (w.n % 2)) * D.U, 7, D.U * 0.6); }
+        if (w.p >= 1) S.tool = null;
+      }
+      if (S.ph === 'go') { if (S.t > 1.1 && (!kit.talking() || S.t > 2.8)) next(); }
+      else if (S.ph === 'fly') { if (S.t >= DR_FLY) on(); }
+      else if (S.ph === 'on') {
+        if (S.t > (kit.more() ? 1.3 : 1.8) && !S.tool && !S.wipe && kit.settled()) { if (kit.more()) next(); else show(); }
+      } else if (S.ph === 'show') {
+        S.night = Math.min(1, S.night + dt * 2);
+        if (!kit.rm) { if (S.conf.length < 70) S.conf.push({ x: Math.random() * D.W, y: -10, v: D.H * (0.22 + Math.random() * 0.2), a: Math.random() * 6, c: RAINBOW[S.conf.length % 6], s: 5 + Math.random() * 5 }); }
+        if (S.t > DR_SHOW) { S.ph = 'end'; S.t = 0; kit.finish(); }
+      }
+      for (const c of S.conf) { c.y += c.v * dt; c.a += dt * 4; if (c.y > D.H + 10 && S.ph === 'show') c.y = -10; }
+      if (kit.q) P.view(dt, 0, 1);
+    }
+    /* she dances. The party counts from here on: who leaves now keeps the stars, the things and her look */
+    function show() { S.ph = 'show'; S.t = 0; kit.save(); DR.back = null; drKeep(); P.clear(); F.set('happy', DR_SHOW + 6); FX.play('dance'); }
+
+    function draw(x, W, H, t) {
+      const party = S.ph === 'show' || S.ph === 'end', b = party && !kit.rm ? t * 7.2 : 0, hop = kit.rm ? 0 : S.hop * 0.05 * Math.abs(Math.sin(S.hop * 9)) + (party ? 0.05 * Math.abs(Math.sin(b)) : 0);
+      if (S.night > 0) drNight(x, W, H, D.cx, D.floor, D.U, t, S.night);
+      const o = { t, mood: F.mood, sway: party ? Math.sin(b) * 0.05 : 0, arm: party ? 0.25 + 0.30 * Math.sin(b) : 0, still: kit.rm }, hy = D.hy - hop * D.U;
+      const girl = l => {
+        x.save();
+        if (party && !kit.rm) { x.translate(D.cx, D.floor); x.rotate(Math.sin(b) * 0.035); x.translate(-D.cx, -D.floor); }
+        drGirl(x, A, l, D.cx, hy, D.U, o); x.restore();
+      };
+      if (S.wipe) {                                       // the colour runs down the dress
+        const y = hy - (0.55 - 1.65 * S.wipe.p) * D.U;
+        girl(S.wipe.old); x.save(); x.beginPath(); x.moveTo(0, 0); x.lineTo(W, 0); x.lineTo(W, y);
+        for (let i = 8; i >= 0; i--) x.lineTo(D.cx + (i / 4 - 1) * D.U * 0.8, y + (i % 2 ? 0.05 : -0.02) * D.U);
+        x.lineTo(0, y); x.closePath(); x.clip(); girl(L); x.restore();
+      } else girl(L);
+      if (S.tool) drTool(x, A, S.tool.id, D.cx, hy, D.U, Math.min(1, S.tool.p), t);
+      if (S.fly) {
+        const f = S.fly, [ax, ay, aw] = drAim(A, L, f.id), p = Math.min(1, S.t / DR_FLY), e = 1 - (1 - p) * (1 - p), r = A.t[f.id], w1 = aw * D.U, w0 = r ? Math.min(D.p * 0.7, D.p * 0.6 * r[2] / r[3]) : D.p * 0.6, w = w0 + (w1 - w0) * e;
+        const fx = f.x + (D.cx + ax * D.U - f.x) * e, fy = f.y + (hy - ay * D.U - f.y) * e - Math.sin(p * Math.PI) * D.U * 0.25;
+        drThing(x, A, f.id, fx, fy, w, L.tint);
+      }
+      for (const g of [S.drag, S.home]) if (g) {          // under the finger, or on its way back
+        const r = A.t[g.what], w = r ? Math.min(D.p * 0.7, D.p * 0.6 * r[2] / r[3]) : D.p * 0.6, p = g === S.home ? g.p : 0;
+        drThing(x, A, g.what, g.px + (P.x[g.i] - g.px) * p, g.py - D.p * 0.12 + (P.top[g.i] + D.p * 0.42 - g.py + D.p * 0.12) * p, w, DR_WHITE);
+      }
+      bits.draw(x);
+      if (S.ph === 'go') {                                // the party's name
+        const p = kit.rm ? 1 : Math.min(1, S.t * 3), fs = Math.min(34, D.w * 0.088);
+        x.save(); x.globalAlpha = p; x.translate(D.tx, D.top + D.p * 0.45); x.scale(0.7 + 0.3 * p, 0.7 + 0.3 * p);
+        x.fillStyle = KC.panel; roundRectAt(x, -D.w * 0.44, -fs * 1.05, D.w * 0.88, fs * 2.1, fs); x.fill();
+        x.fillStyle = KC.yellow; x.font = '700 ' + fs + 'px Fredoka,"Rubik",system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(title, 0, 2); x.restore();
+      }
+      for (const c of S.conf) { x.save(); x.translate(c.x, c.y); x.rotate(c.a); x.fillStyle = c.c; x.fillRect(-c.s / 2, -c.s / 3, c.s, c.s * 0.66); x.restore(); }
+      if (S.ph === 'ask') P.light(x, t);
+    }
+    
+    return { layout, step, draw, key: k => P.key(k), autoPick: i => { if (S.ph === 'ask') give(i); } };
+  });
+};
+/* a thing by itself, its middle at (cx, cy), w px wide */
+function drThing(x, A, id, cx, cy, w, tint) {
+  if (id.startsWith('c:')) { drPot(x, cx, cy, w, DR_COL[id.slice(2)] || '#ffffff'); return; }
+  const r = A.t[id], h = w * r[3] / r[2];
+  drPut(x, A, id, cx - w / 2, -(cy - h / 2), w, h, DR_THINGS[id][1] === 'dress' ? tint : '');
+}
+/* the things this round brings into the closet: the round is counted right after this (kit.finish) */
+
+/* ---- the closet ---- */
+SCREENS.closet = box => {
+  if (!DR.art || DR.mid !== MID) return drWait(box, () => go('closet'));
+  if (DR.back) { DR.look = DR.back; DR.back = null; }          // a party was left before its end: her look from before it
+  let has = drHas(drRounds());
+  const news = DR.seen ? [...has].filter(id => !DR.seen.has(id)) : [];       // what came since the closet was last open: from a party, or from another device
+  DR.seen = has;
+  const rm = UI.reduced(), A = DR.art, L = DR.look, F = drFace();
+  const cv = el('canvas', { class: 'kd-lv-cv kd-gm-cv', 'aria-hidden': 'true' }), x = cv.getContext('2d');
+  const say = el('div', { class: 'kd-dr-say', 'aria-live': 'polite' });
+  const party = UI.btn('\u25b6 Party', () => go('dress'), { main: true, unlock: true, cls: 'kd-dr-go' });
+  const over = el('div', { class: 'kd-lv-over kd-gm-over' });
+  const stage = el('div', { class: 'kd-stage kd-dr-stage' }, [cv, say, party]), room = drRoomCanvas(stage);
+  const tabs = el('div', { class: 'kd-dr-tabs' }), tray = el('div', { class: 'kd-dr-tray' });
+  const who = UI.btn('', () => { L.girl = (L.girl + 1) % DR_GIRLS.length; girl(); drKeep(); F.set('happy', 1.2); hop = 1; }, { cls: 'kd-dr-who' });
+  const girl = () => {                                  // her face and name: a tap brings the next girl
+    const c = el('canvas', { 'aria-hidden': 'true' }), k = DPR(), r = A.t[DR_GIRLS[L.girl][0] + '_head'], g = c.getContext('2d');
+    c.width = c.height = Math.round(36 * k); c.style.width = c.style.height = '36px';
+    if (g) { const s = c.width / Math.max(r[2], r[3]); g.imageSmoothingQuality = 'high'; g.drawImage(A.img, r[0], r[1], r[2], r[3], (c.width - r[2] * s) / 2, (c.width - r[3] * s) / 2, r[2] * s, r[3] * s); }
+    for (const o of who.querySelectorAll('canvas')) freeCanvas(o);
+    who.textContent = ''; who.append(c, UI.word(DR_GIRLS[L.girl][1], 15)); who.setAttribute('aria-label', DR_GIRLS[L.girl][1] + ', another girl');
+  };
+  box.classList.add('kd-gm-scr', 'kd-dr');
+  const fingers = gameFingers(box);                    // a tap counts, too, while a thumb rests on the glass
+  box.append(UI.top(UI.btn('\u2b05 Map', () => go('map'), { cls: 'kd-tomap' }), el('h2', { class: 'kd-pl-title' }, 'Closet'), who), stage, tabs, tray, over);
+  girl();
+
+  const bits = gameBits({ rm }), gen = GEN;
+  let W = 0, H = 0, U = 0, cx = 0, floor = 0, hop = 0, tool = null, drag = null, t = 0, last = 0, talk = 0;
+
+  function write(w, ms) {                               // what is said, shown for a while
+    const me = ++talk;
+    say.textContent = ''; say.append(UI.he(w.he), ...w.tr.split(' ').map(p => UI.tr(p)), el('span', { class: 'kd-pw' }, w.en)); say.classList.add('on');
+    after(() => { if (me === talk) say.classList.remove('on'); }, ms);
+  }
+  
+  function tell(id) { const w = drWord(id); write(w, 3200); AU.sayWord(w, false); }
+  function use(id, b, pulled) {                         // a tap puts it on or off; pulled onto her it goes on
+    const on = drWear(L, id, !pulled), p = DR_THINGS[id][1], at = drAim(A, L, id);
+    if (on && DR_THINGS[id][2] === 'do') tool = { id, p: 0 };
+    if (on) { bits.add(cx + at[0] * U, floor - U - at[1] * U, 14, U * 1.1); F.set('happy', 1.4); hop = 1; }
+    FX.play('pop'); UI.anim(b, 'pop'); tell(id); marks(); drKeep();
+  }
+  /* a thing pulled out of the tray goes with the finger, and she puts it on when it is let go over her (a slide along the tray scrolls it) */
+  const at = e => { const r = stage.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  ON(box, 'pointermove', e => {
+    const f = fingers.get(e.pointerId), id = f && f.slid && f.b && f.b.getAttribute('data-thing');
+    if (!id || over.classList.contains('on') || (drag && drag.who !== e.pointerId)) return;
+    const [px, py] = at(e);
+    drag = { id, who: e.pointerId, b: f.b, px, py };
+    if (px > 0 && px < W && py > 0 && py < H) F.set('wow', 0.25);
+  });
+  ON(box, 'pointerup', e => {
+    const g = drag;
+    if (!g || g.who !== e.pointerId) return;
+    drag = null;
+    const [px, py] = at(e);
+    if (px > 0 && px < W && py > 0 && py < H && box.contains(g.b)) use(g.id, g.b, true);
+  });
+  ON(box, 'pointercancel', e => { if (drag && drag.who === e.pointerId) drag = null; });
+  const marks = () => {
+    for (const b of tray.children) { const id = b.getAttribute('data-thing'); if (!id) continue; const on = drWears(L, id); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
+  };
+  function fill() {                                     // the things of the open tab: hers first, then the parcel that waits at the party
+    for (const c of tray.querySelectorAll('canvas')) freeCanvas(c);
+    tray.textContent = ''; tray.scrollLeft = 0;
+    const all = Object.keys(DR_THINGS).filter(id => DR_TABS[DR.tab][2].includes(DR_THINGS[id][1])), size = Math.max(96, Math.min(150, Math.round((box.clientHeight || 568) * 0.125)));
+    for (const id of all.filter(i => has.has(i))) {
+      const b = UI.btn(drTile(id, size, drWord(id).en), () => use(id, b), { cls: 'kd-picb kd-dr-t', aria: drWord(id).en, sound: false });
+      b.setAttribute('data-thing', id); tray.append(b);
+    }
+    if (all.some(i => !has.has(i))) tray.append(UI.btn(UI.tile('\ud83c\udf81', size, 'Party'), () => go('dress'), { cls: 'kd-picb kd-dr-more', aria: 'More at the party', unlock: true }));
+    [...tabs.children].forEach((b, i) => { b.classList.toggle('on', i === DR.tab); b.setAttribute('aria-pressed', String(i === DR.tab)); });
+    marks();
+    try { Promise.resolve(API.preload([...new Set(all.filter(i => has.has(i)).map(id => drWord(id).he))])).then(() => {}, () => {}); } catch (e) { /* the app's preload never throws */ }
+  }
+  DR_TABS.forEach((q, i) => tabs.append(UI.btn([el('span', { class: 'kd-ic' }, q[1]), UI.word(picWord('dress', q[0]), 14)], () => { DR.tab = i; fill(); }, { cls: 'kd-over' })));
+  fill();
+
+  function layout() {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    if (!w || !h || (w === W && h === H)) return;
+    W = w; H = h;
+    const k = Math.min(DPR(), 2, Math.sqrt(3e6 / (W * H)));
+    cv.width = Math.round(W * k); cv.height = Math.round(H * k); cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    if (x) x.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+    U = Math.min((H - 10) / DR_HIGH, W / 2.4); floor = H - 0.16 * U - 6;
+    cx = W > 620 ? W / 2 : Math.max(W * 0.34, U * 0.64);       // on a phone she stands left: the word and Party have the right side
+    drRoom(room, W, H, cx, floor, U);
+  }
+  function draw() {
+    if (!x || !W) return;
+    x.clearRect(0, 0, W, H);
+    const hy = floor - U - (rm ? 0 : hop * 0.05 * Math.abs(Math.sin(hop * 9)) * U);
+    drGirl(x, A, L, cx, hy, U, { t, mood: F.mood, still: rm });
+    if (tool) drTool(x, A, tool.id, cx, hy, U, Math.min(1, tool.p), t);
+    if (drag) { const r = A.t[drag.id]; drThing(x, A, drag.id, drag.px, drag.py - 10, r ? Math.min(84, 72 * r[2] / r[3]) : 72, DR_WHITE); }
+    bits.draw(x);
+  }
+  function loop(ts) {
+    RAF = 0;
+    if (gen !== GEN || !ROOT) return;
+    try {
+      RAF = requestAnimationFrame(loop);
+      if (last && ts - last < 30) return;                // 30 pictures a second are enough here
+      const dt = last ? Math.min(0.1, (ts - last) / 1000) : 0;
+      last = ts; t += dt; F.step(dt); bits.step(dt); hop = Math.max(0, hop - dt * 2.2);
+      if (tool && (tool.p += dt / DR_DO) >= 1) tool = null;
+      if (drag && !fingers.get(drag.who)) drag = null;     // a mouse let go outside the page
+      draw();
+    } catch (e) { cancelAnimationFrame(RAF); RAF = 0; fail(e); }
+  }
+  layout(); draw();
+  ON(stage, 'pointerdown', e => { if (e.target === stage || e.target === cv || e.target === room) { F.set('happy', 0.9); hop = 1; FX.play('giggle'); } });
+
+  /* the parcel from the party: what is new in the closet */
+  if (news.length) {
+    const grid = el('div', { class: 'kd-dr-new' }, news.slice(0, DR_NEWS).map(id => { const s = el('div', { class: 'kd-dr-nt', 'data-new': id }, drTile(id, 78, drWord(id).en)); return s; }));
+    if (news.length > DR_NEWS) grid.append(el('p', { class: 'kd-gm-t kd-dr-and' }, 'and ' + (news.length - DR_NEWS) + ' more'));
+    const close = UI.btn('\u25b6 Look', () => { over.classList.remove('on'); for (const c of over.querySelectorAll('canvas')) freeCanvas(c); over.textContent = ''; F.set('wow', 1); }, { main: true, cls: 'kd-next' });
+    over.append(UI.card([el('h2', { class: 'kd-lv-ptitle' }, [el('span', { class: 'kd-ic' }, '\ud83c\udf81'), ' New in your closet']), grid, close], 'kd-dr-parcel')); over.classList.add('on'); gameCalm(over);
+    AU.sayWord(drWords().get('gift'), false);
+  } else if (!DR.said) { AU.sayLine('wear'); write(drLine('wear'), 4200); }              // the first time: "What do we wear?"
+  DR.said = true;
+  RAF = requestAnimationFrame(loop);
+  return {
+    resize: layout, hide() { last = 0; },
+    state() {                                            // the record changed (another device's parties came in): what is new lies in the trays at once
+      const h = drHas(drRounds());
+      if (h.size === has.size) return;
+      const s = [tray.scrollLeft, tray.scrollTop];
+      has = DR.seen = h; fill(); tray.scrollLeft = s[0]; tray.scrollTop = s[1];
+    },
+  };
+};
+/* the Star Map's own button for it (21-map.js) */
+const drMapButton = () => UI.btn([el('span', { class: 'kd-ic' }, '\ud83d\udc57'), UI.word('Dress-up', 20)], () => go('closet'), { cls: 'kd-dr-map' + (drRounds() ? '' : ' kd-new'), unlock: true, aria: 'Dress-up' });
+
+
 /* === 95-mount.js === */
 /* ---------- Kids mount and unmount (notes/kids/SPEC-KIDS.md 8.2, 8.4) ----------
    window.TWKids is the module's only global. mount(root, api, opts): root is the app's open shadow root, api the
@@ -4394,6 +5103,7 @@ function twkUnmount() {
   if (CV) { CV.width = 0; CV.height = 0; }                  // free the canvas backing store
   for (const c of ROOT.querySelectorAll('canvas')) { c.width = 0; c.height = 0; }   // the DOM pictures
   SPR.forEach(c => { c.width = 0; c.height = 0; }); SPR.clear();                     // the sprite cache (2.11)
+  drFree();                                                 // the Dress-up game's picture (44-dress.js)
   LV = null; CV = null; CTX = null; CUR = null; GEN++;
   try { API.on('key', null); API.on('hide', null); API.on('state', null); } catch (e) {}
   ROOT = null; API = null;

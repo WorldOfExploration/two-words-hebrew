@@ -601,7 +601,7 @@ body[data-view="bricks"] .top{margin-bottom:0}
 #kdg .kdg-bar{display:block;height:6px;margin-top:6px;border-radius:3px;background:var(--line);overflow:hidden}
 #kdg .kdg-bar i{display:block;height:100%;background:var(--accent)}
 #kdg .kdg-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-#kdg .kdg-pad button{height:clamp(44px,calc((100dvh - 2*var(--kdg-m) - var(--kdg-fixed))/4),56px);min-height:0;padding:0;line-height:1;font-size:24px;font-weight:700;border-radius:14px}
+#kdg .kdg-pad button{height:clamp(44px,calc((100vh - 2*var(--kdg-m) - var(--kdg-fixed))/4),56px);height:clamp(44px,calc((100dvh - 2*var(--kdg-m) - var(--kdg-fixed))/4),56px);min-height:0;padding:0;line-height:1;font-size:24px;font-weight:700;border-radius:14px}
 #kdg-back,#kdg-forgot{min-height:44px}
 /* a phone lying on its side: two rows of keys, all of them in sight */
 @media (max-height:430px) and (min-width:480px){#kdg{width:min(100%,460px);gap:4px}#kdg .kdg-pad{grid-template-columns:repeat(6,1fr)}}
@@ -2952,7 +2952,7 @@ addEventListener('pagehide',()=>{if(BT.on)btBank();});                          
 /* ---------- Saltgate Harbor: the owner's tower-defense game, run by Hebrew (harbor/README.md) ----------
    The game is a page of its own, dist/harbor/index.html. It is loaded on demand in a frame, so nothing of it can touch the app. It gets one object, HV_API: words to ask, their sound, and where answers go.
    A right answer changes no word; a miss only marks it shaky, as in every game. */
-const HARBOR_V='54950c88',HV={on:false,gen:0,host:null,shell:null,frame:null,visit:null};
+const HARBOR_V='8d6261c1',HV={on:false,gen:0,host:null,shell:null,frame:null,visit:null};
 /* the words it asks: Battle's deck (learned, not blocked, not due today). A learner with few of them gets the due ones too */
 function hvDeck(){const a=btDeck().items.map(x=>({id:x.id}));if(a.length>=8)return a;const has=new Set(a.map(x=>x.id));
   return a.concat(shuffle(learned().filter(w=>!has.has(w.id)&&!BT_BLOCK.test(w.en))).slice(0,30).map(w=>({id:w.id})));}
@@ -3000,7 +3000,7 @@ function hvBest(){try{const d=JSON.parse(localStorage.getItem(pk()+'-harbor.v1')
 /* ---------- Words on Wheels: the racing game (kart/README.md) ----------
    The game is a page of its own, dist/kart/ (kart/page as it is). It is loaded on demand in a frame, so nothing of it can touch the app. It asks its own 157 picture words with its own voice.
    It gets one object, ktApi: where this player's save is, and the way back. Right answers in a race or a fashion show bring stars and the Play stamp; no word of the app changes. */
-const KART_V='8a6f0d56',KT={on:false,gen:0,host:null,shell:null,frame:null,game:null};
+const KART_V='8ef54f7a',KT={on:false,gen:0,host:null,shell:null,frame:null,game:null};
 function ktApi(gen){const id=who,mine=()=>KT.on&&KT.gen===gen;return Object.freeze({v:1,
   key:pk(id)+'-kart',                                                 // its own saved progress: one garage for each player, on this device
   /* and a copy with the account, where the app has one. The game reads it before it writes, and joins the two copies itself */
@@ -3041,12 +3041,12 @@ function ktIn(l){l=ktList(l);if(!l.length)return;const now=Date.now();for(const 
 function ktBest(){try{const n=Math.max(0,...ktCopies('-kart').concat(ktCopies('-kart-in')).map(d=>Math.round(+d.wins)||0));return n>0?n+(n===1?' win':' wins'):null;}catch(e){return null;}}
 /* === 18-kids.js === */
 /* ---------- Kids: picture-and-sound Hebrew for children 7 to 9, loaded on demand (notes/kids/SPEC-KIDS.md) ----------
-   Never reads or writes the adult's S; its own device keys (-kids, -kids-lock, -kids-dev) and its own cloud doc 'kids'. */
-const KIDS_V='384d550c';
+   Never reads or writes the adult's S; its own device keys (-kids, -kids-look, -kids-lock, -kids-dev) and its own cloud doc 'kids'. */
+const KIDS_V='eebe30b2';
 /* the two saved names of the Kids progress. Each player has a record of their own (01b-players.js), so they are made here, for the player
    of record q or for the one who plays now, at the moment of use, never as a constant when the page loads. The lock and the grown-up code
    are one for the whole device */
-const kdKey=q=>pk(q&&q.id)+'-kids',kdDoc=q=>dn('kids',q&&q.id);
+const kdKey=q=>pk(q&&q.id)+'-kids',kdLookKey=()=>kdKey()+'-look',kdDoc=q=>dn('kids',q&&q.id);
 const KD_LOCK=KEY+'-kids-lock',KD_DEV=KEY+'-kids-dev';
 const KD_FONT='fonts/kids.css';
 const KD={on:false,gen:0,js:null,game:null,host:null,root:null,shell:null,gate:null,mounted:false,cb:{},tok:0,wake:null,mem:{},memOnly:false,
@@ -3095,6 +3095,9 @@ function kdDev(){let r=null;if(!KD.memOnly)try{r=JSON.parse(localStorage.getItem
   return{fx:r.fx===0?0:1,gc:typeof r.gc==='string'&&/^[0-9]{4}$/.test(r.gc)?r.gc:'',gq:n(r.gq,1e15),gk:n(r.gk,1e15),gw:n(r.gw,1e6),gt:n(r.gt,1e15),
     gs:n(r.gs,1e15),gl:Math.min(n(r.gl,1e15),60000)};}
 function kdDevPut(o){KD.mem=Object.assign(kdDev(),o);try{localStorage.setItem(KD_DEV,JSON.stringify(KD.mem));KD.memOnly=false;}catch(e){KD.memOnly=true;}}
+/* the dress-up game's girl and what she wears, a short text of the game's own (44-dress.js reads it with care): for each player, on this device only */
+function kdLook(){try{const t=localStorage.getItem(kdLookKey());return t&&t.length<=600?t:'';}catch(e){return'';}}
+function kdLookPut(t){if(t.length<=600)try{localStorage.setItem(kdLookKey(),t);}catch(e){}}
 /* a doc of the account holds this device's code: gk is the version for which that is known ("Forgot the code?" asks for it) */
 function kdKept(r){const w=kdCodeOf(r),d=kdDev();if(w&&w[1]===d.gc&&w[0]===d.gq&&d.gk!==d.gq)kdDevPut({gk:d.gq});}
 /* the grown-up code (§2.3): the newest of three copies, -kids-dev, the record in memory and the record on the device */
@@ -3108,7 +3111,7 @@ function kdSetCode(c){const w=kdCodeOf(kdDev(),KD.s,kdLocal()),q=Math.min(1e15,M
 const kdPub=()=>{const o=kdMerge(KD.s,null);delete o.gc;delete o.gq;return o;};   // what the module sees: never the code
 /* Kids in "Move my progress" (18-move.js). kdOut: what goes into a code, or null when there is nothing yet; never the grown-up code. kdClean: what is in a code that
    somebody pasted: no day after tomorrow, and never a higher epoch, which would take the record here away. kdIn brings it in: the larger of the two everywhere, as between two devices */
-const kdAny=r=>!!r&&(Object.keys(r.w).length>0||Object.keys(r.p).length>0||r.s.some(Boolean)),kdOut=()=>kdAny(KD.s)?kdPub():null;
+const kdAny=r=>!!r&&(Object.keys(r.w).length>0||Object.keys(r.p).length>0||r.s.some(Boolean)||Object.values(r.g||{}).some(g=>Array.isArray(g)&&g[0]>0)),kdOut=()=>kdAny(KD.s)?kdPub():null;
 function kdClean(x){if(!x||typeof x!=='object'||Array.isArray(x))return null;const k=kdMerge(x,null),hi=today()+1;delete k.gc;delete k.gq;k.e=0;k.t=Math.min(k.t,Date.now());
   for(const id in k.w){const w=k.w[id];if(!Array.isArray(w)||w.length<2)delete k.w[id];else w[1]=Math.min(w[1],hi);}if(k.f.h>hi)k.f.h=hi;return kdAny(k)?k:null;}
 function kdIn(k){if(!k)return;KD.s=kdMerge(KD.s,Object.assign({},k,{e:KD.s.e}));KD.used=true;kdSaveLocal();KD.dirty=true;kdPushSoon(0);}
@@ -3188,8 +3191,8 @@ const KD_API=Object.freeze({v:1,
   audio:kdSafe(()=>!!STUDIO.man,false),ms:kdSafe(kdMs,0),preload:kdSafe(kdPreload,()=>Promise.resolve(false)),
   state:kdSafe(kdPub,()=>kdFresh()),put:kdSafe(kdPut),
   on:kdSafe((n,f)=>{if(n==='key'||n==='hide'||n==='state')KD.cb[n]=typeof f==='function'?f:null;}),
-  prefs:kdSafe(()=>({fx:kdDev().fx===1}),()=>({fx:true})),
-  setPrefs:kdSafe(o=>{if(o&&typeof o.fx==='boolean')kdDevPut({fx:o.fx?1:0});}),
+  prefs:kdSafe(()=>({fx:kdDev().fx===1,look:kdLook()}),()=>({fx:true,look:''})),
+  setPrefs:kdSafe(o=>{if(o&&typeof o.fx==='boolean')kdDevPut({fx:o.fx?1:0});if(o&&typeof o.look==='string')kdLookPut(o.look);}),
   today:kdSafe(()=>today(),0),gate:kdSafe(()=>kdGate('leave'),()=>Promise.resolve(false)),
   fail:e=>{Promise.resolve().then(()=>kdFail(e));}});
 
@@ -3685,13 +3688,14 @@ body[data-view=home] #twp-games{display:flex}
 (() => {
   'use strict';
 
-  const BUILD = '0c01efa0fa5a';
+  const BUILD = '63e4b47bdc6b';
   /* path -> [sha256, bytes]: every file of the app but this page. A page cannot hold its own
      sum; the worker tells it (see ask). */
   const FILES = {
    "audio/k000.mp3": ["365506ff7c3d732833a9954d2094a81710f1d4dc71affccccf6773c38c719b32", 79200],
    "audio/k001.mp3": ["b0aaad51c793c8cba296325b81385a0ad2de033c0ca62a2ed1cbf8fc394c34b2", 4320],
-   "audio/manifest.json": ["f917b481b9138ba0fbb0165f5a665061d1b6beb6956dd8bfa6fd8fda51c1c0df", 215232],
+   "audio/k002.mp3": ["c7b373cb93a3b494740ef8d29e65425981607e20a5d2154e5bef98427552eca3", 88920],
+   "audio/manifest.json": ["cded98e5ca5f3fbfac7c5fb62435e5d0e4e4d6deecf9793b66d33294155f4432", 215677],
    "audio/s000.mp3": ["4bf021ce8195386815821412e58af3f6e50f696c09000a6dbb416e2196f869b4", 216120],
    "audio/s001.mp3": ["8d61ebcee15e11bb3612b9976da7ebf4cca9d92b4f10c7d0490557a9bd6159bf", 218640],
    "audio/s002.mp3": ["c07befae5c35beea26a207a553b6726a97b89f2f56a0d36fce80f6d2a6cf3eab", 217200],
@@ -3927,7 +3931,7 @@ body[data-view=home] #twp-games{display:flex}
    "fonts/rubik-latin.woff2": ["99ec7ccb40cf143f977c893649deece6cc2dcc7c0ff82ebf84b6584090f207ea", 35324],
    "fonts/titan-one-latin-ext.woff2": ["afcf08467f24f4cb4b7b70c6892495c8795d0cf189d51f845a66017816e3605e", 6040],
    "fonts/titan-one-latin.woff2": ["f5f3f60e9246f7e78242697ef18f1fa78467dc4135312208b693e33678e78c4c", 10732],
-   "harbor/index.html": ["9dd433533d9aafafc8ddea84d2d5314b5d081adc8a6f4649769214ed119dc50a", 1016426],
+   "harbor/index.html": ["242391211dd9c4da50b11f172d601a230b252098c7bd30a74c5121496f505035", 1016748],
    "icons/apple-touch-icon.png": ["362607d7cac775b296fbd8c2f537e4230a81bb704a95c0eeb14240519ace7572", 8958],
    "icons/favicon.png": ["41495ac5ca2702de54deed4aef9bdd0a79608eac6a7e8cc37b77a638dbc294ec", 1701],
    "icons/icon-192.png": ["cab12ca6fdcd91c90e1cd4936325776967ac393ecd3e6835f84efc105a5efda1", 14144],
@@ -3974,7 +3978,7 @@ body[data-view=home] #twp-games{display:flex}
    "kart/fonts/fredoka-latin-700-normal.woff2": ["ee61b48acab42fcfee4e1c398b03bbae7e09d1be8471779c440a97dc85118c16", 15900],
    "kart/index.html": ["797f957d9a4556310bf41635224f30d77a2e8a11e6be19484dd0f187f82a95b9", 1947],
    "kart/js/catalog.js": ["777105263d40878933f63e1bba1b2581db88f98ef1d784ed9a56252047622221", 11132],
-   "kart/js/face.js": ["a923db94067634f1659aaf24fad95460233e7e16ba41ea7e687f32979a507af3", 6463],
+   "kart/js/face.js": ["0c8c42bd1aea0cda1a7d146257cf15606b5da3bffb136a8da5fadb0d9244e0b0", 6529],
    "kart/js/fx.js": ["1b7c0f6f236033515ab35e4acbeee201a22fc74c0c69537006d3717f6eb81d5c", 21054],
    "kart/js/garage.js": ["f5e53702b765a8bcab85d55192a7fc4cf749a2276304e238fad8611671cd53cf", 15750],
    "kart/js/light.js": ["53907b970108cbd5078de70b211a2d475a274d32fd36b544dc6617ca88dd0ffc", 2711],
@@ -3993,7 +3997,8 @@ body[data-view=home] #twp-games{display:flex}
    "kart/js/words.js": ["f9a4f8548a8e35039e519ecdf0a39a03956f3f670b59565cd40262e9373ae5e0", 5460],
    "kart/js/worlds.js": ["a63e4686c9fb388daeda83e73796a010c0bfadf99677f26df573486c53123c8d", 55072],
    "kart/lib/three.js": ["08fd7545d13d2c7fb65ab691530a802dafefd638596501854f267d0fb13c39e7", 691648],
-   "kids/kids.js": ["a0740c57c0d6ebf61757945d91c52393e942b311a336afbf908e89e11b13cbc5", 318578],
+   "kids/dress.webp": ["dc76d38845570d46c034c12c4b6e2a3536bce55621d2b7c2d6d225360f179793", 806506],
+   "kids/kids.js": ["503de4f61480837c84a17c1546f4534d45cca7a53840650ed9120ef1a820e004", 382040],
    "manifest.webmanifest": ["fc99357739cf6fc097039dcd449836558e578cae36481f68eeb213a4ba36b8c5", 592],
    "stories.json": ["9d1d2f5cea89352f784a539964ca46ab8c2a40b8809bdfe263e6af14fdef5bdf", 147513],
    "words.json": ["a17dc23dcdba9f783ba9176fedc27ec2cee6d85b39e930bf11632c700bb0298c", 835433]

@@ -8,12 +8,13 @@
    The build (build_pwa.py) fills in BUILD, FILES and TYPES. */
 'use strict';
 
-const BUILD = '0c01efa0fa5a';
+const BUILD = '63e4b47bdc6b';
 /* path -> [sha256, bytes]: every file the app can ask for */
 const FILES = {
  "audio/k000.mp3": ["365506ff7c3d732833a9954d2094a81710f1d4dc71affccccf6773c38c719b32", 79200],
  "audio/k001.mp3": ["b0aaad51c793c8cba296325b81385a0ad2de033c0ca62a2ed1cbf8fc394c34b2", 4320],
- "audio/manifest.json": ["f917b481b9138ba0fbb0165f5a665061d1b6beb6956dd8bfa6fd8fda51c1c0df", 215232],
+ "audio/k002.mp3": ["c7b373cb93a3b494740ef8d29e65425981607e20a5d2154e5bef98427552eca3", 88920],
+ "audio/manifest.json": ["cded98e5ca5f3fbfac7c5fb62435e5d0e4e4d6deecf9793b66d33294155f4432", 215677],
  "audio/s000.mp3": ["4bf021ce8195386815821412e58af3f6e50f696c09000a6dbb416e2196f869b4", 216120],
  "audio/s001.mp3": ["8d61ebcee15e11bb3612b9976da7ebf4cca9d92b4f10c7d0490557a9bd6159bf", 218640],
  "audio/s002.mp3": ["c07befae5c35beea26a207a553b6726a97b89f2f56a0d36fce80f6d2a6cf3eab", 217200],
@@ -249,13 +250,13 @@ const FILES = {
  "fonts/rubik-latin.woff2": ["99ec7ccb40cf143f977c893649deece6cc2dcc7c0ff82ebf84b6584090f207ea", 35324],
  "fonts/titan-one-latin-ext.woff2": ["afcf08467f24f4cb4b7b70c6892495c8795d0cf189d51f845a66017816e3605e", 6040],
  "fonts/titan-one-latin.woff2": ["f5f3f60e9246f7e78242697ef18f1fa78467dc4135312208b693e33678e78c4c", 10732],
- "harbor/index.html": ["9dd433533d9aafafc8ddea84d2d5314b5d081adc8a6f4649769214ed119dc50a", 1016426],
+ "harbor/index.html": ["242391211dd9c4da50b11f172d601a230b252098c7bd30a74c5121496f505035", 1016748],
  "icons/apple-touch-icon.png": ["362607d7cac775b296fbd8c2f537e4230a81bb704a95c0eeb14240519ace7572", 8958],
  "icons/favicon.png": ["41495ac5ca2702de54deed4aef9bdd0a79608eac6a7e8cc37b77a638dbc294ec", 1701],
  "icons/icon-192.png": ["cab12ca6fdcd91c90e1cd4936325776967ac393ecd3e6835f84efc105a5efda1", 14144],
  "icons/icon-512.png": ["7795e38db8839d19a4a64d55f0247dc8883f0f69073f21b4653494175115ed61", 41836],
  "icons/icon-maskable-512.png": ["747cdbcd857034ad23e749a4e42ad385808e8db0291a1d6835c4c2d732755f4f", 23903],
- "index.html": ["b3b1cce80af0c296da13e84dbb7c175dd25e66220661389b4e04f354d399091d", 474915],
+ "index.html": ["0f8857e496b9c5290df457401dcf28091e447e22398ef5ee6bdc50b662bc75b3", 475720],
  "kart/assets/amb_beach.mp3": ["961353978c733130d90aaf374a3b58aae9f3062346911bcc66b2c92a6dcfb16e", 65828],
  "kart/assets/amb_crowd.mp3": ["dc6b6a63b95e2fb209eb72de807bec1f8f965c6b1bb0e39459ffa528a8aec991", 49946],
  "kart/assets/amb_forest.mp3": ["8e66d3bfa1b01f40b2ef01df9b9f93047888ee06fc0f527ec1a79976299449c7", 65828],
@@ -297,7 +298,7 @@ const FILES = {
  "kart/fonts/fredoka-latin-700-normal.woff2": ["ee61b48acab42fcfee4e1c398b03bbae7e09d1be8471779c440a97dc85118c16", 15900],
  "kart/index.html": ["797f957d9a4556310bf41635224f30d77a2e8a11e6be19484dd0f187f82a95b9", 1947],
  "kart/js/catalog.js": ["777105263d40878933f63e1bba1b2581db88f98ef1d784ed9a56252047622221", 11132],
- "kart/js/face.js": ["a923db94067634f1659aaf24fad95460233e7e16ba41ea7e687f32979a507af3", 6463],
+ "kart/js/face.js": ["0c8c42bd1aea0cda1a7d146257cf15606b5da3bffb136a8da5fadb0d9244e0b0", 6529],
  "kart/js/fx.js": ["1b7c0f6f236033515ab35e4acbeee201a22fc74c0c69537006d3717f6eb81d5c", 21054],
  "kart/js/garage.js": ["f5e53702b765a8bcab85d55192a7fc4cf749a2276304e238fad8611671cd53cf", 15750],
  "kart/js/light.js": ["53907b970108cbd5078de70b211a2d475a274d32fd36b544dc6617ca88dd0ffc", 2711],
@@ -316,7 +317,8 @@ const FILES = {
  "kart/js/words.js": ["f9a4f8548a8e35039e519ecdf0a39a03956f3f670b59565cd40262e9373ae5e0", 5460],
  "kart/js/worlds.js": ["a63e4686c9fb388daeda83e73796a010c0bfadf99677f26df573486c53123c8d", 55072],
  "kart/lib/three.js": ["08fd7545d13d2c7fb65ab691530a802dafefd638596501854f267d0fb13c39e7", 691648],
- "kids/kids.js": ["a0740c57c0d6ebf61757945d91c52393e942b311a336afbf908e89e11b13cbc5", 318578],
+ "kids/dress.webp": ["dc76d38845570d46c034c12c4b6e2a3536bce55621d2b7c2d6d225360f179793", 806506],
+ "kids/kids.js": ["503de4f61480837c84a17c1546f4534d45cca7a53840650ed9120ef1a820e004", 382040],
  "manifest.webmanifest": ["fc99357739cf6fc097039dcd449836558e578cae36481f68eeb213a4ba36b8c5", 592],
  "stories.json": ["9d1d2f5cea89352f784a539964ca46ab8c2a40b8809bdfe263e6af14fdef5bdf", 147513],
  "words.json": ["a17dc23dcdba9f783ba9176fedc27ec2cee6d85b39e930bf11632c700bb0298c", 835433]
@@ -355,18 +357,35 @@ const hex = buffer => Array.from(new Uint8Array(buffer), byte => byte.toString(1
 const typeOf = path => TYPES[path.slice(path.lastIndexOf('.') + 1)] || 'application/octet-stream';
 
 const FETCH_MS = 120000;                               // one file may take this long; a connection that hangs is given up
+const PAUSES = [800, 2500];                            // and then: a file that broke off is asked for again after these pauses
+
+/* One lost file on a weak wifi must not end a whole install: up to three tries for each. A
+   connection that hung for two minutes is not tried again here: the next install goes on from
+   what is stored, and a browser may stop a worker that takes too long. */
+async function fetchChecked(path) {
+  for (let turn = 0; ; turn++) {
+    try {
+      return await fetchOnce(path);
+    } catch (error) {
+      if (turn >= PAUSES.length || (error && error.name === 'AbortError')) throw error;
+    }
+    await new Promise(done => setTimeout(done, PAUSES[turn]));
+  }
+}
 
 /* Fetch one file from the network and give its bytes only if they are the bytes of this build.
    The address carries the sum, so no cache on the way can answer with an older file. */
-async function fetchChecked(path) {
+async function fetchOnce(path) {
   const [sum, bytes] = FILES[path];
   const stop = self.AbortController ? new AbortController() : null;      // an old browser has none: then there is no time limit
   const timer = stop ? setTimeout(() => stop.abort(), FETCH_MS) : 0;
   let buffer;
   try {
     const response = await fetch(KEY.get(path), stop ? {cache: 'no-store', signal: stop.signal} : {cache: 'no-store'});
-    if (!response.ok) throw new Error(path + ': the server answered ' + response.status);
+    /* An error answer is read, too: while three answers marked "no-store" lie unread, Chromium sends no more
+       requests of a worker, and the next tries would wait for ever. */
     buffer = await response.arrayBuffer();
+    if (!response.ok) throw new Error(path + ': the server answered ' + response.status);
   } finally {
     clearTimeout(timer);
   }
