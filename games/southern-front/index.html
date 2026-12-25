@@ -2236,7 +2236,7 @@ TIPS.push('You can put cards down beside a bridge of yours, even past the fence.
 const TEAM=['#3d8bff','#ff4a3a'];
 let terrain=null,tg=null,blds=[];
 function el(g,x,y,rx,ry){g.beginPath();g.ellipse(x,y,rx,ry,0,0,7)}
-function rr(g,x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,r)}
+function rr(g,x,y,w,h,r){g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else{/* iPads and iPhones before version 16 */r=Math.min(r,w/2,h/2);g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}}
 function inBld(x,y){return blds.some(b=>x>b.x-3&&x<b.x+b.w+3&&y>b.y-3&&y<b.y+b.h+b.z+3)}
 function crater(x,y,r){if(!tg)return;if(decal(pick([0,1,1,5]),x,y,r*3.4,rnd(0,6.28),.85))return;const gr=tg.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'#1a140ecc');gr.addColorStop(.6,'#2a211955');gr.addColorStop(1,'#2a211900');tg.fillStyle=gr;el(tg,x,y,r,r*.8);tg.fill()}
 function buildTerrain(){
