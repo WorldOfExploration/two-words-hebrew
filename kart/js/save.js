@@ -1,7 +1,9 @@
 // What the game remembers: gems, clothes, words, settings. Kept on this device; a private copy goes with the account when the page can.
 import {START_LOOK, ITEMS} from './catalog.js';
-// inside the Hebrew app (Games, Words on Wheels) the page stands in a frame, and the app hands it one object: {key, cloud(), ready(), failed(), again(), home(), won(n), close()}. Alone it is null
+// inside the Hebrew app (Games, Words on Wheels, or the Star Map of Kids) the page stands in a frame, and the app hands it one object: {key, kids, quiet, cloud(), ready(), failed(), again(), home(), won(n), close()}. Alone it is null
 export const app = (() => { try { const f = window.frameElement; return f && f.__kart || null; } catch (e) { return null; } })();
+// app.kids: opened inside Kids. Nothing to type in there, nothing that erases the garage or opens a window of the page around the app, no text for grown-ups, and the way back is the Star Map.
+// (The scripts that need it read it from app themselves: a browser that knows no import map may still hold this file from the version before, and a new name asked from it would stop the game)
 const KEY = app ? app.key : 'words-on-wheels', NEW = () => ({v: 1, born: 0, gems: 40, spent: 0, look: Object.assign({}, START_LOOK), own: {}, words: {}, races: 0, wins: 0, shows: 0, photos: 0, set: {speed: 0, level: 1, tr: true, en: true, music: .55, sfx: .9, voice: 1}, last: {world: 'beach', topic: 'animals'}, seen: {}, at: 0, lookAt: 0, setAt: 0});
 export const save = NEW();                              // always this one object: the open screens keep parts of it (look, set, last)
 const isObj = o => o && typeof o === 'object' && !Array.isArray(o), num = (x, d, lo = 0, hi = 1e7) => Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : d;

@@ -2,11 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>/* the app that opened this page stands in another page itself: two fingers work here from the first moment (html.far in css/style.css) */if(parent!==top)document.documentElement.classList.add('far')</script>
 <title>Words on Wheels - מילים על גלגלים</title>
 <meta name="claude:search" content="Words on Wheels is a 3D kart racing game for children who learn Hebrew. The player hears a Hebrew word and drives through the right picture to get a turbo; the place at the finish depends on the right answers. There is a big dressing room for the driver, her kart and her pet, a fashion show with Hebrew clothes and colors, three worlds, and a sticker album with 157 words with sound and nikud.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#ff8fc8">
-<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"./js/catalog.js":"./js/catalog.js?v=ccc196f9","./js/face.js":"./js/face.js?v=3242617a","./js/fx.js":"./js/fx.js?v=5ecb0bc9","./js/garage.js":"./js/garage.js?v=7d29763f","./js/light.js":"./js/light.js?v=0e0a89d3","./js/main.js":"./js/main.js?v=c80fbf20","./js/post.js":"./js/post.js?v=f6f808ee","./js/race.js":"./js/race.js?v=013669f0","./js/racer.js":"./js/racer.js?v=c99ca050","./js/save.js":"./js/save.js?v=3fe3b45f","./js/sim.js":"./js/sim.js?v=3e9649e0","./js/sound.js":"./js/sound.js?v=bf94ee64","./js/stage.js":"./js/stage.js?v=fdf553d0","./js/throw.js":"./js/throw.js?v=f64a0fca","./js/toy.js":"./js/toy.js?v=6acc42e1","./js/track.js":"./js/track.js?v=f22b33b9","./js/ui.js":"./js/ui.js?v=a56fc50c","./js/words.js":"./js/words.js?v=873ddfd0","./js/worlds.js":"./js/worlds.js?v=dafdce63","./lib/three.js":"./lib/three.js?v=512c8b83"}}</script>
+<link rel="stylesheet" href="css/style.css?v=63d7a8b5">
 </head>
 <body>
 <canvas id="c" aria-label="The race"></canvas>
@@ -16,11 +18,12 @@
 <script>
 /* If one of the game's files does not come, or this browser is too old for it, main.js never runs. Then the page says so itself, and tells the app. */
 (function(){var old=!('noModule' in document.createElement('script'));
-addEventListener('error',function(e){if(e.error instanceof SyntaxError||/SyntaxError/.test(e.message||''))old=true},true);
+/* a script that does not find a name in another one is no old browser: two versions of the game are mixed */
+addEventListener('error',function(e){var m=e.message||'';if((e.error instanceof SyntaxError||/SyntaxError/.test(m))&&!/export named|binding name|import not found/i.test(m))old=true},true);
 addEventListener('load',function(){if(document.documentElement.getAttribute('data-run'))return;
 document.getElementById('bootmsg').textContent=old?'This device is too old for this game. Please try a newer phone or computer.':'The game could not be loaded. Check the connection and try again.';
 try{var a=window.frameElement&&frameElement.__kart;if(a)a.failed()}catch(e){}})})();
 </script>
-<script type="module" src="js/main.js"></script>
+<script type="module" src="js/main.js?v=c80fbf20"></script>
 </body>
 </html>

@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kids</title>
+<meta name="description" content="Put the Kids icon on the home screen. Your child taps it and plays in Hebrew.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#14123a">
+<link rel="manifest" href="kids.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/kids-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/kids-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kids">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="fonts/kids.css">
+<script>
+/* Opened from its own icon (an old iPad may start the icon here and not in the app): straight into Kids. A link from another icon's window brings a referrer, and then the page is shown. On Android a link from
+   outside may open in the window of the installed app, without a referrer: that is no icon either, so there the page is always shown. The Kids icon itself never starts here on Android.
+   Kids must not take this start for a tap on "Open Kids now" (KD_NOW in 18-kids.js), so it gets no referrer. */
+if (!document.referrer && document.documentElement.replaceChildren && navigator.standalone === true) {
+  document.head.append(Object.assign(document.createElement('meta'), {name: 'referrer', content: 'no-referrer'})); location.replace('index.html?kids');
+}
+</script>
+<style>
+*{box-sizing:border-box;margin:0}
+html{background:#14123a;color:#fff;font:500 19px/1.4 Fredoka,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;gap:18px;
+  padding:calc(24px + env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));
+  background:radial-gradient(120% 70% at 50% 0,#33297d,#14123a 70%)}
+main{width:100%;max-width:520px;display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
+.icon{width:132px;height:132px;border-radius:30px;box-shadow:0 14px 34px #0007,0 0 0 2px #ffffff30}
+h1{font-size:34px;font-weight:700;line-height:1.1}
+h2{font-size:23px;font-weight:700;line-height:1.2}
+p{color:#dfe1ff;text-wrap:balance}
+section{width:100%;padding:18px 18px 20px;border-radius:22px;background:#24205e;display:flex;flex-direction:column;align-items:center;gap:14px}
+section[hidden],.go[hidden],.small[hidden]{display:none}
+ol{width:100%;list-style:none;counter-reset:step;padding:0;display:grid;gap:12px;text-align:left}
+li{position:relative;min-height:36px;padding:5px 0 0 50px}
+li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:0;width:36px;height:36px;border-radius:50%;background:#ffd166;color:#14123a;font-weight:700;line-height:36px;text-align:center}
+svg{display:inline-block;width:20px;height:24px;margin:0 2px -5px 6px}
+.go{min-height:60px;width:100%;max-width:360px;padding:10px 24px;border:0;border-radius:30px;background:#ffd166;color:#14123a;font:700 22px/1.2 Fredoka,system-ui,sans-serif;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;text-decoration:none}
+.go.soft{background:none;color:#fff;box-shadow:0 0 0 2px #ffffff55 inset;font-weight:600;font-size:20px;min-height:54px}
+.small{font-size:17px;color:#cfd3ff}
+.address{max-width:100%;color:#fff;font-weight:600;word-break:break-word;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
+.go:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media (min-width:700px) and (min-height:900px){html{font-size:22px}.icon{width:180px;height:180px;border-radius:40px}h1{font-size:46px}h2{font-size:28px}main{max-width:620px;gap:24px}body{justify-content:center}.small{font-size:19px}}
+@media (max-height:480px) and (min-width:560px){main{max-width:640px}.icon{width:92px;height:92px;border-radius:21px}}
+</style>
+</head>
+<body>
+<main>
+  <img class="icon" src="icons/kids-192.png" width="192" height="192" alt="">
+  <h1>Kids</h1>
+  <p id="lead">Put this icon on the home screen. Your child taps it and is right in Kids.</p>
+  <section id="one" aria-live="polite" hidden></section>
+  <section id="steps" aria-labelledby="steps-title" hidden>
+    <h2 id="steps-title">3 steps</h2>
+    <ol>
+      <li>Tap Share<svg viewBox="0 0 20 24" aria-hidden="true"><path d="M6 8H3v14h14V8h-3M10 15V2M6 5.8 10 1.8l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+      <li>Tap "Add to Home Screen", then "Add"</li>
+      <li>Open the new Kids icon with wifi and choose a code</li>
+    </ol>
+    <p class="small">No Share there? Tap the three dots, or open this page in Safari.</p>
+  </section>
+  <a class="go soft" id="play" href="index.html?kids">Open Kids now</a>
+  <p class="small" id="code">You choose a code of 4 digits. The icon opens only Kids until you type it. In the browser a child can tap Back.</p>
+  <a class="go soft" id="back" href="./" hidden>Back</a>
+</main>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id), agent = navigator.userAgent || '';
+  const own = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;      // inside another icon's window: no browser menu there
+  const rocket = own && /[?&]kids(&|=|$)/.test(document.referrer);  // the window of the Kids icon: "Open Kids now" would make it a grown-up's (KD_NOW in 18-kids.js), and "Back" is there
+  const apple = /iP(hone|ad|od)/.test(agent) || (/Macintosh/.test(agent) && navigator.maxTouchPoints > 1);
+  const touch = /Android/.test(agent) || (/^Linux (arm|aarch)/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+  const room = / GameRoom\/(\d+)/.exec(agent);                     // the window of the install file (gate/android): since its second version it has the rocket itself
+  const go = /[?&]go(&|=|$)/.test(location.search);                // sent here by that window: on into Kids, once the new version is there
+  const weak = !document.body.replaceChildren;                     // Safari before 14, Chrome before 86: the app does not run there
+  const NOTE = 'twh-pwa:kids-icon';                                // the icon was added on this device
+  let box = null, asked = '', placed = false;                      // box: the browser's own "Install?"; asked: what became of it; placed: the icon is there
+  let old, stage = '';                                             // old: an older version of the app is in charge here (undefined: not known yet); stage: what has become of the new one after half a minute (renew)
+  try { placed = localStorage.getItem(NOTE) === '1'; } catch (error) { /* a browser that keeps nothing */ }
+
+  const make = (tag, set) => Object.assign(document.createElement(tag), set);
+  const say = (title, ...parts) => {
+    const one = $('one'); one.textContent = '';
+    one.append(make('h2', {textContent: title}), ...parts.filter(Boolean).map(part => typeof part === 'string' ? make('p', {textContent: part}) : part)); one.hidden = false;
+  };
+  const small = text => make('p', {className: 'small', textContent: text});
+  const address = () => make('p', {className: 'address', id: 'address', textContent: location.host + location.pathname});
+  const copy = () => navigator.clipboard && make('button', {type: 'button', className: 'go soft', id: 'copy', textContent: 'Copy the address', onclick() {
+    navigator.clipboard.writeText(location.origin + location.pathname).then(() => { this.textContent = 'Copied'; }, () => getSelection().selectAllChildren($('address')));
+  }});
+  /* The browser gives an app that is on the home screen already no second icon for the same games. Its first icon has the rocket then (shortcuts in both manifests) */
+  const PULL = 'Hold your finger on the icon "Two Words" or "Game Room", and pull "Kids" out of the list that opens.', LATER = 'No "Kids" in the list? Open the games once, and look again tomorrow.';
+
+  function draw() {
+    const wait = old !== false || go;
+    $('play').hidden = $('code').hidden = wait || weak || rocket; $('back').hidden = !own || go; $('lead').hidden = weak || go || (!wait && !box && (placed || asked === 'accepted')); $('one').hidden = true; $('steps').hidden = true;
+    if (weak) return say('This device is too old for the app', 'It needs a newer system or browser. Update the device, then open this page again.');
+    if (room && !go) return +room[1] > 1 ? say('Kids is on this tablet', 'Look for the rocket with the word "Kids" next to Game Room. Hold your finger on it and pull it to the home screen.')
+      : say('One more thing', 'Open this address in the browser of the tablet:', address());
+    if (apple && !own && !go) { $('steps').hidden = false; return; }          // its icon has a store of its own: what is saved here does not matter
+    if (wait) return stage === 'full' ? say('This device is out of space', 'The new version of the app does not fit. Make room, then open this page again.')
+      : stage === 'slow' ? say('Still loading', 'It takes longer than usual. Keep this page open, with wifi on.')
+      : stage ? say('Not yet', 'The new version of the app does not come. Turn the wifi off and on again.', small('Still nothing? Close ' + (go ? 'the app and open it again.' : 'the browser and open this page again.')))
+      : old && say('One moment', 'The app on this device is getting its new version.');
+    if (own) return touch ? say('Add the icon', PULL, small(LATER)) : say('One more thing', 'The icon can only be added from the browser. Open this address there:', address(), copy());
+    if (box) return say('One tap', make('button', {type: 'button', className: 'go', id: 'add', textContent: 'Add the Kids icon', onclick: ask}));
+    if (placed) return say('The icon is there', 'Look for the rocket with the word "Kids".');
+    if (asked === 'open') return say('Tap "Install"', 'in the box that has just opened.');
+    if (asked === 'accepted') return say('The icon is on its way', 'Look for the rocket with the word "Kids".');
+    if (touch) return /SamsungBrowser/.test(agent) ? say('Add the icon', 'Open the browser menu, tap "Add page to", then "Home screen".')
+      : say('Add the icon', 'Open the browser menu (three dots) and tap "Add to Home screen".', small('Not in the menu? ' + PULL), small(LATER));
+    say('On the tablet', 'Open this address there:', address(), copy());
+  }
+  function ask() {
+    const event = box, end = word => { asked = word; draw(); }; box = null; asked = 'open'; draw();
+    try { Promise.resolve(event.prompt()).catch(() => end('')); if (event.userChoice) event.userChoice.then(choice => end(choice.outcome === 'accepted' ? 'accepted' : ''), () => {}); } catch (error) { end(''); }
+  }
+  addEventListener('beforeinstallprompt', event => { event.preventDefault(); box = event; placed = false; asked = ''; draw(); });
+  addEventListener('appinstalled', () => { box = null; placed = true; try { localStorage.setItem(NOTE, '1'); } catch (error) { /* then it is not remembered */ } draw(); });
+  $('back').onclick = event => { if (history.length > 1) { event.preventDefault(); history.back(); } };
+
+  /* An older version of the app may be saved on this device. Its worker answers every address of the app with its old page, and that one does not know the
+     icon's: the icon would open the part for grown-ups. So the new version takes over here, as "Tap to update" in the app does it, and only then is there
+     something to tap. Other windows of the app start again by themselves then (boot.js). */
+  const pause = ms => new Promise(done => setTimeout(done, ms));
+  const knows = worker => new Promise(done => {                    // is this page one of its files?
+    const line = new MessageChannel();
+    line.port1.onmessage = event => done(!!(event.data && event.data.files && event.data.files['kids.html']));
+    setTimeout(done, 3000, false);                                 // the first versions do not answer
+    worker.postMessage({type: 'table'}, [line.port2]);
+  });
+  async function renew() {
+    const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
+    if (!reg || !reg.active || await knows(reg.active)) return;
+    old = true; draw();
+    const since = Date.now(), visit = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null; let looked = 0, told = 0, full = false, asking = false;
+    navigator.serviceWorker.addEventListener('message', event => { if (event.data && event.data.type === 'full') full = true; });      // the new worker had no room
+    for (;;) {
+      const next = reg.installing || reg.waiting;
+      if (!next && !asking && !full && Date.now() - looked > 10000) { looked = Date.now(); asking = true; reg.update().catch(() => {}).then(() => { asking = false; }); }        // not waited for: on a bad wifi it can hang
+      if (!next) { told = 0; if (await knows(reg.active)) return; }
+      else if (next.state === 'installed') {
+        if (!told) { told = Date.now(); next.postMessage({type: 'skip'}); }
+        else if (Date.now() - told > 1500) {
+          reg.active.postMessage({type: 'leave'});                 // what the old one still has open would hold the new one back
+          /* Now and then the browser holds it back although nothing is open, until this page goes. Once is enough */
+          if (Date.now() - told > 4000 && visit && visit.type !== 'reload') { location.reload(); return new Promise(() => {}); }
+        }
+      }
+      const moving = next && (next.state === 'installing' || Date.now() - told < 8000);
+      const now = full && !next ? 'full' : Date.now() - since < 30000 ? '' : moving ? 'slow' : 'none';
+      if (now !== stage) { stage = now; draw(); }
+      if (now === 'full') return new Promise(() => {});              // each further try would only load it all once more
+      await pause(200);
+    }
+  }
+  draw();
+  if (!weak) renew().catch(() => {}).then(() => { old = false; if (go) location.replace('index.html?kids'); else draw(); });
+})();
+</script>
+</body>
+</html>

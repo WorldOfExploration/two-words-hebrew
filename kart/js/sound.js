@@ -1,5 +1,7 @@
 // Voice, music and effects. Everything starts inside the first tap (phones insist on that). No microphone anywhere.
-import {save} from './save.js';
+import {save, app} from './save.js';
+// the switch of Kids says "Quiet": this visit starts without music and effects (the racers' shouts belong to them), and the voice that says the words stays. Who moves one of the two sliders hears that one again. What is saved is not touched
+const off = {music: !!(app && app.quiet), sfx: !!(app && app.quiet)}, loud = k => off[k] ? 0 : save.set[k];
 import {D, word} from './words.js';
 let base = '', ac = null, out, bus = {}, J = null, sfxBin = null, voiceBin = null, song = null, wanted = '', engine = null, wind = null, SH = null, shBin = null, yell = null, talkTill = 0, air = null, airK = ''; const cache = new Map(), songs = new Map(); let talk = Promise.resolve(), ticket = 0, live = null; const log = []; export const heard = log; const clipOf = k => D.say[k] ? D.say[k].k : word(k) ? word(k).k : k;          // a line, a word of the list, or a recording
 const grab = (u, k) => fetch(base + u).then(r => { if (!r.ok) throw new Error('no ' + u); return r[k](); });          // an error page of the server is not a sound
@@ -16,13 +18,14 @@ export function wake() {                                    // call inside a tap
   }
   if (ac.state !== 'running' && !held) ac.resume().catch(() => { });
 }
-export const volumes = () => { if (!ac) return; const s = save.set, t = ac.currentTime; bus.music.gain.setTargetAtTime(s.music * .85, t, .05); bus.sfx.gain.setTargetAtTime(s.sfx, t, .05); bus.voice.gain.setTargetAtTime(s.voice * 1.6, t, .05); };
+export const volumes = k => { if (k) off[k] = false; if (!ac) return; const t = ac.currentTime; bus.music.gain.setTargetAtTime(loud('music') * .85, t, .05); bus.sfx.gain.setTargetAtTime(loud('sfx'), t, .05); bus.voice.gain.setTargetAtTime(save.set.voice * 1.6, t, .05); };          // k: the slider that was moved
+volumes.now = loud;          // what the slider shows
 const decode = b => new Promise((ok, no) => { const p = ac.decodeAudioData(b, ok, no); p && p.catch && p.catch(no); });
 function buffer(k) { if (!cache.has(k)) { const [o, n] = J.sfx[k]; cache.set(k, decode(sfxBin.slice(o, o + n)).catch(() => null)); } return cache.get(k); }
 function clip(key) { if (!cache.has(key)) { const v = D.voice[key]; cache.set(key, v ? decode(voiceBin.slice(v[0], v[0] + v[1])).catch(() => null) : Promise.resolve(null)); } return cache.get(key); }
 
 // effects: rate changes the pitch
-export async function fx(k, vol = 1, rate = 1, wait = 0) { if (!ac || !J || !J.sfx[k] || save.set.sfx <= 0) return; const b = await buffer(k); if (!b) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.playbackRate.value = rate; g.gain.value = vol; s.connect(g); g.connect(bus.soft); s.start(ac.currentTime + wait); }
+export async function fx(k, vol = 1, rate = 1, wait = 0) { if (!ac || !J || !J.sfx[k] || loud('sfx') <= 0) return; const b = await buffer(k); if (!b) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.playbackRate.value = rate; g.gain.value = vol; s.connect(g); g.connect(bus.soft); s.start(ac.currentTime + wait); }
 
 // spoken words, one after the other. say('x') stops what is being said; say('x', true) waits for it
 export function say(keys, queue = false) {
@@ -38,7 +41,7 @@ function duck(d) { const t = ac.currentTime; for (const [g, k] of [[bus.duck.gai
 function quiet() { if (yell) { const y = yell; yell = null; try { y.s.stop(); } catch (e) { /* ended */ } y.ok(); } }
 export const talking = () => !!ac && ac.currentTime < talkTill;
 export function shout(l, vol = .55) {
-  if (!ac || !SH || save.set.voice <= 0 || yell || talking() || held) return null; let ok; const done = new Promise(r => { ok = r; }), me = yell = {s: null, ok};
+  if (!ac || !SH || off.sfx || save.set.voice <= 0 || yell || talking() || held) return null; let ok; const done = new Promise(r => { ok = r; }), me = yell = {s: null, ok};
   shClip(l).then(b => { if (yell !== me) return; if (!b || talking()) { yell = null; return ok(); } const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = vol; s.connect(g); g.connect(bus.voice); me.s = s; s.onended = () => { if (yell === me) yell = null; ok(); }; duck(b.duration); s.start(); setTimeout(() => { if (yell === me) yell = null; ok(); }, b.duration * 1000 + 400); }); return done;
 }
 // a quiet loop of the place under the music (waves, birds, wind, a crowd). It steps back with the effects when the Hebrew is spoken

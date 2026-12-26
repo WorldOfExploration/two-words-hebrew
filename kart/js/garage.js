@@ -4,6 +4,7 @@ import {TABS, ITEMS, PALETTE, HAIRS, SKINS, EYES, colorName, item, price, ownKey
 import {D, icon, pic, wordsOf, others, word} from './words.js';
 import {fx, say, music, shout, shouts} from './sound.js';
 import {save, put, pay, mark, app} from './save.js';
+const KIDS = !!(app && app.kids);          // opened inside Kids (save.js)
 export const THUMBS = {cols: 1, rows: 1};
 export async function loadThumbs(base) { try { Object.assign(THUMBS, await fetch(base + 'items.json').then(r => r.json())); } catch (e) { /* names are enough */ } }
 const ROW = {dressc: 'dress', dress2: '2nd colour', bow: 'ribbon', paint: 'car', paint2: '2nd colour', rim: 'wheels', hairc: 'hair', eye: 'eyes', skin: 'skin'};          // what a row of colour dots is for
@@ -33,7 +34,7 @@ export class Garage {
     if (kind === 'col' || kind === 'hair' || kind === 'eye') { const list = kind === 'hair' ? HAIRS : kind === 'eye' ? EYES : PALETTE; return el('div', {cls: 'line'}, cap(ROW[f]), list.map(([c, n]) => { const mine = has(save.own, f, c), q = colorName(n); return el('button', {type: 'button', cls: 'sw' + (same(L[f], c) ? ' on' : ''), style: css(c), 'aria-label': q.en + (mine ? '' : `, ${price(f, c)} gems`), on: () => { say(q.say); fx('spray', .8); this.set(f, c); this.word(q); }}, mine ? cap(q.en) : el('span', {cls: 'pr'}, icon('gem'), price(f, c) + ' gems')); })); }
     if (kind === 'skin') return el('div', {cls: 'line'}, cap(ROW[f]), SKINS.map((c, i) => el('button', {type: 'button', cls: 'sw' + (L[f] === c ? ' on' : ''), style: css(c), 'aria-label': 'Skin ' + (i + 1), on: () => { fx('tab', .7); this.set(f, c); }}, cap(['light', 'fair', 'peach', 'tan', 'honey', 'brown', 'deep'][i] || 'skin'))));
     if (kind === 'dots') return el('div', {cls: 'line'}, [[false, 'בְּלִי נְמָשִׁים', 'No freckles'], [true, 'נְמָשִׁים', 'Freckles']].map(([v, h, e]) => el('button', {type: 'button', cls: 'it' + (L[f] === v ? ' on' : ''), style: 'width:auto;padding:8px 14px', on: () => { fx('tab', .7); this.set(f, v); }}, he(h), small(e))));
-    if (kind === 'name') { const i = el('input', {type: 'text', maxlength: 10, value: L.name, placeholder: 'הַשֵּׁם שֶׁלִּי', 'aria-label': 'Name on the car', autocomplete: 'off', autocapitalize: 'words', enterkeyhint: 'done', dir: 'auto'}); i.addEventListener('input', () => { this.mine.add('name'); this.look.name = i.value.replace(/[^\p{L}\p{M}\p{N} '\-]/gu, '').trim().slice(0, 10); this.st.wear(this.look); this.keep(); }); i.addEventListener('keydown', e => { if (e.key === 'Enter') i.blur(); }); return el('div', {cls: 'name'}, el('span', {cls: 'pw'}, icon('pencil'), cap('name')), i); } return null;
+    if (kind === 'name') { if (KIDS) return null; const i = el('input', {type: 'text', maxlength: 10, value: L.name, placeholder: 'הַשֵּׁם שֶׁלִּי', 'aria-label': 'Name on the car', autocomplete: 'off', autocapitalize: 'words', enterkeyhint: 'done', dir: 'auto'}); i.addEventListener('input', () => { this.mine.add('name'); this.look.name = i.value.replace(/[^\p{L}\p{M}\p{N} '\-]/gu, '').trim().slice(0, 10); this.st.wear(this.look); this.keep(); }); i.addEventListener('keydown', e => { if (e.key === 'Enter') i.blur(); }); return el('div', {cls: 'name'}, el('span', {cls: 'pw'}, icon('pencil'), cap('name')), i); } return null;
   }
   word(q) { if (!q.he) return; const s = this.side.parentNode; s.querySelectorAll('.say').forEach(e => e.remove()); const x = el('div', {cls: 'say'}, he(q.he, 'b'), save.set.tr ? small(q.tr) : null, q.en ? cap(q.en) : null); s.append(x); setTimeout(() => x.remove(), 1500); }
   set(f, v, big) { this.mine.add(f); this.look[f] = v; this.last = f; const i = item(f, v); fx(i ? 'swish' : 'spray', .6); if (f === 'pet' && v !== 'none') fx(['cat', 'dog', 'duck', 'monkey'].includes(v) ? 'pet_' + v : ['frog', 'elephant', 'fox'].includes(v) ? 'r_' + v : 'pet_small', .6, 1, .15); this.st.wear(this.look, big); this.keep(); this.draw(); if (i) this.word(i); }
@@ -50,6 +51,7 @@ export function giftFor() { const left = everything().filter(([f, id]) => !save.
 
 // ---------- the fashion show: hear it, find it, wear it
 const SHOW = [{f: 'dress', say: 'dress', he: 'שִׂמְלָה', tr: 'sim-LA', w: 'p012', then: 'dressc'}, {f: 'hat', say: 'hat', he: 'כּוֹבַע', tr: 'KO-va', w: 'c099', then: 'bow'}, {f: 'glasses', say: 'glasses', he: 'מִשְׁקָפַיִם', tr: 'mish-ka-FA-yim', w: 'p020'}, {f: 'hairc', say: 'hair', he: 'שֵׂעָר', tr: 'se-AR'}, {f: 'wings', say: 'wing', he: 'כָּנָף', tr: 'ka-NAF'}];
+Garage.KIDS = KIDS;          // main.js asks for it
 export class Show {
   constructor(stage, o) { this.st = stage; this.o = o; }
   start() {
