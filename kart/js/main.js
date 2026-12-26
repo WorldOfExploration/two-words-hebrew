@@ -36,7 +36,7 @@ function fitHome() { const low = innerHeight < 561, wide = innerWidth > innerHei
 
 // ---------- the picture loop
 function loop(now) {
-  if (!on) return; requestAnimationFrame(loop); const ms = Math.min(250, now - last); last = now; if (paused && mode === 'race') return; watch(ms); step(Math.min(.05, ms / 1000)); draw();
+  if (!on) return; requestAnimationFrame(loop); const ms = Math.max(0, Math.min(250, now - last)); last = now;          /* never a step back: an older browser can give a time from before a long wait, and a step of minus two seconds throws the camera out of the picture */ if (paused && mode === 'race') return; watch(ms); step(Math.min(.05, ms / 1000)); draw();
 }
 function step(dt) { if (mode === 'race' && race) race.frame(dt); else stage.frame(dt); }
 // a pit stop: the question window. In the tests kart.pitPick answers for her (by default the right picture)

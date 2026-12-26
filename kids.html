@@ -38,7 +38,7 @@ section{width:100%;padding:18px 18px 20px;border-radius:22px;background:#24205e;
 section[hidden],.go[hidden],.small[hidden]{display:none}
 ol{width:100%;list-style:none;counter-reset:step;padding:0;display:grid;gap:12px;text-align:left}
 li{position:relative;min-height:36px;padding:5px 0 0 50px}
-li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:0;width:36px;height:36px;border-radius:50%;background:#ffd166;color:#14123a;font-weight:700;line-height:36px;text-align:center}
+li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:0;min-width:36px;min-height:36px;display:grid;place-items:center;border-radius:99px;background:#ffd166;color:#14123a;font-weight:700;line-height:1}
 svg{display:inline-block;width:20px;height:24px;margin:0 2px -5px 6px}
 .go{min-height:60px;width:100%;max-width:360px;padding:10px 24px;border:0;border-radius:30px;background:#ffd166;color:#14123a;font:700 22px/1.2 Fredoka,system-ui,sans-serif;cursor:pointer;
   display:flex;align-items:center;justify-content:center;text-decoration:none}
@@ -100,7 +100,7 @@ svg{display:inline-block;width:20px;height:24px;margin:0 2px -5px 6px}
 
   function draw() {
     const wait = old !== false || go;
-    $('play').hidden = $('code').hidden = wait || weak || rocket; $('back').hidden = !own || go; $('lead').hidden = weak || go || (!wait && !box && (placed || asked === 'accepted')); $('one').hidden = true; $('steps').hidden = true;
+    $('play').hidden = $('code').hidden = wait || weak || rocket; $('back').hidden = !own || go; $('lead').hidden = weak || go || (!wait && !box && (rocket || placed || asked === 'accepted')); $('one').hidden = true; $('steps').hidden = true;
     if (weak) return say('This device is too old for the app', 'It needs a newer system or browser. Update the device, then open this page again.');
     if (room && !go) return +room[1] > 1 ? say('Kids is on this tablet', 'Look for the rocket with the word "Kids" next to Game Room. Hold your finger on it and pull it to the home screen.')
       : say('One more thing', 'Open this address in the browser of the tablet:', address());
@@ -109,6 +109,7 @@ svg{display:inline-block;width:20px;height:24px;margin:0 2px -5px 6px}
       : stage === 'slow' ? say('Still loading', 'It takes longer than usual. Keep this page open, with wifi on.')
       : stage ? say('Not yet', 'The new version of the app does not come. Turn the wifi off and on again.', small('Still nothing? Close ' + (go ? 'the app and open it again.' : 'the browser and open this page again.')))
       : old && say('One moment', 'The app on this device is getting its new version.');
+    if (rocket) return say('The icon is there', 'Look for the rocket with the word "Kids".');
     if (own) return touch ? say('Add the icon', PULL, small(LATER)) : say('One more thing', 'The icon can only be added from the browser. Open this address there:', address(), copy());
     if (box) return say('One tap', make('button', {type: 'button', className: 'go', id: 'add', textContent: 'Add the Kids icon', onclick: ask}));
     if (placed) return say('The icon is there', 'Look for the rocket with the word "Kids".');
@@ -130,16 +131,23 @@ svg{display:inline-block;width:20px;height:24px;margin:0 2px -5px 6px}
      icon's: the icon would open the part for grown-ups. So the new version takes over here, as "Tap to update" in the app does it, and only then is there
      something to tap. Other windows of the app start again by themselves then (boot.js). */
   const pause = ms => new Promise(done => setTimeout(done, ms));
-  const knows = worker => new Promise(done => {                    // is this page one of its files?
+  const knows = worker => new Promise(done => {                    // is this page one of its files? undefined: it does not say
     const line = new MessageChannel();
     line.port1.onmessage = event => done(!!(event.data && event.data.files && event.data.files['kids.html']));
-    setTimeout(done, 3000, false);                                 // the first versions do not answer
+    setTimeout(done, 3000);                                        // the first versions do not answer
     worker.postMessage({type: 'table'}, [line.port2]);
   });
+  /* how many files of the app are on this device. The new version keeps each one as soon as it has come: that is how a slow wifi and a dead one are told apart */
+  const count = async () => { try { return (await (await caches.open('two-words-hebrew:' + new URL('./', location.href).pathname)).keys()).length; } catch (error) { return 0; } };
   async function renew() {
     const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
-    if (!reg || !reg.active || await knows(reg.active)) return;
+    if (!reg) return;
+    /* An older version that is only just being saved here for the first time, in another window: it is not in charge yet, and it does not get there. What came so far stays, and the next page of the app takes the new version.
+       The browser does it when that saving is over, so nobody waits for it here */
+    if (!reg.active) { const first = reg.installing || reg.waiting; if (first && await knows(first) === false) reg.unregister().catch(() => {}); return; }
+    if (await knows(reg.active)) return;
     old = true; draw();
+    let files = await count(), counted = Date.now(), came = counted;    // came: when the last file did
     const since = Date.now(), visit = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null; let looked = 0, told = 0, full = false, asking = false;
     navigator.serviceWorker.addEventListener('message', event => { if (event.data && event.data.type === 'full') full = true; });      // the new worker had no room
     for (;;) {
@@ -154,7 +162,8 @@ svg{display:inline-block;width:20px;height:24px;margin:0 2px -5px 6px}
           if (Date.now() - told > 4000 && visit && visit.type !== 'reload') { location.reload(); return new Promise(() => {}); }
         }
       }
-      const moving = next && (next.state === 'installing' || Date.now() - told < 8000);
+      if (Date.now() - counted > 2000) { counted = Date.now(); const there = await count(); if (there > files) came = Date.now(); files = there; }
+      const moving = next && Date.now() - came < 120000;               // files are on their way. On a thin line one takes long, but after two minutes without one the worker gives a file up (sw.js), too: then it does not come
       const now = full && !next ? 'full' : Date.now() - since < 30000 ? '' : moving ? 'slow' : 'none';
       if (now !== stage) { stage = now; draw(); }
       if (now === 'full') return new Promise(() => {});              // each further try would only load it all once more

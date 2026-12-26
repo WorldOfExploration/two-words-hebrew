@@ -620,23 +620,26 @@ body[data-view="bricks"] .top{margin-bottom:0}
 #kids-gate{--kdg-m:16px;position:absolute;inset:0;z-index:2;display:flex;padding:var(--kdg-m);overflow:auto;background:rgba(10,8,40,.92)}
 #kdg{--kdg-fixed:290px;width:min(100%,360px);margin:auto;background:var(--surface);color:var(--ink);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:8px;text-align:center}
 #kdg.kdg-code{--kdg-fixed:294px}
-@media (max-height:559px){#kids-gate{--kdg-m:0px}#kdg{border-radius:0;min-height:100%;margin:0 auto}}
+@media (max-height:559px){#kids-gate{--kdg-m:0px}#kdg{border-radius:0;min-height:100%;margin:0 auto;align-self:flex-start}}          /* flex-start: the card is as long as its text, also with large letters: nothing is pressed together, and the white ends below it */
 #kdg>.row{min-height:44px;align-items:center}
-#kdg h2{font-size:21px;line-height:24px}
+/* the height of a line is a multiple of its letters: so it grows with them in every browser when a phone is set to large letters */
+#kdg h2{font-size:21px;line-height:calc(24/21)}
 #kdg p{margin:0}
-#kdg-line,#kdg .kdg-i{font-size:17px;line-height:24px}
+#kdg-line,#kdg .kdg-i{font-size:17px;line-height:calc(24/17)}
 #kdg .kdg-i{text-align:left}
 #kdg-typed{display:flex;gap:10px;justify-content:center}
 #kdg-typed span{width:48px;height:48px;border:2px solid var(--line);border-radius:12px;display:grid;place-items:center;font-size:26px;font-weight:700}
-#kdg-msg{font-size:15px;line-height:20px;min-height:32px}
+#kdg-msg{font-size:15px;line-height:calc(20/15);min-height:32px}
 #kdg .kdg-bar{display:block;height:6px;margin-top:6px;border-radius:3px;background:var(--line);overflow:hidden}
 #kdg .kdg-bar i{display:block;height:100%;background:var(--accent)}
 #kdg .kdg-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-#kdg .kdg-pad button{height:clamp(44px,calc((100vh - 2*var(--kdg-m) - var(--kdg-fixed))/4),56px);height:clamp(44px,calc((100dvh - 2*var(--kdg-m) - var(--kdg-fixed))/4),56px);min-height:0;padding:0;line-height:1;font-size:24px;font-weight:700;border-radius:14px}
+#kdg .kdg-pad button{height:clamp(44px,calc((100vh - 2*var(--kdg-m) - var(--kdg-fixed))/4),56px);min-height:0;padding:0;line-height:1;font-size:24px;font-weight:700;border-radius:14px}
+/* a line with var() in it is never passed over: a browser that does not know dvh (before Chrome 108, iOS 15.4) would take it and then have no height at all. So it is asked first */
+@supports (height:100dvh){#kdg .kdg-pad button{height:clamp(44px,calc((100dvh - 2*var(--kdg-m) - var(--kdg-fixed))/4),56px)}}
 #kdg-back,#kdg-forgot{min-height:44px}
 /* a phone lying on its side: two rows of keys, all of them in sight */
 @media (max-height:430px) and (min-width:480px){#kdg{width:min(100%,460px);gap:4px}#kdg .kdg-pad{grid-template-columns:repeat(6,1fr)}}
-#kdg-back{align-self:flex-start;min-width:44px}
+#kdg-back{align-self:flex-start;flex:none;min-width:44px}
 #kdg-test{min-height:56px}
 #kdg-next{min-height:64px;font-size:20px}
 #set-kids .row{flex-wrap:wrap}
@@ -3035,7 +3038,7 @@ function hvBest(){try{const d=JSON.parse(localStorage.getItem(pk()+'-harbor.v1')
    It gets one object, ktApi: where this player's save is, and the way back. Right answers in a race or a fashion show bring stars and the Play stamp; no word of the app changes.
    It opens from Games, and inside Kids from the Star Map (openKart(true), called by kdRace in 18-kids.js; SPEC-KIDS 10.3): there it lies over Kids, its way back is the Star Map, nobody is
    asked who plays, and it brings nothing to the app's own progress, which Kids never touches. The garage is the same one. */
-const KART_V='5eefc9ef',KT={on:false,kids:false,gen:0,n:0,host:null,wait:null,shell:null,frame:null,game:null};
+const KART_V='15aeeae4',KT={on:false,kids:false,gen:0,n:0,host:null,wait:null,shell:null,frame:null,game:null};
 function ktApi(gen){const id=who,kids=KT.kids,mine=()=>KT.on&&KT.gen===gen&&!!KT.frame;return Object.freeze({v:1,   // mine: it is the game that lies on the screen. One whose frame was taken away runs on for a moment, and has nothing more to say
   kids,                                                               // opened inside Kids: the game leaves out what a child must not meet there (kart/README.md)
   quiet:kids&&kdDev().fx!==1,                                         // the sound switch of the Star Map says "Quiet": the race starts without music and effects, too
@@ -3062,7 +3065,7 @@ function ktHost(){if(KT.host)return;KT.shell=h('div',{id:'kart-shell'});KT.wait=
 /* Two fingers can make the page larger. The race fills the screen and takes every finger for itself: "Map" could lie out of sight, and nothing in the race could make the page small again. So the race always
    lies over the part of the page that is seen, at its own size. Inside another page nobody can tell how large it is shown: there two fingers work everywhere in the race, also while it loads, as in the app, only not on the road itself (html.far, which the race's page gives itself) */
 function ktFit(){const v=window.visualViewport,z=KT.on&&v?v.scale:1;KT.host.style.transform=z>1.01?`translate(${v.offsetLeft}px,${v.offsetTop}px) scale(${1/z})`:'';}
-/* load: the game shows its own bar, and under it is the way back. slow: no file of it has come for a while (ktWatch), so "Try again" stands there, too; it may still come. fail: it says why itself. none: not even its first page came. In Kids a picture and "Loading…" lie under the empty frame until the
+/* load: the game shows its own bar, and under it is the way back. slow: no file of it has come for a while (ktWatch), so "Try again" stands there, too; it may still come. fail: it says why itself. none: not even its first page came, or in Kids an old copy came that cannot be trusted there. In Kids a picture and "Loading…" lie under the empty frame until the
    game's own page covers them: a child must not stand before an empty screen */
 function ktShell(k){const s=KT.shell;KT.wait.hidden=!(KT.kids&&(k==='load'||k==='slow'));if(!k){s.hidden=true;s.replaceChildren();return;}
   const B=(id,text,fn,cls)=>h('button',{class:'btn'+(cls?' '+cls:''),id,type:'button',onclick:fn,text});
@@ -3070,8 +3073,8 @@ function ktShell(k){const s=KT.shell;KT.wait.hidden=!(KT.kids&&(k==='load'||k===
   if(k==='load'){const b=s.querySelector('#kt-close');b.style.pointerEvents='none';setTimeout(()=>{b.style.pointerEvents='';},450);}}   // the second tap of a double tap on the card must not close it again
 function ktNone(){if(KT.frame){KT.frame.remove();KT.frame=null;}KT.game=null;ktShell('none');}
 /* The race is not there yet, but its first page is. The app never throws away what is on its way. As long as one file of the race comes after another the line works, however slow it is, and there is nothing to press but the
-   way back: a child who pressed "Try again" each time on a slow line never got the race. When no file has come for 20 s (under Games 60 s) "Try again" stands there, too, until the next one comes. After it was pressed it waits
-   40 s, then 80 s, because on a very slow line one large file takes that long, and so does the first picture on a weak device */
+   way back: a child who pressed "Try again" each time on a slow line never got the race. When no file has come for 20 s "Try again" stands there, too, until the next one comes. After it was pressed it waits
+   40 s, then 80 s, because on a very slow line one large file takes that long, and so does the first picture on a weak device. Under Games it is always 60 s */
 function ktWatch(f,mine){let last=-1,k=0;const look=()=>{const s=KT.shell.dataset.state;if(!mine()||KT.game||KT.shell.hidden||s!=='load'&&s!=='slow')return;let n=last;try{n=f.contentWindow.performance.getEntriesByType('resource').length;}catch(e){}
   if(n!==last){last=n;k=0;if(s==='slow')ktShell('load');}else if(++k===(KT.kids?8<<Math.min(2,KT.n):24))ktShell('slow');setTimeout(look,2500);};setTimeout(look,2500);}
 function openKart(kids,n){kids=kids===true;if(kids)kartOff();else{if(plGate())return;leave();setView('kart');}
@@ -3095,7 +3098,7 @@ function ktBest(){try{const n=Math.max(0,...ktCopies('-kart').concat(ktCopies('-
 /* === 18-kids.js === */
 /* ---------- Kids: picture-and-sound Hebrew for children 7 to 9, loaded on demand (notes/kids/SPEC-KIDS.md) ----------
    Never reads or writes the adult's S; its own device keys (-kids, -kids-look, -kids-lock, -kids-dev) and its own cloud doc 'kids'. */
-const KIDS_V='080f11e5';
+const KIDS_V='733ea3d0';
 /* the two saved names of the Kids progress. Each player has a record of their own (01b-players.js), so they are made here, for the player
    of record q or for the one who plays now, at the moment of use, never as a constant when the page loads. The lock and the grown-up code
    are one for the whole device */
@@ -3104,8 +3107,9 @@ const KD_LOCK=KEY+'-kids-lock',KD_DEV=KEY+'-kids-dev';
 const KD_FONT='fonts/kids.css';
 /* the Kids icon on a home screen (§10.4): its address says ?kids, and the page starts in Kids, whether the device is locked there or not */
 let KD_ICON=(()=>{try{return/[?&]kids(&|=|$)/.test(location.search);}catch(e){return false;}})();
-/* "Open Kids now" on the page of the icon leads to the same address, in the window that a grown-up reads in. It is the child's until the code was typed there, and an ordinary one after that (kdOff) */
-const KD_NOW=(()=>{try{return/\/kids\.html$/.test(document.referrer);}catch(e){return false;}})();
+/* "Open Kids now" on the page of the icon leads to the same address, in the window that a grown-up reads in. It is the child's until the code was typed there, and an ordinary one after that (kdPlain). Some apps add
+   something to a link (kids.html?from=…): still that page. Only kids.html?go is another way: the window of the install file, sent straight on, and that one is the child's */
+const KD_NOW=(()=>{try{const u=new URL(document.referrer);return/\/kids(\.html)?$/.test(u.pathname)&&!/[?&]go(&|=|$)/.test(u.search);}catch(e){return false;}})();
 const KD={on:false,away:0,gen:0,js:null,game:null,host:null,root:null,shell:null,gate:null,mounted:false,cb:{},tok:0,wake:null,mem:{},memOnly:false,
   gateP:null,gateRes:null,gateFor:'',gm:'',gateT:0,gateTyped:'',gateFirst:'',gateMsg:'',gateFocus:null,gateRead:0,sum:null,lone:false,unsaved:false,saveN:0};
 
@@ -3264,7 +3268,7 @@ function kdOpen(o){o=o||{};if(KD.on||KD.gateP||!o.boot&&plGate())return;   // pl
   else if(o.icon)leave();                          // Home may be there already: under the card of the first time, or because a grown-up had left Kids
   try{kdStamp();}catch(e){}
   if(!kdCode()){KD.host.hidden=false;KD.used=true;const d=db,p=kdPull(false);plKnown().then(()=>Promise.all([d?p:kdPull(false),kdAsk()])).then(()=>{const l=KD.gateP&&KD.gm==='set'&&KD.gate.querySelector('#kdg-line');if(l)l.textContent=kdMode('set')[1];});   // no code on this device: the grown-up card
-    kdGate(o.boot&&!o.icon?'setup!':'setup').then(ok=>{if(ok)kdOpen(o);});return;}   // (§2.3), no lock yet; meanwhile the account is asked for its code: the card says then that a new one counts everywhere (only the line changes: a key under a finger stays)
+    kdGate(o.boot&&!o.icon?'setup!':'setup').then(ok=>{if(ok)kdOpen(o);else if(!KD.on)kdPlain();});return;}   // (§2.3), no lock yet; meanwhile the account is asked for its code: the card says then that a new one counts everywhere (only the line changes: a key under a finger stays)
   if(KD.unsaved&&!o.boot){KD.host.hidden=false;kdGate('save').then(ok=>{if(ok)kdOpen(o);});return;}   // S7: Back at unsaved, then Kids again
   try{setView('kids');if(PL.length)plKeep(!o.boot);try{localStorage.setItem(KD_LOCK,'1');}catch(e){}   // plKeep first: the next start, and a tab that follows the lock, go on as this child
     KD.host.hidden=false;kdErrOn();KD.on=true;KD.used=true;
@@ -3295,9 +3299,11 @@ function kdFail(e){if(!KD.on)return;kdUnmount();kdShell('error');}
    "Map" would press what stands there */
 function kdRace(){if(!KD.on||!KD.mounted||KD.gateP)return false;KD.gen++;kdUnmount();kdShell(null);try{openKart(true);return true;}catch(e){kdRaceOver();return false;}}
 function kdRaceOver(){kartOff();if(!KD.on)return;KD.host.classList.add('kd-deaf');setTimeout(()=>{KD.host.classList.remove('kd-deaf');},450);kdStart();}
+/* the window of "Open Kids now" is an ordinary one from here on, also for the next reload: the code was typed, or somebody went Back on the very first card */
+function kdPlain(){if(!KD_ICON||!KD_NOW)return;KD_ICON=false;try{history.replaceState(history.state,'',location.pathname);}catch(e){}}
 function kdOff(){if(!KD.on)return;KD.on=false;KD.gen++;kartOff();kdUnmount();kdGateClose(false);kdShell(null);KD.host.hidden=true;kdErrOff();
   try{localStorage.removeItem(KD_LOCK);}catch(e){}if(KD.dirty)kdPush();
-  if(KD_ICON&&KD_NOW){KD_ICON=false;try{history.replaceState(history.state,'',location.pathname);}catch(e){}}   // also for the next reload
+  kdPlain();
   setView('boot');if(WORDS.length)home();}         // words not loaded yet: 99-boot.js draws Home when they arrive
 function kdHost(){if(KD.host)return;const r=h('div',{id:'kids-root'});KD.shell=h('div',{id:'kids-shell',hidden:true});
   KD.gate=h('div',{id:'kids-gate',hidden:true});KD.host=h('div',{id:'kids-host',hidden:true},r,KD.shell,KD.gate);
@@ -3311,10 +3317,10 @@ const KD_SHELL={start:['🤖','Snack Station',['▶ Play','kd-play',()=>{kdUnloc
   version:['🛸','Please reload.',['Reload','kd-reload',()=>location.reload()]],
   error:['🛸','Oops! Something broke.',['Try again','kd-retry',()=>{kdUnlock();kdUnmount();kdStart();}]]};
 /* put(), not replaceChildren(): a state with no button passes null here, and replaceChildren would show the text "null" */
-function kdShell(k){if(!KD.shell)return;if(!k){KD.shell.hidden=true;KD.shell.replaceChildren();return;}const s=KD_SHELL[k],ask=k==='start'&&KD_ICON&&plOn().length>1;
-  KD.shell.classList.toggle('kdsh-ask',ask);
+function kdShell(k){if(!KD.shell)return;if(!k){KD.shell.hidden=true;KD.shell.replaceChildren();return;}const s=KD_SHELL[k],ask=k==='start'&&KD_ICON&&plOn().length>1,who=k==='start'&&!ask?kdWho():'';
+  KD.shell.classList.toggle('kdsh-ask',ask);KD.shell.classList.toggle('kdsh-one',!!who);
   put(KD.shell,h('div',{class:'kdsh-em','aria-hidden':'true',text:s[0]}),h('p',{class:'kdsh-t',id:'kd-shell-'+k,text:s[1]}),
-    ask?h('p',{class:'kdsh-n',id:'kd-who',text:'Who is playing?'}):k==='start'&&kdWho()?h('p',{class:'kdsh-n',dir:'auto',text:kdWho()}):null,
+    ask?h('p',{class:'kdsh-n',id:'kd-who',text:'Who is playing?'}):who?h('p',{class:'kdsh-n',dir:'auto',text:who}):null,
     ask?h('div',{class:'kdsh-ps'},plOn().map(p=>h('button',{class:'btn kdsh-p'+(/[^\s]{11}/.test(p.n)?' kdsh-l':''),type:'button','data-kid':p.id,onclick:()=>kdAs(p.id)},h('span',{'aria-hidden':'true',text:p.e}),h('b',{dir:'auto',text:p.n})))):
     s[2]?h('button',{class:'btn kdsh-b',id:s[2][1],type:'button',onclick:s[2][2]},s[2][0]):null,
     h('button',{class:'link kdsh-g',id:'kd-grown',type:'button',onclick:()=>kdGate('leave')},'Grown-ups'));KD.shell.hidden=false;}
@@ -3352,7 +3358,9 @@ function kdGateClose(v){if(!KD.gateP)return;const r=KD.gateRes,f=KD.gateFocus;KD
   clearInterval(KD.gateT);KD.gateT=0;KD.gate.hidden=true;KD.gate.replaceChildren();if(!KD.on)KD.host.hidden=true;   // a card before Kids is open leaves nothing behind it: "Who is playing?" may be waiting there
   if(!v&&f&&f.isConnected)try{f.focus();}catch(e){}r(!!v);}
 function kdGateBack(){if(KD.gm==='forgot'||KD.gm==='told')kdGateGo('code');else kdGateClose(false);}   // Back and Escape
-function kdGateGo(m){KD.gm=m;KD.gateTyped='';KD.gateMsg='';if(m==='forgot'){KD.lone=kdLone();if(!KD.sum)kdSum();}kdGateTick();kdGateDraw();
+/* the code itself never stays on the screen: a tablet that was laid down with the light on is where a child finds it. After a minute the card closes by itself (kdCome: also when the light went off meanwhile) */
+function kdTold(){clearTimeout(KD.toldT);KD.toldAt=0;if(KD.gm!=='told')return;KD.toldAt=Date.now();KD.toldT=setTimeout(()=>{if(KD.gateP&&KD.gm==='told')kdGateClose(false);},KD_BACK);}
+function kdGateGo(m){KD.gm=m;kdTold();KD.gateTyped='';KD.gateMsg='';if(m==='forgot'){KD.lone=kdLone();if(!KD.sum)kdSum();}kdGateTick();kdGateDraw();
   if(m==='code'&&Math.abs(Date.now()-KD.gateRead)>10000){KD.gateRead=Date.now();kdPull();kdAsk();}   // the account's newest code
   const k=KD.gate.querySelector('#kdg-k1:not([disabled])')||KD.gate.querySelector('#kdg-next')||KD.gate.querySelector('#kdg-back');
   if(k)try{k.focus();}catch(e){}}
@@ -3418,7 +3426,8 @@ async function kdThere(){if(kdAny(KD.s))return true;if(!db||!uid)return false;
    nothing; a learner who never taps it never reads 'kids' (§9.4). "Change" first keeps the code that was found: the new one has to be newer than that ---- */
 function kdSetRow(){let seen=[];const out=h('b',{id:'set-kids-code','aria-live':'polite'}),show=()=>kdSetShow(btn,out,ch).then(l=>{seen=l;});
   const btn=h('button',{class:'btn sm ghost',id:'set-kids-show',type:'button',onclick:show},'Show'),ch=h('button',{class:'btn sm ghost',id:'set-kids-change',type:'button',hidden:true,onclick:()=>{kdKeepCode(...seen);kdChange(show);}},'Change');
-  const at=document.querySelector('link[rel=kids-icon]');   // only the app that works with no wifi can have an icon of its own (pwa/build_pwa.py)
+  const own=(()=>{try{return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;}catch(e){return false;}})();
+  const at=KD_ICON&&own?null:document.querySelector('link[rel=kids-icon]');   // only the app that works with no wifi can have an icon of its own (pwa/build_pwa.py); in the window of that very icon nobody needs it, and a child would find that page there the next day
   return h('section',{class:'card stack',id:'set-kids'},h('span',{class:'tag',text:'Kids code'}),h('div',{class:'row'},btn,out,ch),
     at?h('a',{class:'btn sm ghost',id:'set-kids-icon',href:at.getAttribute('href'),text:'Kids icon for the home screen'}):null);}
 /* a new code, when a child has seen the old one: the cards of the first time, and Kids stays closed */
@@ -3426,6 +3435,7 @@ function kdChange(after){if(KD.on||KD.gateP)return;try{kdHost();kdFont();}catch(
 async function kdSetShow(btn,out,ch){btn.disabled=true;const w0=kdCodeOf(kdDev(),KD.s,kdLocal());out.textContent=w0?w0[1]:'…';let r=false;
   /* "No code yet" is said only when everything that could hold one was read: a grown-up who looks here may have forgotten it */
   const known=!!w0||await plKnown(),more=kdCodes();if(db&&uid)try{const s=await limited(col().doc(kdDoc()).get());r=s.exists?clone(s.data()||{}):null;}catch(e){}
+  clearTimeout(KD.showT);KD.showT=setTimeout(()=>{if(!ch.hidden)out.textContent='';},KD_BACK);          // not for long, as on the card
   const l=await more,w=kdCodeOf(kdDev(),KD.s,kdLocal(),r,...l);out.textContent=w?w[1]:kdAlone()||known&&r!==false&&!l.includes(false)?'No code yet.':'Can’t check now. Try again.';btn.disabled=false;ch.hidden=!w;return[r,...l];}
 
 /* ---- page-level listeners: registered once, at boot; idle while Kids is off ---- */
@@ -3442,10 +3452,11 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){kdCome();
    the window was put away, or after a quarter of an hour when they were in the middle of something (a lesson goes on later at the same question). When several children play here: at
    "Who is playing?" after a quarter of an hour. One child goes on where they were. Home first where no code is set yet: Back on the first card leads to what lies under it.
    A card for the grown-up that was left open does not wait for a child who picks the device up: digits half typed, "Your code is …", a new code half chosen, "Write down the code". After the
-   same minute it is closed, as with Back. Only the cards of the first time stay, as long as no code is set */
+   same minute it is closed, as with Back; "Your code is …" also when nobody was away (kdTold). Only the cards of the first time stay, as long as no code is set */
 const KD_BACK=60e3;
 function kdCome(){const ms=KD.away?Math.abs(Date.now()-KD.away):0;KD.away=0;
-  if(KD.gateP){if(!(KD_ICON||KD.on)||ms<=KD_BACK||!kdCode())return;kdGateClose(false);}
+  const told=KD.gm==='told'&&Math.abs(Date.now()-KD.toldAt)>KD_BACK;
+  if(KD.gateP){if(!(KD_ICON||KD.on)||ms<=KD_BACK&&!told||!kdCode())return;kdGateClose(false);}
   if(!KD_ICON)return;
   if(!KD.on){if(ms>(midway()||view==='move'?PL_AWAY:KD_BACK)){if(view!=='home'&&WORDS.length&&!kdCode())home();kdOpen({boot:true,icon:true});}}
   else if(ms>PL_AWAY&&plOn().length>1){KD.gen++;kartOff();kdUnmount();kdShell('start');}}
@@ -3459,8 +3470,8 @@ addEventListener('storage',e=>{const q=Object.values(KD_RECS).find(x=>kdKey(x)==
     const old=s(q.s),nx=kdMerge(kdMerge(q.s,v),kdLocal(q));if(s(nx)!==old){q.s=nx;if(q===kdRec())kdEmit('state');}
     const l=kdLocal(q);if(s(kdMerge(l,null))!==s(q.s)&&s(kdMerge(l,q.s))===s(q.s))kdSaveLocal(q);}catch(x){}});
 /* Kids opened in another tab of this app: this tab follows (§10.1), as the same child. Closing in another tab is not followed: each open
-   tab needs its own code */
-addEventListener('storage',e=>{if(e.key===KD_LOCK&&e.newValue==='1'&&!KD.on&&!KD.gateP){try{leave();plFollow();}catch(x){}kdOpen({boot:true});}});
+   tab needs its own code. A card that is open here is closed first: whoever finds "Choose a code" in this tab would set a new one */
+addEventListener('storage',e=>{if(e.key===KD_LOCK&&e.newValue==='1'&&!KD.on){kdGateClose(false);try{leave();plFollow();}catch(x){}kdOpen({boot:true});}});
 
 /* ---- the device remembers Kids mode: open it before 99-boot draws Home (99-boot.js:5 checks the view) ---- */
 try{if(localStorage.getItem(KD_LOCK)==='1')kdOpen({boot:true});}catch(e){}
@@ -3741,9 +3752,15 @@ window.addEventListener('pagehide',plHere);
 .twp-bar{display:block;height:4px;border-radius:2px;background:var(--line,#D5DBE8);overflow:hidden}
 .twp-bar i{display:block;height:100%;width:0;border-radius:2px;background:var(--sign,#1846B8);transition:width .4s}
 .twp-ready{font-weight:600;pointer-events:none}
-/* a low window (a phone on its side) that starts in Kids: at the top stands "Who is playing?", so the notes stand at the bottom, and the start screen leaves them their room */
+/* a low window (a phone on its side) that starts in Kids: at the top stands "Who is playing?", so the notes stand at the bottom. The start screen ends where they begin (--twp: how high they
+   are, 0 without one; boot.js), and what has no room there is pulled into sight. As long as nothing else needs it, the room of one note stays free: so nothing moves under a finger when a note comes or goes */
 @media (max-height:480px){#kids-host:not([hidden])~#twp{top:auto;bottom:0;padding-top:0;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
- #kids-host #kids-shell{gap:8px;padding:8px 16px calc(78px + env(safe-area-inset-bottom,0px))}#kids-host .kdsh-em{font-size:56px}}
+ #kids-host #kids-shell{bottom:var(--twp,0px);justify-content:flex-start;overflow:auto;gap:8px;padding:8px 16px max(8px,calc(env(safe-area-inset-bottom,0px) - var(--twp,0px)))}
+ #kids-host #kids-shell:not(.kdsh-ask)::before{content:"";margin:auto 0 -8px}#kids-host #kids-shell>:last-child{margin-bottom:auto}
+ #kids-host #kids-shell::after{content:"";flex:0 1 max(0px,calc(67px + env(safe-area-inset-bottom,0px) - var(--twp,0px)))}#kids-host .kdsh-em{font-size:56px}}
+/* lower still (an iPhone SE, a small phone with its status bar): a child's name takes the robot's room, and in the lowest window there is none for it at all */
+@media (max-height:350px){#kids-host .kdsh-one .kdsh-em{display:none}}
+@media (max-height:310px){#kids-host .kdsh-em{display:none}}
 /* 44 px to tap, as the app's own small buttons */
 .twp-x{flex:none;width:44px;height:44px;margin:-4px -10px -4px 0;padding:0;border:0;border-radius:12px;background:none;
   font:inherit;font-size:24px;line-height:1;color:var(--muted,#5B6680);cursor:pointer}
@@ -3775,7 +3792,7 @@ body[data-view=home] #twp-games{display:flex}
 (() => {
   'use strict';
 
-  const BUILD = '5d58445337a0';
+  const BUILD = '1efa186d0c68';
   /* path -> [sha256, bytes]: every file of the app but this page. A page cannot hold its own
      sum; the worker tells it (see ask). */
   const FILES = {
@@ -4060,20 +4077,20 @@ body[data-view=home] #twp-games{display:flex}
    "kart/assets/world_beach.webp": ["1441258c222f979acd06c518e3211f5dd0c636920a005aae06c456da7ac77d7c", 38998],
    "kart/assets/world_forest.webp": ["b7f0a71a2c027630f95506347a40e11b6443bac47236225542e8a20f91df9b6f", 47660],
    "kart/assets/world_sky.webp": ["80d33f76a6601fed471278a032e5d7f6b2e384044aeda2e31ad7309ffbea08ac", 38750],
-   "kart/css/style.css": ["5f5be4f0140f6c3cd44458721b477fc8ffd13a6fd6ce78cdbf97953bce2bb195", 46111],
+   "kart/css/style.css": ["756616813a6e0de19594687fe82451994d4f086a14019a36ab46afac9e34a2ff", 60512],
    "kart/fonts/fredoka-hebrew-500-normal.woff2": ["e55736f8bb9eea2eb30d7f1526d630ee96bbd4065ca6c3c78193e8896a942f59", 5148],
    "kart/fonts/fredoka-hebrew-600-normal.woff2": ["7521b23981c7dc8a240d4cd1568e299bb2b591693b185e30fcb726fc118d6c6f", 5188],
    "kart/fonts/fredoka-hebrew-700-normal.woff2": ["8db0c34bbf298aad8c4ddfe6eda5769822c4e15f5633d189d7840af6a5aa4a6a", 5012],
    "kart/fonts/fredoka-latin-500-normal.woff2": ["7d76e44a94b02894b384fc98c124ccf521d8460bf0e0bbe31c1b6b4be6099620", 16248],
    "kart/fonts/fredoka-latin-600-normal.woff2": ["b62f2898de150f019961f4884a49f83dcd2ce74375be5e0992c594ebb8f30294", 16468],
    "kart/fonts/fredoka-latin-700-normal.woff2": ["ee61b48acab42fcfee4e1c398b03bbae7e09d1be8471779c440a97dc85118c16", 15900],
-   "kart/index.html": ["c11c3e34cd2615ba8d602407224871887c0898209f52c9fe47668396fa17ff21", 3250],
+   "kart/index.html": ["d5d2fdf325f531ad2849e7bf133206d3a6b98c7f43e3f3815d872c6148ef9a19", 3250],
    "kart/js/catalog.js": ["777105263d40878933f63e1bba1b2581db88f98ef1d784ed9a56252047622221", 11132],
    "kart/js/face.js": ["0c8c42bd1aea0cda1a7d146257cf15606b5da3bffb136a8da5fadb0d9244e0b0", 6529],
    "kart/js/fx.js": ["1b7c0f6f236033515ab35e4acbeee201a22fc74c0c69537006d3717f6eb81d5c", 21054],
    "kart/js/garage.js": ["e89c3045aa5b52de57a817c7f35c70904ac03e555f71b07495891bba7c6e7140", 15900],
    "kart/js/light.js": ["53907b970108cbd5078de70b211a2d475a274d32fd36b544dc6617ca88dd0ffc", 2711],
-   "kart/js/main.js": ["715158f06241f4bb9285892aac5a1925ddfd8a0db16849aa8e0023ecf54d6acd", 23564],
+   "kart/js/main.js": ["6fbada01c7dd5fe9e703a0b2ac1a77eccd6012ed892b9de104fe9eb190d5fec8", 23738],
    "kart/js/post.js": ["0c05b346173e06afe3af79b411f6ab205fc79a2c50de8ee44a87ea3f1252c051", 6600],
    "kart/js/race.js": ["c2a26152ce0b57609968d913546299ce6a19a70c841b10a48fd46235128c4bd8", 40210],
    "kart/js/racer.js": ["5f17d4d161e77f5ba929bcd666d7244641778389fd61b071584025ef46abbf6a", 17778],
@@ -4084,14 +4101,14 @@ body[data-view=home] #twp-games{display:flex}
    "kart/js/throw.js": ["1cfa7ea63d5c49721a186b683755e4c3a545ae5412a1d63a83243db304b193f3", 6866],
    "kart/js/toy.js": ["cf9604683185ca6ec41fd77674c0bc9d213d043c2984f2fec06565791327c4dd", 16082],
    "kart/js/track.js": ["f78351a036bb00f50bd3227b8a5af4ddcf96f93ff8de035ec1d6d13e4f719085", 6759],
-   "kart/js/ui.js": ["432318b4c5446196f258b082469a04b25901d858595634cac240a95bee09605d", 33475],
+   "kart/js/ui.js": ["0293f9e3dcdec466e5ed45bec5aab98ed867943ddefb156ae7ba737cd43d6a51", 34491],
    "kart/js/words.js": ["f9a4f8548a8e35039e519ecdf0a39a03956f3f670b59565cd40262e9373ae5e0", 5460],
    "kart/js/worlds.js": ["a63e4686c9fb388daeda83e73796a010c0bfadf99677f26df573486c53123c8d", 55072],
    "kart/lib/three.js": ["08fd7545d13d2c7fb65ab691530a802dafefd638596501854f267d0fb13c39e7", 691648],
-   "kids.html": ["669a9e24ea22455445daa6608cbc5e30e8b09bbd1c708c0747999aded6a7b1ba", 14293],
+   "kids.html": ["bd6b692833a7757cbcdb4d2b1040356b53839993782e75f18480de693ac70840", 15640],
    "kids.webmanifest": ["75cbd890baf4674143b718b63cabc754c8891caf3298eb3e595311694e3adccc", 617],
    "kids/dress.webp": ["dc76d38845570d46c034c12c4b6e2a3536bce55621d2b7c2d6d225360f179793", 806506],
-   "kids/kids.js": ["293afb64e6936ef07fcceedc6594348f80d4143f6d0d77439bcf79e237ed2cb9", 384812],
+   "kids/kids.js": ["3efd0b4f1b4f599f7624d7c3f17e20e8424ff3960550a4f35c909af57084ce49", 385274],
    "manifest.webmanifest": ["1c61f0ca4b7c43c15ed1ed87a2879c4206e26eb2543313356c8b7c0418ba564c", 785],
    "stories.json": ["9d1d2f5cea89352f784a539964ca46ab8c2a40b8809bdfe263e6af14fdef5bdf", 147513],
    "words.json": ["a17dc23dcdba9f783ba9176fedc27ec2cee6d85b39e930bf11632c700bb0298c", 835433]
@@ -4334,6 +4351,7 @@ body[data-view=home] #twp-games{display:flex}
       }
       line.hidden = !thin;
       lineFill.style.width = share + '%';
+      document.documentElement.style.setProperty('--twp', (box.childElementCount ? box.offsetHeight : 0) + 'px');       // the start screen of Kids leaves the notes this room in a low window (boot.css)
     }
 
     /* Using the app moves the saving note out of the way: it shrinks to the line at the top. "Ready"
@@ -4752,6 +4770,7 @@ body[data-view=home] #twp-games{display:flex}
       render();
     });
     window.addEventListener('offline', render);
+    window.addEventListener('resize', render);       // the notes break their lines anew
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) return;
       if (readyDue) sayReady();

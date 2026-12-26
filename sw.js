@@ -8,7 +8,7 @@
    The build (build_pwa.py) fills in BUILD, FILES and TYPES. */
 'use strict';
 
-const BUILD = '5d58445337a0';
+const BUILD = '1efa186d0c68';
 /* path -> [sha256, bytes]: every file the app can ask for */
 const FILES = {
  "audio/k000.mp3": ["365506ff7c3d732833a9954d2094a81710f1d4dc71affccccf6773c38c719b32", 79200],
@@ -260,7 +260,7 @@ const FILES = {
  "icons/kids-512.png": ["f406206a8e8dc32eac17f575ee22eebfe0c7269366bc43e1f5c673c5529c3137", 107210],
  "icons/kids-maskable-512.png": ["1791b0d13dd145a716c6878d1a403c75d5d2bb0ea7d3d359f0998e4df0111bcf", 89797],
  "icons/kids-touch-icon.png": ["69cefaa63f7fd1aa2218647433f5278da81c92c4a11b818cfe0b1b948b6255d8", 24790],
- "index.html": ["4cbcba9d2573d878872160fb4fdf5256ea5b7f7fa5f259ef37c86966b70a4a67", 491269],
+ "index.html": ["0a942d0dffd58727179f1294a6317fdcabb7ed9a6bead5063ec04538c7bc81b1", 494589],
  "kart/assets/amb_beach.mp3": ["961353978c733130d90aaf374a3b58aae9f3062346911bcc66b2c92a6dcfb16e", 65828],
  "kart/assets/amb_crowd.mp3": ["dc6b6a63b95e2fb209eb72de807bec1f8f965c6b1bb0e39459ffa528a8aec991", 49946],
  "kart/assets/amb_forest.mp3": ["8e66d3bfa1b01f40b2ef01df9b9f93047888ee06fc0f527ec1a79976299449c7", 65828],
@@ -293,20 +293,20 @@ const FILES = {
  "kart/assets/world_beach.webp": ["1441258c222f979acd06c518e3211f5dd0c636920a005aae06c456da7ac77d7c", 38998],
  "kart/assets/world_forest.webp": ["b7f0a71a2c027630f95506347a40e11b6443bac47236225542e8a20f91df9b6f", 47660],
  "kart/assets/world_sky.webp": ["80d33f76a6601fed471278a032e5d7f6b2e384044aeda2e31ad7309ffbea08ac", 38750],
- "kart/css/style.css": ["5f5be4f0140f6c3cd44458721b477fc8ffd13a6fd6ce78cdbf97953bce2bb195", 46111],
+ "kart/css/style.css": ["756616813a6e0de19594687fe82451994d4f086a14019a36ab46afac9e34a2ff", 60512],
  "kart/fonts/fredoka-hebrew-500-normal.woff2": ["e55736f8bb9eea2eb30d7f1526d630ee96bbd4065ca6c3c78193e8896a942f59", 5148],
  "kart/fonts/fredoka-hebrew-600-normal.woff2": ["7521b23981c7dc8a240d4cd1568e299bb2b591693b185e30fcb726fc118d6c6f", 5188],
  "kart/fonts/fredoka-hebrew-700-normal.woff2": ["8db0c34bbf298aad8c4ddfe6eda5769822c4e15f5633d189d7840af6a5aa4a6a", 5012],
  "kart/fonts/fredoka-latin-500-normal.woff2": ["7d76e44a94b02894b384fc98c124ccf521d8460bf0e0bbe31c1b6b4be6099620", 16248],
  "kart/fonts/fredoka-latin-600-normal.woff2": ["b62f2898de150f019961f4884a49f83dcd2ce74375be5e0992c594ebb8f30294", 16468],
  "kart/fonts/fredoka-latin-700-normal.woff2": ["ee61b48acab42fcfee4e1c398b03bbae7e09d1be8471779c440a97dc85118c16", 15900],
- "kart/index.html": ["c11c3e34cd2615ba8d602407224871887c0898209f52c9fe47668396fa17ff21", 3250],
+ "kart/index.html": ["d5d2fdf325f531ad2849e7bf133206d3a6b98c7f43e3f3815d872c6148ef9a19", 3250],
  "kart/js/catalog.js": ["777105263d40878933f63e1bba1b2581db88f98ef1d784ed9a56252047622221", 11132],
  "kart/js/face.js": ["0c8c42bd1aea0cda1a7d146257cf15606b5da3bffb136a8da5fadb0d9244e0b0", 6529],
  "kart/js/fx.js": ["1b7c0f6f236033515ab35e4acbeee201a22fc74c0c69537006d3717f6eb81d5c", 21054],
  "kart/js/garage.js": ["e89c3045aa5b52de57a817c7f35c70904ac03e555f71b07495891bba7c6e7140", 15900],
  "kart/js/light.js": ["53907b970108cbd5078de70b211a2d475a274d32fd36b544dc6617ca88dd0ffc", 2711],
- "kart/js/main.js": ["715158f06241f4bb9285892aac5a1925ddfd8a0db16849aa8e0023ecf54d6acd", 23564],
+ "kart/js/main.js": ["6fbada01c7dd5fe9e703a0b2ac1a77eccd6012ed892b9de104fe9eb190d5fec8", 23738],
  "kart/js/post.js": ["0c05b346173e06afe3af79b411f6ab205fc79a2c50de8ee44a87ea3f1252c051", 6600],
  "kart/js/race.js": ["c2a26152ce0b57609968d913546299ce6a19a70c841b10a48fd46235128c4bd8", 40210],
  "kart/js/racer.js": ["5f17d4d161e77f5ba929bcd666d7244641778389fd61b071584025ef46abbf6a", 17778],
@@ -317,14 +317,14 @@ const FILES = {
  "kart/js/throw.js": ["1cfa7ea63d5c49721a186b683755e4c3a545ae5412a1d63a83243db304b193f3", 6866],
  "kart/js/toy.js": ["cf9604683185ca6ec41fd77674c0bc9d213d043c2984f2fec06565791327c4dd", 16082],
  "kart/js/track.js": ["f78351a036bb00f50bd3227b8a5af4ddcf96f93ff8de035ec1d6d13e4f719085", 6759],
- "kart/js/ui.js": ["432318b4c5446196f258b082469a04b25901d858595634cac240a95bee09605d", 33475],
+ "kart/js/ui.js": ["0293f9e3dcdec466e5ed45bec5aab98ed867943ddefb156ae7ba737cd43d6a51", 34491],
  "kart/js/words.js": ["f9a4f8548a8e35039e519ecdf0a39a03956f3f670b59565cd40262e9373ae5e0", 5460],
  "kart/js/worlds.js": ["a63e4686c9fb388daeda83e73796a010c0bfadf99677f26df573486c53123c8d", 55072],
  "kart/lib/three.js": ["08fd7545d13d2c7fb65ab691530a802dafefd638596501854f267d0fb13c39e7", 691648],
- "kids.html": ["669a9e24ea22455445daa6608cbc5e30e8b09bbd1c708c0747999aded6a7b1ba", 14293],
+ "kids.html": ["bd6b692833a7757cbcdb4d2b1040356b53839993782e75f18480de693ac70840", 15640],
  "kids.webmanifest": ["75cbd890baf4674143b718b63cabc754c8891caf3298eb3e595311694e3adccc", 617],
  "kids/dress.webp": ["dc76d38845570d46c034c12c4b6e2a3536bce55621d2b7c2d6d225360f179793", 806506],
- "kids/kids.js": ["293afb64e6936ef07fcceedc6594348f80d4143f6d0d77439bcf79e237ed2cb9", 384812],
+ "kids/kids.js": ["3efd0b4f1b4f599f7624d7c3f17e20e8424ff3960550a4f35c909af57084ce49", 385274],
  "manifest.webmanifest": ["1c61f0ca4b7c43c15ed1ed87a2879c4206e26eb2543313356c8b7c0418ba564c", 785],
  "stories.json": ["9d1d2f5cea89352f784a539964ca46ab8c2a40b8809bdfe263e6af14fdef5bdf", 147513],
  "words.json": ["a17dc23dcdba9f783ba9176fedc27ec2cee6d85b39e930bf11632c700bb0298c", 835433]
@@ -557,6 +557,7 @@ self.addEventListener('fetch', event => {
   let path;
   try { path = decodeURIComponent(url.pathname.slice(SCOPE_PATH.length)); } catch (error) { return; }
   if (path === '') path = 'index.html';                                     // the query ("?v=...") is not part of the name
+  if (path === 'kids') path = 'kids.html';                                  // typed by hand: the web host shows the page of the Kids icon there, too
   if (KEY.has(path)) {
     event.respondWith(answer(request, path));
   } else if (request.mode === 'navigate' && !/\.[A-Za-z0-9]+$/.test(path) && !/^(play|games)(\/|$)/.test(path)) {
